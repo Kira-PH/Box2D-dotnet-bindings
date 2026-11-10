@@ -10,17 +10,16 @@ namespace Box2D;
 [PublicAPI]
 public struct SurfaceMaterial
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<SurfaceMaterial> b2DefaultSurfaceMaterial;
+#if NET5_0_OR_GREATER
+    private static unsafe SurfaceMaterial b2DefaultSurfaceMaterial() => b2DefaultSurfaceMaterialFunction.Pointer();
 
-    static unsafe SurfaceMaterial()
+    private static unsafe class b2DefaultSurfaceMaterialFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultSurfaceMaterial", out var ptr);
-        b2DefaultSurfaceMaterial = (delegate* unmanaged[Cdecl]<SurfaceMaterial>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<SurfaceMaterial> Pointer =
+            (delegate* unmanaged[Cdecl]<SurfaceMaterial>)NativeInterop.GetExport("b2DefaultSurfaceMaterial");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultSurfaceMaterial")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultSurfaceMaterial", ExactSpelling = true)]
     private static extern SurfaceMaterial b2DefaultSurfaceMaterial();
 #endif
 

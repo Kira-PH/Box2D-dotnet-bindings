@@ -6,17 +6,16 @@ namespace Box2D;
 [StructLayout(LayoutKind.Sequential)]
 struct DistanceJointDefInternal
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<DistanceJointDefInternal> b2DefaultDistanceJointDef;
+#if NET5_0_OR_GREATER
+    private static unsafe DistanceJointDefInternal b2DefaultDistanceJointDef() => b2DefaultDistanceJointDefFunction.Pointer();
 
-    static unsafe DistanceJointDefInternal()
+    private static unsafe class b2DefaultDistanceJointDefFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultDistanceJointDef", out var ptr);
-        b2DefaultDistanceJointDef = (delegate* unmanaged[Cdecl]<DistanceJointDefInternal>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<DistanceJointDefInternal> Pointer =
+            (delegate* unmanaged[Cdecl]<DistanceJointDefInternal>)NativeInterop.GetExport("b2DefaultDistanceJointDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultDistanceJointDef")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultDistanceJointDef", ExactSpelling = true)]
     private static extern DistanceJointDefInternal b2DefaultDistanceJointDef();
 #endif
     

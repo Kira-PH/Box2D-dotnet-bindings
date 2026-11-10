@@ -6,19 +6,10 @@ namespace Box2D;
 [StructLayout(LayoutKind.Explicit)]
 struct WorldDefInternal
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<WorldDefInternal> b2DefaultWorldDef;
-
-    static unsafe WorldDefInternal()
-    {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultWorldDef", out var ptr);
-        b2DefaultWorldDef = (delegate* unmanaged[Cdecl]<WorldDefInternal>)ptr;
-    }
-#else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultWorldDef")]
+    // Delegate fields require conversion even through an unmanaged calli stub.
+    // Keep runtime marshalling here; a function pointer would not eliminate it.
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultWorldDef", ExactSpelling = true)]
     private static extern WorldDefInternal b2DefaultWorldDef();
-#endif
 
     [FieldOffset(0)]
     internal Vec2 Gravity;

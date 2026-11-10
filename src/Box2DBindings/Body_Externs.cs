@@ -1,436 +1,906 @@
 using System.Runtime.InteropServices;
 
-namespace Box2D
+namespace Box2D;
+
+partial struct Body
 {
-    partial struct Body
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DestroyBody(Body bodyId) => b2DestroyBodyFunction.Pointer(bodyId);
+
+    private static unsafe class b2DestroyBodyFunction
     {
-#if NET9_0_OR_GREATER
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, void> b2DestroyBody;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, byte> b2Body_IsValid;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, BodyType> b2Body_GetType;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, BodyType, void> b2Body_SetType;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, string?, void> b2Body_SetName;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, nint> b2Body_GetName;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, nint, void> b2Body_SetUserData;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, nint> b2Body_GetUserData;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2> b2Body_GetPosition;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Rotation> b2Body_GetRotation;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Transform> b2Body_GetTransform;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2, Rotation, void> b2Body_SetTransform;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2, Vec2> b2Body_GetLocalPoint;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2, Vec2> b2Body_GetWorldPoint;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2, Vec2> b2Body_GetLocalVector;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2, Vec2> b2Body_GetWorldVector;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2, void> b2Body_SetLinearVelocity;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2> b2Body_GetLinearVelocity;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float> b2Body_GetAngularVelocity;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float, void> b2Body_SetAngularVelocity;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Transform, float, void> b2Body_SetTargetTransform;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2, Vec2> b2Body_GetLocalPointVelocity;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2, Vec2> b2Body_GetWorldPointVelocity;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2, Vec2, byte, void> b2Body_ApplyForce;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2, byte, void> b2Body_ApplyForceToCenter;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float, byte, void> b2Body_ApplyTorque;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2, Vec2, byte, void> b2Body_ApplyLinearImpulse;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2, byte, void> b2Body_ApplyLinearImpulseToCenter;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float, byte, void> b2Body_ApplyAngularImpulse;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float> b2Body_GetMass;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float> b2Body_GetRotationalInertia;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2> b2Body_GetLocalCenterOfMass;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Vec2> b2Body_GetWorldCenterOfMass;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, MassData, void> b2Body_SetMassData;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, MassData> b2Body_GetMassData;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, void> b2Body_ApplyMassFromShapes;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float, void> b2Body_SetLinearDamping;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float> b2Body_GetLinearDamping;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float, void> b2Body_SetAngularDamping;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float> b2Body_GetAngularDamping;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float, void> b2Body_SetGravityScale;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float> b2Body_GetGravityScale;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, byte> b2Body_IsAwake;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, byte, void> b2Body_SetAwake;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, byte, void> b2Body_EnableSleep;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, byte> b2Body_IsSleepEnabled;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float, void> b2Body_SetSleepThreshold;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, float> b2Body_GetSleepThreshold;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, byte> b2Body_IsEnabled;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, void> b2Body_Disable;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, void> b2Body_Enable;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, byte, void> b2Body_SetFixedRotation;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, byte> b2Body_IsFixedRotation;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, byte, void> b2Body_SetBullet;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, byte> b2Body_IsBullet;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, byte, void> b2Body_EnableContactEvents;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, byte, void> b2Body_EnableHitEvents;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, WorldId> b2Body_GetWorld;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, int> b2Body_GetShapeCount;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, Shape*, int, int> b2Body_GetShapes;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, int> b2Body_GetJointCount;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, JointId*, int, int> b2Body_GetJoints;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, int> b2Body_GetContactCapacity;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, ContactData*, int, int> b2Body_GetContactData;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, AABB> b2Body_ComputeAABB;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Circle, Shape> b2CreateCircleShape;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Segment, Shape> b2CreateSegmentShape;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Capsule, Shape> b2CreateCapsuleShape;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Polygon, Shape> b2CreatePolygonShape;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Body, in ChainDefInternal, ChainShapeId> b2CreateChain;
-
-        static unsafe Body()
-        {
-            nint lib = nativeLibrary;
-            NativeLibrary.TryGetExport(lib, "b2DestroyBody", out var p0);
-            NativeLibrary.TryGetExport(lib, "b2Body_IsValid", out var p1);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetType", out var p2);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetType", out var p3);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetName", out var p4);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetName", out var p5);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetUserData", out var p6);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetUserData", out var p7);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetPosition", out var p8);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetRotation", out var p9);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetTransform", out var p10);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetTransform", out var p11);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetLocalPoint", out var p12);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetWorldPoint", out var p13);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetLocalVector", out var p14);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetWorldVector", out var p15);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetLinearVelocity", out var p16);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetLinearVelocity", out var p17);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetAngularVelocity", out var p18);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetAngularVelocity", out var p19);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetTargetTransform", out var p20);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetLocalPointVelocity", out var p21);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetWorldPointVelocity", out var p22);
-            NativeLibrary.TryGetExport(lib, "b2Body_ApplyForce", out var p23);
-            NativeLibrary.TryGetExport(lib, "b2Body_ApplyForceToCenter", out var p24);
-            NativeLibrary.TryGetExport(lib, "b2Body_ApplyTorque", out var p25);
-            NativeLibrary.TryGetExport(lib, "b2Body_ApplyLinearImpulse", out var p26);
-            NativeLibrary.TryGetExport(lib, "b2Body_ApplyLinearImpulseToCenter", out var p27);
-            NativeLibrary.TryGetExport(lib, "b2Body_ApplyAngularImpulse", out var p28);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetMass", out var p29);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetRotationalInertia", out var p30);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetLocalCenterOfMass", out var p31);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetWorldCenterOfMass", out var p32);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetMassData", out var p33);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetMassData", out var p34);
-            NativeLibrary.TryGetExport(lib, "b2Body_ApplyMassFromShapes", out var p35);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetLinearDamping", out var p36);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetLinearDamping", out var p37);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetAngularDamping", out var p38);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetAngularDamping", out var p39);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetGravityScale", out var p40);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetGravityScale", out var p41);
-            NativeLibrary.TryGetExport(lib, "b2Body_IsAwake", out var p42);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetAwake", out var p43);
-            NativeLibrary.TryGetExport(lib, "b2Body_EnableSleep", out var p44);
-            NativeLibrary.TryGetExport(lib, "b2Body_IsSleepEnabled", out var p45);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetSleepThreshold", out var p46);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetSleepThreshold", out var p47);
-            NativeLibrary.TryGetExport(lib, "b2Body_IsEnabled", out var p48);
-            NativeLibrary.TryGetExport(lib, "b2Body_Disable", out var p49);
-            NativeLibrary.TryGetExport(lib, "b2Body_Enable", out var p50);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetFixedRotation", out var p51);
-            NativeLibrary.TryGetExport(lib, "b2Body_IsFixedRotation", out var p52);
-            NativeLibrary.TryGetExport(lib, "b2Body_SetBullet", out var p53);
-            NativeLibrary.TryGetExport(lib, "b2Body_IsBullet", out var p54);
-            NativeLibrary.TryGetExport(lib, "b2Body_EnableContactEvents", out var p55);
-            NativeLibrary.TryGetExport(lib, "b2Body_EnableHitEvents", out var p56);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetWorld", out var p57);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetShapeCount", out var p58);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetShapes", out var p59);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetJointCount", out var p60);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetJoints", out var p61);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetContactCapacity", out var p62);
-            NativeLibrary.TryGetExport(lib, "b2Body_GetContactData", out var p63);
-            NativeLibrary.TryGetExport(lib, "b2Body_ComputeAABB", out var p64);
-            NativeLibrary.TryGetExport(lib, "b2CreateCircleShape", out var p65);
-            NativeLibrary.TryGetExport(lib, "b2CreateSegmentShape", out var p66);
-            NativeLibrary.TryGetExport(lib, "b2CreateCapsuleShape", out var p67);
-            NativeLibrary.TryGetExport(lib, "b2CreatePolygonShape", out var p68);
-            NativeLibrary.TryGetExport(lib, "b2CreateChain", out var p69);
-
-            b2DestroyBody = (delegate* unmanaged[Cdecl]<Body, void>)p0;
-            b2Body_IsValid = (delegate* unmanaged[Cdecl]<Body, byte>)p1;
-            b2Body_GetType = (delegate* unmanaged[Cdecl]<Body, BodyType>)p2;
-            b2Body_SetType = (delegate* unmanaged[Cdecl]<Body, BodyType, void>)p3;
-            b2Body_SetName = (delegate* unmanaged[Cdecl]<Body, string?, void>)p4;
-            b2Body_GetName = (delegate* unmanaged[Cdecl]<Body, nint>)p5;
-            b2Body_SetUserData = (delegate* unmanaged[Cdecl]<Body, nint, void>)p6;
-            b2Body_GetUserData = (delegate* unmanaged[Cdecl]<Body, nint>)p7;
-            b2Body_GetPosition = (delegate* unmanaged[Cdecl]<Body, Vec2>)p8;
-            b2Body_GetRotation = (delegate* unmanaged[Cdecl]<Body, Rotation>)p9;
-            b2Body_GetTransform = (delegate* unmanaged[Cdecl]<Body, Transform>)p10;
-            b2Body_SetTransform = (delegate* unmanaged[Cdecl]<Body, Vec2, Rotation, void>)p11;
-            b2Body_GetLocalPoint = (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2>)p12;
-            b2Body_GetWorldPoint = (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2>)p13;
-            b2Body_GetLocalVector = (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2>)p14;
-            b2Body_GetWorldVector = (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2>)p15;
-            b2Body_SetLinearVelocity = (delegate* unmanaged[Cdecl]<Body, Vec2, void>)p16;
-            b2Body_GetLinearVelocity = (delegate* unmanaged[Cdecl]<Body, Vec2>)p17;
-            b2Body_GetAngularVelocity = (delegate* unmanaged[Cdecl]<Body, float>)p18;
-            b2Body_SetAngularVelocity = (delegate* unmanaged[Cdecl]<Body, float, void>)p19;
-            b2Body_SetTargetTransform = (delegate* unmanaged[Cdecl]<Body, Transform, float, void>)p20;
-            b2Body_GetLocalPointVelocity = (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2>)p21;
-            b2Body_GetWorldPointVelocity = (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2>)p22;
-            b2Body_ApplyForce = (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2, byte, void>)p23;
-            b2Body_ApplyForceToCenter = (delegate* unmanaged[Cdecl]<Body, Vec2, byte, void>)p24;
-            b2Body_ApplyTorque = (delegate* unmanaged[Cdecl]<Body, float, byte, void>)p25;
-            b2Body_ApplyLinearImpulse = (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2, byte, void>)p26;
-            b2Body_ApplyLinearImpulseToCenter = (delegate* unmanaged[Cdecl]<Body, Vec2, byte, void>)p27;
-            b2Body_ApplyAngularImpulse = (delegate* unmanaged[Cdecl]<Body, float, byte, void>)p28;
-            b2Body_GetMass = (delegate* unmanaged[Cdecl]<Body, float>)p29;
-            b2Body_GetRotationalInertia = (delegate* unmanaged[Cdecl]<Body, float>)p30;
-            b2Body_GetLocalCenterOfMass = (delegate* unmanaged[Cdecl]<Body, Vec2>)p31;
-            b2Body_GetWorldCenterOfMass = (delegate* unmanaged[Cdecl]<Body, Vec2>)p32;
-            b2Body_SetMassData = (delegate* unmanaged[Cdecl]<Body, MassData, void>)p33;
-            b2Body_GetMassData = (delegate* unmanaged[Cdecl]<Body, MassData>)p34;
-            b2Body_ApplyMassFromShapes = (delegate* unmanaged[Cdecl]<Body, void>)p35;
-            b2Body_SetLinearDamping = (delegate* unmanaged[Cdecl]<Body, float, void>)p36;
-            b2Body_GetLinearDamping = (delegate* unmanaged[Cdecl]<Body, float>)p37;
-            b2Body_SetAngularDamping = (delegate* unmanaged[Cdecl]<Body, float, void>)p38;
-            b2Body_GetAngularDamping = (delegate* unmanaged[Cdecl]<Body, float>)p39;
-            b2Body_SetGravityScale = (delegate* unmanaged[Cdecl]<Body, float, void>)p40;
-            b2Body_GetGravityScale = (delegate* unmanaged[Cdecl]<Body, float>)p41;
-            b2Body_IsAwake = (delegate* unmanaged[Cdecl]<Body, byte>)p42;
-            b2Body_SetAwake = (delegate* unmanaged[Cdecl]<Body, byte, void>)p43;
-            b2Body_EnableSleep = (delegate* unmanaged[Cdecl]<Body, byte, void>)p44;
-            b2Body_IsSleepEnabled = (delegate* unmanaged[Cdecl]<Body, byte>)p45;
-            b2Body_SetSleepThreshold = (delegate* unmanaged[Cdecl]<Body, float, void>)p46;
-            b2Body_GetSleepThreshold = (delegate* unmanaged[Cdecl]<Body, float>)p47;
-            b2Body_IsEnabled = (delegate* unmanaged[Cdecl]<Body, byte>)p48;
-            b2Body_Disable = (delegate* unmanaged[Cdecl]<Body, void>)p49;
-            b2Body_Enable = (delegate* unmanaged[Cdecl]<Body, void>)p50;
-            b2Body_SetFixedRotation = (delegate* unmanaged[Cdecl]<Body, byte, void>)p51;
-            b2Body_IsFixedRotation = (delegate* unmanaged[Cdecl]<Body, byte>)p52;
-            b2Body_SetBullet = (delegate* unmanaged[Cdecl]<Body, byte, void>)p53;
-            b2Body_IsBullet = (delegate* unmanaged[Cdecl]<Body, byte>)p54;
-            b2Body_EnableContactEvents = (delegate* unmanaged[Cdecl]<Body, byte, void>)p55;
-            b2Body_EnableHitEvents = (delegate* unmanaged[Cdecl]<Body, byte, void>)p56;
-            b2Body_GetWorld = (delegate* unmanaged[Cdecl]<Body, WorldId>)p57;
-            b2Body_GetShapeCount = (delegate* unmanaged[Cdecl]<Body, int>)p58;
-            b2Body_GetShapes = (delegate* unmanaged[Cdecl]<Body, Shape*, int, int>)p59;
-            b2Body_GetJointCount = (delegate* unmanaged[Cdecl]<Body, int>)p60;
-            b2Body_GetJoints = (delegate* unmanaged[Cdecl]<Body, JointId*, int, int>)p61;
-            b2Body_GetContactCapacity = (delegate* unmanaged[Cdecl]<Body, int>)p62;
-            b2Body_GetContactData = (delegate* unmanaged[Cdecl]<Body, ContactData*, int, int>)p63;
-            b2Body_ComputeAABB = (delegate* unmanaged[Cdecl]<Body, AABB>)p64;
-            b2CreateCircleShape = (delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Circle, Shape>)p65;
-            b2CreateSegmentShape = (delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Segment, Shape>)p66;
-            b2CreateCapsuleShape = (delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Capsule, Shape>)p67;
-            b2CreatePolygonShape = (delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Polygon, Shape>)p68;
-            b2CreateChain = (delegate* unmanaged[Cdecl]<Body, in ChainDefInternal, ChainShapeId>)p69;
-        }
+        internal static readonly delegate* unmanaged[Cdecl]<Body, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, void>)NativeInterop.GetExport("b2DestroyBody");
+    }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DestroyBody")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DestroyBody", ExactSpelling = true)]
     private static extern void b2DestroyBody(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_IsValid")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Body_IsValid(Body bodyId) => b2Body_IsValidFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_IsValidFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, byte>)NativeInterop.GetExport("b2Body_IsValid");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_IsValid", ExactSpelling = true)]
     private static extern byte b2Body_IsValid(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetType")]
+#if NET5_0_OR_GREATER
+    private static unsafe BodyType b2Body_GetType(Body bodyId) => b2Body_GetTypeFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetTypeFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, BodyType> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, BodyType>)NativeInterop.GetExport("b2Body_GetType");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetType", ExactSpelling = true)]
     private static extern BodyType b2Body_GetType(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetType")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetType(Body bodyId, BodyType type) => b2Body_SetTypeFunction.Pointer(bodyId, type);
+
+    private static unsafe class b2Body_SetTypeFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, BodyType, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, BodyType, void>)NativeInterop.GetExport("b2Body_SetType");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetType", ExactSpelling = true)]
     private static extern void b2Body_SetType(Body bodyId, BodyType type);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetName")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetName", ExactSpelling = true)]
     private static extern void b2Body_SetName(Body bodyId, string? name);
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetName")]
+#if NET5_0_OR_GREATER
+    private static unsafe nint b2Body_GetName(Body bodyId) => b2Body_GetNameFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetNameFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, nint> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, nint>)NativeInterop.GetExport("b2Body_GetName");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetName", ExactSpelling = true)]
     private static extern nint b2Body_GetName(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetUserData")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetUserData(Body bodyId, nint userData) => b2Body_SetUserDataFunction.Pointer(bodyId, userData);
+
+    private static unsafe class b2Body_SetUserDataFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, nint, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, nint, void>)NativeInterop.GetExport("b2Body_SetUserData");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetUserData", ExactSpelling = true)]
     private static extern void b2Body_SetUserData(Body bodyId, nint userData);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetUserData")]
+#if NET5_0_OR_GREATER
+    private static unsafe nint b2Body_GetUserData(Body bodyId) => b2Body_GetUserDataFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetUserDataFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, nint> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, nint>)NativeInterop.GetExport("b2Body_GetUserData");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetUserData", ExactSpelling = true)]
     private static extern nint b2Body_GetUserData(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetPosition")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2Body_GetPosition(Body bodyId) => b2Body_GetPositionFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetPositionFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2>)NativeInterop.GetExport("b2Body_GetPosition");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetPosition", ExactSpelling = true)]
     private static extern Vec2 b2Body_GetPosition(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetRotation")]
+#if NET5_0_OR_GREATER
+    private static unsafe Rotation b2Body_GetRotation(Body bodyId) => b2Body_GetRotationFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetRotationFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Rotation> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Rotation>)NativeInterop.GetExport("b2Body_GetRotation");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetRotation", ExactSpelling = true)]
     private static extern Rotation b2Body_GetRotation(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetTransform")]
+#if NET5_0_OR_GREATER
+    private static unsafe Transform b2Body_GetTransform(Body bodyId) => b2Body_GetTransformFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetTransformFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Transform> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Transform>)NativeInterop.GetExport("b2Body_GetTransform");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetTransform", ExactSpelling = true)]
     private static extern Transform b2Body_GetTransform(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetTransform")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetTransform(Body bodyId, Vec2 position, Rotation rotation) => b2Body_SetTransformFunction.Pointer(bodyId, position, rotation);
+
+    private static unsafe class b2Body_SetTransformFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2, Rotation, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2, Rotation, void>)NativeInterop.GetExport("b2Body_SetTransform");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetTransform", ExactSpelling = true)]
     private static extern void b2Body_SetTransform(Body bodyId, Vec2 position, Rotation rotation);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetLocalPoint")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2Body_GetLocalPoint(Body bodyId, Vec2 worldPoint) => b2Body_GetLocalPointFunction.Pointer(bodyId, worldPoint);
+
+    private static unsafe class b2Body_GetLocalPointFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2>)NativeInterop.GetExport("b2Body_GetLocalPoint");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetLocalPoint", ExactSpelling = true)]
     private static extern Vec2 b2Body_GetLocalPoint(Body bodyId, Vec2 worldPoint);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetWorldPoint")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2Body_GetWorldPoint(Body bodyId, Vec2 localPoint) => b2Body_GetWorldPointFunction.Pointer(bodyId, localPoint);
+
+    private static unsafe class b2Body_GetWorldPointFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2>)NativeInterop.GetExport("b2Body_GetWorldPoint");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetWorldPoint", ExactSpelling = true)]
     private static extern Vec2 b2Body_GetWorldPoint(Body bodyId, Vec2 localPoint);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetLocalVector")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2Body_GetLocalVector(Body bodyId, Vec2 worldVector) => b2Body_GetLocalVectorFunction.Pointer(bodyId, worldVector);
+
+    private static unsafe class b2Body_GetLocalVectorFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2>)NativeInterop.GetExport("b2Body_GetLocalVector");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetLocalVector", ExactSpelling = true)]
     private static extern Vec2 b2Body_GetLocalVector(Body bodyId, Vec2 worldVector);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetWorldVector")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2Body_GetWorldVector(Body bodyId, Vec2 localVector) => b2Body_GetWorldVectorFunction.Pointer(bodyId, localVector);
+
+    private static unsafe class b2Body_GetWorldVectorFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2>)NativeInterop.GetExport("b2Body_GetWorldVector");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetWorldVector", ExactSpelling = true)]
     private static extern Vec2 b2Body_GetWorldVector(Body bodyId, Vec2 localVector);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetLinearVelocity")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetLinearVelocity(Body bodyId, Vec2 linearVelocity) => b2Body_SetLinearVelocityFunction.Pointer(bodyId, linearVelocity);
+
+    private static unsafe class b2Body_SetLinearVelocityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2, void>)NativeInterop.GetExport("b2Body_SetLinearVelocity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetLinearVelocity", ExactSpelling = true)]
     private static extern void b2Body_SetLinearVelocity(Body bodyId, Vec2 linearVelocity);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetLinearVelocity")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2Body_GetLinearVelocity(Body bodyId) => b2Body_GetLinearVelocityFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetLinearVelocityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2>)NativeInterop.GetExport("b2Body_GetLinearVelocity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetLinearVelocity", ExactSpelling = true)]
     private static extern Vec2 b2Body_GetLinearVelocity(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetAngularVelocity")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Body_GetAngularVelocity(Body bodyId) => b2Body_GetAngularVelocityFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetAngularVelocityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float>)NativeInterop.GetExport("b2Body_GetAngularVelocity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetAngularVelocity", ExactSpelling = true)]
     private static extern float b2Body_GetAngularVelocity(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetAngularVelocity")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetAngularVelocity(Body bodyId, float angularVelocity) => b2Body_SetAngularVelocityFunction.Pointer(bodyId, angularVelocity);
+
+    private static unsafe class b2Body_SetAngularVelocityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float, void>)NativeInterop.GetExport("b2Body_SetAngularVelocity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetAngularVelocity", ExactSpelling = true)]
     private static extern void b2Body_SetAngularVelocity(Body bodyId, float angularVelocity);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetTargetTransform")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetTargetTransform(Body bodyId, Transform target, float timeStep) => b2Body_SetTargetTransformFunction.Pointer(bodyId, target, timeStep);
+
+    private static unsafe class b2Body_SetTargetTransformFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Transform, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Transform, float, void>)NativeInterop.GetExport("b2Body_SetTargetTransform");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetTargetTransform", ExactSpelling = true)]
     private static extern void b2Body_SetTargetTransform(Body bodyId, Transform target, float timeStep);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetLocalPointVelocity")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2Body_GetLocalPointVelocity(Body bodyId, Vec2 localPoint) => b2Body_GetLocalPointVelocityFunction.Pointer(bodyId, localPoint);
+
+    private static unsafe class b2Body_GetLocalPointVelocityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2>)NativeInterop.GetExport("b2Body_GetLocalPointVelocity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetLocalPointVelocity", ExactSpelling = true)]
     private static extern Vec2 b2Body_GetLocalPointVelocity(Body bodyId, Vec2 localPoint);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetWorldPointVelocity")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2Body_GetWorldPointVelocity(Body bodyId, Vec2 worldPoint) => b2Body_GetWorldPointVelocityFunction.Pointer(bodyId, worldPoint);
+
+    private static unsafe class b2Body_GetWorldPointVelocityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2>)NativeInterop.GetExport("b2Body_GetWorldPointVelocity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetWorldPointVelocity", ExactSpelling = true)]
     private static extern Vec2 b2Body_GetWorldPointVelocity(Body bodyId, Vec2 worldPoint);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyForce")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_ApplyForce(Body bodyId, Vec2 force, Vec2 point, byte wake) => b2Body_ApplyForceFunction.Pointer(bodyId, force, point, wake);
+
+    private static unsafe class b2Body_ApplyForceFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2, Vec2, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2, byte, void>)NativeInterop.GetExport("b2Body_ApplyForce");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyForce", ExactSpelling = true)]
     private static extern void b2Body_ApplyForce(Body bodyId, Vec2 force, Vec2 point, byte wake);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyForceToCenter")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_ApplyForceToCenter(Body bodyId, Vec2 force, byte wake) => b2Body_ApplyForceToCenterFunction.Pointer(bodyId, force, wake);
+
+    private static unsafe class b2Body_ApplyForceToCenterFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2, byte, void>)NativeInterop.GetExport("b2Body_ApplyForceToCenter");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyForceToCenter", ExactSpelling = true)]
     private static extern void b2Body_ApplyForceToCenter(Body bodyId, Vec2 force, byte wake);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyTorque")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_ApplyTorque(Body bodyId, float torque, byte wake) => b2Body_ApplyTorqueFunction.Pointer(bodyId, torque, wake);
+
+    private static unsafe class b2Body_ApplyTorqueFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float, byte, void>)NativeInterop.GetExport("b2Body_ApplyTorque");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyTorque", ExactSpelling = true)]
     private static extern void b2Body_ApplyTorque(Body bodyId, float torque, byte wake);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyLinearImpulse")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_ApplyLinearImpulse(Body bodyId, Vec2 impulse, Vec2 point, byte wake) => b2Body_ApplyLinearImpulseFunction.Pointer(bodyId, impulse, point, wake);
+
+    private static unsafe class b2Body_ApplyLinearImpulseFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2, Vec2, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2, Vec2, byte, void>)NativeInterop.GetExport("b2Body_ApplyLinearImpulse");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyLinearImpulse", ExactSpelling = true)]
     private static extern void b2Body_ApplyLinearImpulse(Body bodyId, Vec2 impulse, Vec2 point, byte wake);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyLinearImpulseToCenter")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_ApplyLinearImpulseToCenter(Body bodyId, Vec2 impulse, byte wake) => b2Body_ApplyLinearImpulseToCenterFunction.Pointer(bodyId, impulse, wake);
+
+    private static unsafe class b2Body_ApplyLinearImpulseToCenterFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2, byte, void>)NativeInterop.GetExport("b2Body_ApplyLinearImpulseToCenter");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyLinearImpulseToCenter", ExactSpelling = true)]
     private static extern void b2Body_ApplyLinearImpulseToCenter(Body bodyId, Vec2 impulse, byte wake);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyAngularImpulse")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_ApplyAngularImpulse(Body bodyId, float impulse, byte wake) => b2Body_ApplyAngularImpulseFunction.Pointer(bodyId, impulse, wake);
+
+    private static unsafe class b2Body_ApplyAngularImpulseFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float, byte, void>)NativeInterop.GetExport("b2Body_ApplyAngularImpulse");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyAngularImpulse", ExactSpelling = true)]
     private static extern void b2Body_ApplyAngularImpulse(Body bodyId, float impulse, byte wake);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetMass")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Body_GetMass(Body bodyId) => b2Body_GetMassFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetMassFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float>)NativeInterop.GetExport("b2Body_GetMass");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetMass", ExactSpelling = true)]
     private static extern float b2Body_GetMass(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetRotationalInertia")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Body_GetRotationalInertia(Body bodyId) => b2Body_GetRotationalInertiaFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetRotationalInertiaFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float>)NativeInterop.GetExport("b2Body_GetRotationalInertia");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetRotationalInertia", ExactSpelling = true)]
     private static extern float b2Body_GetRotationalInertia(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetLocalCenterOfMass")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2Body_GetLocalCenterOfMass(Body bodyId) => b2Body_GetLocalCenterOfMassFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetLocalCenterOfMassFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2>)NativeInterop.GetExport("b2Body_GetLocalCenterOfMass");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetLocalCenterOfMass", ExactSpelling = true)]
     private static extern Vec2 b2Body_GetLocalCenterOfMass(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetWorldCenterOfMass")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2Body_GetWorldCenterOfMass(Body bodyId) => b2Body_GetWorldCenterOfMassFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetWorldCenterOfMassFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Vec2>)NativeInterop.GetExport("b2Body_GetWorldCenterOfMass");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetWorldCenterOfMass", ExactSpelling = true)]
     private static extern Vec2 b2Body_GetWorldCenterOfMass(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetMassData")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetMassData(Body bodyId, MassData massData) => b2Body_SetMassDataFunction.Pointer(bodyId, massData);
+
+    private static unsafe class b2Body_SetMassDataFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, MassData, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, MassData, void>)NativeInterop.GetExport("b2Body_SetMassData");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetMassData", ExactSpelling = true)]
     private static extern void b2Body_SetMassData(Body bodyId, MassData massData);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetMassData")]
+#if NET5_0_OR_GREATER
+    private static unsafe MassData b2Body_GetMassData(Body bodyId) => b2Body_GetMassDataFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetMassDataFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, MassData> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, MassData>)NativeInterop.GetExport("b2Body_GetMassData");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetMassData", ExactSpelling = true)]
     private static extern MassData b2Body_GetMassData(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyMassFromShapes")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_ApplyMassFromShapes(Body bodyId) => b2Body_ApplyMassFromShapesFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_ApplyMassFromShapesFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, void>)NativeInterop.GetExport("b2Body_ApplyMassFromShapes");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ApplyMassFromShapes", ExactSpelling = true)]
     private static extern void b2Body_ApplyMassFromShapes(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetLinearDamping")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetLinearDamping(Body bodyId, float linearDamping) => b2Body_SetLinearDampingFunction.Pointer(bodyId, linearDamping);
+
+    private static unsafe class b2Body_SetLinearDampingFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float, void>)NativeInterop.GetExport("b2Body_SetLinearDamping");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetLinearDamping", ExactSpelling = true)]
     private static extern void b2Body_SetLinearDamping(Body bodyId, float linearDamping);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetLinearDamping")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Body_GetLinearDamping(Body bodyId) => b2Body_GetLinearDampingFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetLinearDampingFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float>)NativeInterop.GetExport("b2Body_GetLinearDamping");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetLinearDamping", ExactSpelling = true)]
     private static extern float b2Body_GetLinearDamping(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetAngularDamping")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetAngularDamping(Body bodyId, float angularDamping) => b2Body_SetAngularDampingFunction.Pointer(bodyId, angularDamping);
+
+    private static unsafe class b2Body_SetAngularDampingFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float, void>)NativeInterop.GetExport("b2Body_SetAngularDamping");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetAngularDamping", ExactSpelling = true)]
     private static extern void b2Body_SetAngularDamping(Body bodyId, float angularDamping);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetAngularDamping")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Body_GetAngularDamping(Body bodyId) => b2Body_GetAngularDampingFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetAngularDampingFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float>)NativeInterop.GetExport("b2Body_GetAngularDamping");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetAngularDamping", ExactSpelling = true)]
     private static extern float b2Body_GetAngularDamping(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetGravityScale")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetGravityScale(Body bodyId, float gravityScale) => b2Body_SetGravityScaleFunction.Pointer(bodyId, gravityScale);
+
+    private static unsafe class b2Body_SetGravityScaleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float, void>)NativeInterop.GetExport("b2Body_SetGravityScale");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetGravityScale", ExactSpelling = true)]
     private static extern void b2Body_SetGravityScale(Body bodyId, float gravityScale);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetGravityScale")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Body_GetGravityScale(Body bodyId) => b2Body_GetGravityScaleFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetGravityScaleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float>)NativeInterop.GetExport("b2Body_GetGravityScale");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetGravityScale", ExactSpelling = true)]
     private static extern float b2Body_GetGravityScale(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_IsAwake")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Body_IsAwake(Body bodyId) => b2Body_IsAwakeFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_IsAwakeFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, byte>)NativeInterop.GetExport("b2Body_IsAwake");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_IsAwake", ExactSpelling = true)]
     private static extern byte b2Body_IsAwake(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetAwake")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetAwake(Body bodyId, byte awake) => b2Body_SetAwakeFunction.Pointer(bodyId, awake);
+
+    private static unsafe class b2Body_SetAwakeFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, byte, void>)NativeInterop.GetExport("b2Body_SetAwake");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetAwake", ExactSpelling = true)]
     private static extern void b2Body_SetAwake(Body bodyId, byte awake);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_EnableSleep")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_EnableSleep(Body bodyId, byte enableSleep) => b2Body_EnableSleepFunction.Pointer(bodyId, enableSleep);
+
+    private static unsafe class b2Body_EnableSleepFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, byte, void>)NativeInterop.GetExport("b2Body_EnableSleep");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_EnableSleep", ExactSpelling = true)]
     private static extern void b2Body_EnableSleep(Body bodyId, byte enableSleep);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_IsSleepEnabled")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Body_IsSleepEnabled(Body bodyId) => b2Body_IsSleepEnabledFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_IsSleepEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, byte>)NativeInterop.GetExport("b2Body_IsSleepEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_IsSleepEnabled", ExactSpelling = true)]
     private static extern byte b2Body_IsSleepEnabled(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetSleepThreshold")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetSleepThreshold(Body bodyId, float sleepThreshold) => b2Body_SetSleepThresholdFunction.Pointer(bodyId, sleepThreshold);
+
+    private static unsafe class b2Body_SetSleepThresholdFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float, void>)NativeInterop.GetExport("b2Body_SetSleepThreshold");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetSleepThreshold", ExactSpelling = true)]
     private static extern void b2Body_SetSleepThreshold(Body bodyId, float sleepThreshold);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetSleepThreshold")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Body_GetSleepThreshold(Body bodyId) => b2Body_GetSleepThresholdFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetSleepThresholdFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, float> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, float>)NativeInterop.GetExport("b2Body_GetSleepThreshold");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetSleepThreshold", ExactSpelling = true)]
     private static extern float b2Body_GetSleepThreshold(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_IsEnabled")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Body_IsEnabled(Body bodyId) => b2Body_IsEnabledFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_IsEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, byte>)NativeInterop.GetExport("b2Body_IsEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_IsEnabled", ExactSpelling = true)]
     private static extern byte b2Body_IsEnabled(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_Disable")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_Disable(Body bodyId) => b2Body_DisableFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_DisableFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, void>)NativeInterop.GetExport("b2Body_Disable");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_Disable", ExactSpelling = true)]
     private static extern void b2Body_Disable(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_Enable")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_Enable(Body bodyId) => b2Body_EnableFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_EnableFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, void>)NativeInterop.GetExport("b2Body_Enable");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_Enable", ExactSpelling = true)]
     private static extern void b2Body_Enable(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetFixedRotation")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetFixedRotation(Body bodyId, byte flag) => b2Body_SetFixedRotationFunction.Pointer(bodyId, flag);
+
+    private static unsafe class b2Body_SetFixedRotationFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, byte, void>)NativeInterop.GetExport("b2Body_SetFixedRotation");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetFixedRotation", ExactSpelling = true)]
     private static extern void b2Body_SetFixedRotation(Body bodyId, byte flag);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_IsFixedRotation")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Body_IsFixedRotation(Body bodyId) => b2Body_IsFixedRotationFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_IsFixedRotationFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, byte>)NativeInterop.GetExport("b2Body_IsFixedRotation");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_IsFixedRotation", ExactSpelling = true)]
     private static extern byte b2Body_IsFixedRotation(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetBullet")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_SetBullet(Body bodyId, byte flag) => b2Body_SetBulletFunction.Pointer(bodyId, flag);
+
+    private static unsafe class b2Body_SetBulletFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, byte, void>)NativeInterop.GetExport("b2Body_SetBullet");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_SetBullet", ExactSpelling = true)]
     private static extern void b2Body_SetBullet(Body bodyId, byte flag);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_IsBullet")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Body_IsBullet(Body bodyId) => b2Body_IsBulletFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_IsBulletFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, byte>)NativeInterop.GetExport("b2Body_IsBullet");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_IsBullet", ExactSpelling = true)]
     private static extern byte b2Body_IsBullet(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_EnableContactEvents")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_EnableContactEvents(Body bodyId, byte flag) => b2Body_EnableContactEventsFunction.Pointer(bodyId, flag);
+
+    private static unsafe class b2Body_EnableContactEventsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, byte, void>)NativeInterop.GetExport("b2Body_EnableContactEvents");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_EnableContactEvents", ExactSpelling = true)]
     private static extern void b2Body_EnableContactEvents(Body bodyId, byte flag);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_EnableHitEvents")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Body_EnableHitEvents(Body bodyId, byte flag) => b2Body_EnableHitEventsFunction.Pointer(bodyId, flag);
+
+    private static unsafe class b2Body_EnableHitEventsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, byte, void>)NativeInterop.GetExport("b2Body_EnableHitEvents");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_EnableHitEvents", ExactSpelling = true)]
     private static extern void b2Body_EnableHitEvents(Body bodyId, byte flag);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetWorld")]
+#if NET5_0_OR_GREATER
+    private static unsafe WorldId b2Body_GetWorld(Body bodyId) => b2Body_GetWorldFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetWorldFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, WorldId> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, WorldId>)NativeInterop.GetExport("b2Body_GetWorld");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetWorld", ExactSpelling = true)]
     private static extern WorldId b2Body_GetWorld(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetShapeCount")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Body_GetShapeCount(Body bodyId) => b2Body_GetShapeCountFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetShapeCountFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, int> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, int>)NativeInterop.GetExport("b2Body_GetShapeCount");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetShapeCount", ExactSpelling = true)]
     private static extern int b2Body_GetShapeCount(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetShapes")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Body_GetShapes(Body bodyId, Shape* shapeArray, int capacity) => b2Body_GetShapesFunction.Pointer(bodyId, shapeArray, capacity);
+
+    private static unsafe class b2Body_GetShapesFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, Shape*, int, int> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, Shape*, int, int>)NativeInterop.GetExport("b2Body_GetShapes");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetShapes", ExactSpelling = true)]
     private static extern unsafe int b2Body_GetShapes(Body bodyId, Shape* shapeArray, int capacity);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetJointCount")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Body_GetJointCount(Body bodyId) => b2Body_GetJointCountFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetJointCountFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, int> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, int>)NativeInterop.GetExport("b2Body_GetJointCount");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetJointCount", ExactSpelling = true)]
     private static extern int b2Body_GetJointCount(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetJoints")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Body_GetJoints(Body bodyId, JointId* jointArray, int capacity) => b2Body_GetJointsFunction.Pointer(bodyId, jointArray, capacity);
+
+    private static unsafe class b2Body_GetJointsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, JointId*, int, int> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, JointId*, int, int>)NativeInterop.GetExport("b2Body_GetJoints");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetJoints", ExactSpelling = true)]
     private static extern unsafe int b2Body_GetJoints(Body bodyId, JointId* jointArray, int capacity);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetContactCapacity")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Body_GetContactCapacity(Body bodyId) => b2Body_GetContactCapacityFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_GetContactCapacityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, int> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, int>)NativeInterop.GetExport("b2Body_GetContactCapacity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetContactCapacity", ExactSpelling = true)]
     private static extern int b2Body_GetContactCapacity(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetContactData")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Body_GetContactData(Body bodyId, ContactData* contactData, int capacity) => b2Body_GetContactDataFunction.Pointer(bodyId, contactData, capacity);
+
+    private static unsafe class b2Body_GetContactDataFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, ContactData*, int, int> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, ContactData*, int, int>)NativeInterop.GetExport("b2Body_GetContactData");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_GetContactData", ExactSpelling = true)]
     private static extern unsafe int b2Body_GetContactData(Body bodyId, ContactData* contactData, int capacity);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ComputeAABB")]
+#if NET5_0_OR_GREATER
+    private static unsafe AABB b2Body_ComputeAABB(Body bodyId) => b2Body_ComputeAABBFunction.Pointer(bodyId);
+
+    private static unsafe class b2Body_ComputeAABBFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, AABB> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, AABB>)NativeInterop.GetExport("b2Body_ComputeAABB");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Body_ComputeAABB", ExactSpelling = true)]
     private static extern AABB b2Body_ComputeAABB(Body bodyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateCircleShape")]
+#if NET5_0_OR_GREATER
+    private static unsafe Shape b2CreateCircleShape(Body bodyId, in ShapeDefInternal def, in Circle circle) => b2CreateCircleShapeFunction.Pointer(bodyId, def, circle);
+
+    private static unsafe class b2CreateCircleShapeFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Circle, Shape> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Circle, Shape>)NativeInterop.GetExport("b2CreateCircleShape");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateCircleShape", ExactSpelling = true)]
     private static extern Shape b2CreateCircleShape(Body bodyId, in ShapeDefInternal def, in Circle circle);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateSegmentShape")]
+#if NET5_0_OR_GREATER
+    private static unsafe Shape b2CreateSegmentShape(Body bodyId, in ShapeDefInternal def, in Segment segment) => b2CreateSegmentShapeFunction.Pointer(bodyId, def, segment);
+
+    private static unsafe class b2CreateSegmentShapeFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Segment, Shape> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Segment, Shape>)NativeInterop.GetExport("b2CreateSegmentShape");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateSegmentShape", ExactSpelling = true)]
     private static extern Shape b2CreateSegmentShape(Body bodyId, in ShapeDefInternal def, in Segment segment);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateCapsuleShape")]
+#if NET5_0_OR_GREATER
+    private static unsafe Shape b2CreateCapsuleShape(Body bodyId, in ShapeDefInternal def, in Capsule capsule) => b2CreateCapsuleShapeFunction.Pointer(bodyId, def, capsule);
+
+    private static unsafe class b2CreateCapsuleShapeFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Capsule, Shape> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Capsule, Shape>)NativeInterop.GetExport("b2CreateCapsuleShape");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateCapsuleShape", ExactSpelling = true)]
     private static extern Shape b2CreateCapsuleShape(Body bodyId, in ShapeDefInternal def, in Capsule capsule);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreatePolygonShape")]
+#if NET5_0_OR_GREATER
+    private static unsafe Shape b2CreatePolygonShape(Body bodyId, in ShapeDefInternal def, in Polygon polygon) => b2CreatePolygonShapeFunction.Pointer(bodyId, def, polygon);
+
+    private static unsafe class b2CreatePolygonShapeFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Polygon, Shape> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, in ShapeDefInternal, in Polygon, Shape>)NativeInterop.GetExport("b2CreatePolygonShape");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreatePolygonShape", ExactSpelling = true)]
     private static extern Shape b2CreatePolygonShape(Body bodyId, in ShapeDefInternal def, in Polygon polygon);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateChain")]
+#if NET5_0_OR_GREATER
+    private static unsafe ChainShapeId b2CreateChain(Body bodyId, in ChainDefInternal def) => b2CreateChainFunction.Pointer(bodyId, def);
+
+    private static unsafe class b2CreateChainFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Body, in ChainDefInternal, ChainShapeId> Pointer =
+            (delegate* unmanaged[Cdecl]<Body, in ChainDefInternal, ChainShapeId>)NativeInterop.GetExport("b2CreateChain");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateChain", ExactSpelling = true)]
     private static extern ChainShapeId b2CreateChain(Body bodyId, in ChainDefInternal def);
 #endif
-    }
 }

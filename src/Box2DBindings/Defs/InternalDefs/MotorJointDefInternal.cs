@@ -6,17 +6,16 @@ namespace Box2D;
 [StructLayout(LayoutKind.Sequential)]
 struct MotorJointDefInternal
 {
-#if NET9_0_OR_GREATER
-    private static unsafe delegate* unmanaged[Cdecl]<MotorJointDefInternal> b2DefaultMotorJointDef;
+#if NET5_0_OR_GREATER
+    private static unsafe MotorJointDefInternal b2DefaultMotorJointDef() => b2DefaultMotorJointDefFunction.Pointer();
 
-    static unsafe MotorJointDefInternal()
+    private static unsafe class b2DefaultMotorJointDefFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultMotorJointDef", out var ptr);
-        b2DefaultMotorJointDef = (delegate* unmanaged[Cdecl]<MotorJointDefInternal>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<MotorJointDefInternal> Pointer =
+            (delegate* unmanaged[Cdecl]<MotorJointDefInternal>)NativeInterop.GetExport("b2DefaultMotorJointDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultMotorJointDef")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultMotorJointDef", ExactSpelling = true)]
     private static extern MotorJointDefInternal b2DefaultMotorJointDef();
 #endif
     

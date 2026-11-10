@@ -10,19 +10,9 @@ namespace Box2D;
 [StructLayout(LayoutKind.Explicit)]
 struct DebugDrawInternal
 {
-#if NET9_0_OR_GREATER
-    public static unsafe delegate* unmanaged[Cdecl]<DebugDrawInternal> b2DefaultDebugDraw;
-
-    static unsafe DebugDrawInternal()
-    {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultDebugDraw", out var ptr);
-        b2DefaultDebugDraw = (delegate* unmanaged[Cdecl]<DebugDrawInternal>)ptr;
-    }
-#else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultDebugDraw")]
+    // Delegate fields require runtime marshalling on every target framework.
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultDebugDraw", ExactSpelling = true)]
     public static extern DebugDrawInternal b2DefaultDebugDraw();
-#endif
     
     /// <summary>
     /// Callback function to draw a closed polygon provided in CCW order.

@@ -6,17 +6,16 @@ namespace Box2D;
 [StructLayout(LayoutKind.Sequential)]
 struct RevoluteJointDefInternal
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<RevoluteJointDefInternal> b2DefaultRevoluteJointDef;
+#if NET5_0_OR_GREATER
+    private static unsafe RevoluteJointDefInternal b2DefaultRevoluteJointDef() => b2DefaultRevoluteJointDefFunction.Pointer();
 
-    static unsafe RevoluteJointDefInternal()
+    private static unsafe class b2DefaultRevoluteJointDefFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultRevoluteJointDef", out var ptr);
-        b2DefaultRevoluteJointDef = (delegate* unmanaged[Cdecl]<RevoluteJointDefInternal>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<RevoluteJointDefInternal> Pointer =
+            (delegate* unmanaged[Cdecl]<RevoluteJointDefInternal>)NativeInterop.GetExport("b2DefaultRevoluteJointDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultRevoluteJointDef")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultRevoluteJointDef", ExactSpelling = true)]
     private static extern RevoluteJointDefInternal b2DefaultRevoluteJointDef();
 #endif
 

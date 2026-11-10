@@ -1,82 +1,149 @@
 using System.Runtime.InteropServices;
 
-namespace Box2D
+namespace Box2D;
+
+partial class ChainShape
 {
-    partial class ChainShape
-    {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ChainShapeId, void> b2DestroyChain;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ChainShapeId, WorldId> b2Chain_GetWorld;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ChainShapeId, int> b2Chain_GetSegmentCount;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ChainShapeId, Shape*, int, int> b2Chain_GetSegments;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ChainShapeId, float, void> b2Chain_SetFriction;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ChainShapeId, float> b2Chain_GetFriction;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ChainShapeId, float, void> b2Chain_SetRestitution;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ChainShapeId, float> b2Chain_GetRestitution;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ChainShapeId, int, void> b2Chain_SetMaterial;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ChainShapeId, int> b2Chain_GetMaterial;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ChainShapeId, byte> b2Chain_IsValid;
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DestroyChain(ChainShapeId chainId) => b2DestroyChainFunction.Pointer(chainId);
 
-    static unsafe ChainShape()
+    private static unsafe class b2DestroyChainFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DestroyChain", out var p0);
-        NativeLibrary.TryGetExport(lib, "b2Chain_GetWorld", out var p1);
-        NativeLibrary.TryGetExport(lib, "b2Chain_GetSegmentCount", out var p2);
-        NativeLibrary.TryGetExport(lib, "b2Chain_GetSegments", out var p3);
-        NativeLibrary.TryGetExport(lib, "b2Chain_SetFriction", out var p4);
-        NativeLibrary.TryGetExport(lib, "b2Chain_GetFriction", out var p5);
-        NativeLibrary.TryGetExport(lib, "b2Chain_SetRestitution", out var p6);
-        NativeLibrary.TryGetExport(lib, "b2Chain_GetRestitution", out var p7);
-        NativeLibrary.TryGetExport(lib, "b2Chain_SetMaterial", out var p8);
-        NativeLibrary.TryGetExport(lib, "b2Chain_GetMaterial", out var p9);
-        NativeLibrary.TryGetExport(lib, "b2Chain_IsValid", out var p10);
-
-        b2DestroyChain =          (delegate* unmanaged[Cdecl]<ChainShapeId, void>)p0;
-        b2Chain_GetWorld =        (delegate* unmanaged[Cdecl]<ChainShapeId, WorldId>)p1;
-        b2Chain_GetSegmentCount = (delegate* unmanaged[Cdecl]<ChainShapeId, int>)p2;
-        b2Chain_GetSegments =     (delegate* unmanaged[Cdecl]<ChainShapeId, Shape*, int, int>)p3;
-        b2Chain_SetFriction =     (delegate* unmanaged[Cdecl]<ChainShapeId, float, void>)p4;
-        b2Chain_GetFriction =     (delegate* unmanaged[Cdecl]<ChainShapeId, float>)p5;
-        b2Chain_SetRestitution =  (delegate* unmanaged[Cdecl]<ChainShapeId, float, void>)p6;
-        b2Chain_GetRestitution =  (delegate* unmanaged[Cdecl]<ChainShapeId, float>)p7;
-        b2Chain_SetMaterial =     (delegate* unmanaged[Cdecl]<ChainShapeId, int, void>)p8;
-        b2Chain_GetMaterial =     (delegate* unmanaged[Cdecl]<ChainShapeId, int>)p9;
-        b2Chain_IsValid =         (delegate* unmanaged[Cdecl]<ChainShapeId, byte>)p10;
+        internal static readonly delegate* unmanaged[Cdecl]<ChainShapeId, void> Pointer =
+            (delegate* unmanaged[Cdecl]<ChainShapeId, void>)NativeInterop.GetExport("b2DestroyChain");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DestroyChain")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DestroyChain", ExactSpelling = true)]
     private static extern void b2DestroyChain(ChainShapeId chainId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_GetWorld")]
+#if NET5_0_OR_GREATER
+    private static unsafe WorldId b2Chain_GetWorld(ChainShapeId chainId) => b2Chain_GetWorldFunction.Pointer(chainId);
+
+    private static unsafe class b2Chain_GetWorldFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ChainShapeId, WorldId> Pointer =
+            (delegate* unmanaged[Cdecl]<ChainShapeId, WorldId>)NativeInterop.GetExport("b2Chain_GetWorld");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_GetWorld", ExactSpelling = true)]
     private static extern WorldId b2Chain_GetWorld(ChainShapeId chainId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_GetSegmentCount")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Chain_GetSegmentCount(ChainShapeId chainId) => b2Chain_GetSegmentCountFunction.Pointer(chainId);
+
+    private static unsafe class b2Chain_GetSegmentCountFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ChainShapeId, int> Pointer =
+            (delegate* unmanaged[Cdecl]<ChainShapeId, int>)NativeInterop.GetExport("b2Chain_GetSegmentCount");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_GetSegmentCount", ExactSpelling = true)]
     private static extern int b2Chain_GetSegmentCount(ChainShapeId chainId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_GetSegments")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Chain_GetSegments(ChainShapeId chainId, [In] Shape* segmentArray, int capacity) => b2Chain_GetSegmentsFunction.Pointer(chainId, segmentArray, capacity);
+
+    private static unsafe class b2Chain_GetSegmentsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ChainShapeId, Shape*, int, int> Pointer =
+            (delegate* unmanaged[Cdecl]<ChainShapeId, Shape*, int, int>)NativeInterop.GetExport("b2Chain_GetSegments");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_GetSegments", ExactSpelling = true)]
     private static extern unsafe int b2Chain_GetSegments(ChainShapeId chainId, [In] Shape* segmentArray, int capacity);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_SetFriction")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Chain_SetFriction(ChainShapeId chainId, float friction) => b2Chain_SetFrictionFunction.Pointer(chainId, friction);
+
+    private static unsafe class b2Chain_SetFrictionFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ChainShapeId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<ChainShapeId, float, void>)NativeInterop.GetExport("b2Chain_SetFriction");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_SetFriction", ExactSpelling = true)]
     private static extern void b2Chain_SetFriction(ChainShapeId chainId, float friction);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_GetFriction")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Chain_GetFriction(ChainShapeId chainId) => b2Chain_GetFrictionFunction.Pointer(chainId);
+
+    private static unsafe class b2Chain_GetFrictionFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ChainShapeId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<ChainShapeId, float>)NativeInterop.GetExport("b2Chain_GetFriction");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_GetFriction", ExactSpelling = true)]
     private static extern float b2Chain_GetFriction(ChainShapeId chainId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_SetRestitution")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Chain_SetRestitution(ChainShapeId chainId, float restitution) => b2Chain_SetRestitutionFunction.Pointer(chainId, restitution);
+
+    private static unsafe class b2Chain_SetRestitutionFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ChainShapeId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<ChainShapeId, float, void>)NativeInterop.GetExport("b2Chain_SetRestitution");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_SetRestitution", ExactSpelling = true)]
     private static extern void b2Chain_SetRestitution(ChainShapeId chainId, float restitution);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_GetRestitution")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Chain_GetRestitution(ChainShapeId chainId) => b2Chain_GetRestitutionFunction.Pointer(chainId);
+
+    private static unsafe class b2Chain_GetRestitutionFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ChainShapeId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<ChainShapeId, float>)NativeInterop.GetExport("b2Chain_GetRestitution");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_GetRestitution", ExactSpelling = true)]
     private static extern float b2Chain_GetRestitution(ChainShapeId chainId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_SetMaterial")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Chain_SetMaterial(ChainShapeId chainId, int material) => b2Chain_SetMaterialFunction.Pointer(chainId, material);
+
+    private static unsafe class b2Chain_SetMaterialFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ChainShapeId, int, void> Pointer =
+            (delegate* unmanaged[Cdecl]<ChainShapeId, int, void>)NativeInterop.GetExport("b2Chain_SetMaterial");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_SetMaterial", ExactSpelling = true)]
     private static extern void b2Chain_SetMaterial(ChainShapeId chainId, int material);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_GetMaterial")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Chain_GetMaterial(ChainShapeId chainId) => b2Chain_GetMaterialFunction.Pointer(chainId);
+
+    private static unsafe class b2Chain_GetMaterialFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ChainShapeId, int> Pointer =
+            (delegate* unmanaged[Cdecl]<ChainShapeId, int>)NativeInterop.GetExport("b2Chain_GetMaterial");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_GetMaterial", ExactSpelling = true)]
     private static extern int b2Chain_GetMaterial(ChainShapeId chainId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_IsValid")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Chain_IsValid(ChainShapeId chainId) => b2Chain_IsValidFunction.Pointer(chainId);
+
+    private static unsafe class b2Chain_IsValidFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ChainShapeId, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<ChainShapeId, byte>)NativeInterop.GetExport("b2Chain_IsValid");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Chain_IsValid", ExactSpelling = true)]
     private static extern byte b2Chain_IsValid(ChainShapeId chainId);
 #endif
-    }
 }

@@ -12,17 +12,16 @@ namespace Box2D;
 [PublicAPI]
 public struct Sweep
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<in Sweep, float, Transform> b2GetSweepTransform;
+#if NET5_0_OR_GREATER
+    private static unsafe Transform b2GetSweepTransform(in Sweep sweep, float time) => b2GetSweepTransformFunction.Pointer(sweep, time);
 
-    static unsafe Sweep()
+    private static unsafe class b2GetSweepTransformFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2GetSweepTransform", out var ptr);
-        b2GetSweepTransform = (delegate* unmanaged[Cdecl]<in Sweep, float, Transform>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<in Sweep, float, Transform> Pointer =
+            (delegate* unmanaged[Cdecl]<in Sweep, float, Transform>)NativeInterop.GetExport("b2GetSweepTransform");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2GetSweepTransform")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2GetSweepTransform", ExactSpelling = true)]
     private static extern Transform b2GetSweepTransform(in Sweep sweep, float time);
 #endif
 

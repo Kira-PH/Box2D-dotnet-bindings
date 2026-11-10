@@ -10,168 +10,195 @@ namespace Box2D;
 [PublicAPI]
 public static class Collision
 {
-#if NET9_0_OR_GREATER
     /// <summary>
     /// Compute the contact manifold between two circles
     /// </summary>
-    public static readonly unsafe delegate* unmanaged[Cdecl]<in Circle, Transform, in Circle, Transform, Manifold> CollideCircles;
+#if NET5_0_OR_GREATER
+    public static unsafe Manifold Collide(in Circle circleA, Transform xfA, in Circle circleB, Transform xfB) => b2CollideCirclesFunction.Pointer(circleA, xfA, circleB, xfB);
 
-    /// <summary>
-    /// Compute the contact manifold between a capsule and circle
-    /// </summary>
-    public static readonly unsafe delegate* unmanaged[Cdecl]<in Capsule, Transform, in Circle, Transform, Manifold> CollideCapsuleAndCircle;
-
-    /// <summary>
-    /// Compute the contact manifold between an segment and a circle
-    /// </summary>
-    public static readonly unsafe delegate* unmanaged[Cdecl]<in Segment, Transform, in Circle, Transform, Manifold> CollideSegmentAndCircle;
-
-    /// <summary>
-    /// Compute the contact manifold between a polygon and a circle
-    /// </summary>
-    public static readonly unsafe delegate* unmanaged[Cdecl]<in Polygon, Transform, in Circle, Transform, Manifold> CollidePolygonAndCircle;
-
-    /// <summary>
-    /// Compute the contact manifold between a capsule and circle
-    /// </summary>
-    public static readonly unsafe delegate* unmanaged[Cdecl]<in Capsule, Transform, in Capsule, Transform, Manifold> CollideCapsules;
-
-    /// <summary>
-    /// Compute the contact manifold between an segment and a capsule
-    /// </summary>
-    public static readonly unsafe delegate* unmanaged[Cdecl]<in Segment, Transform, in Capsule, Transform, Manifold> CollideSegmentAndCapsule;
-
-    /// <summary>
-    /// Compute the contact manifold between a polygon and capsule
-    /// </summary>
-    public static readonly unsafe delegate* unmanaged[Cdecl]<in Polygon, Transform, in Capsule, Transform, Manifold> CollidePolygonAndCapsule;
-
-    /// <summary>
-    /// Compute the contact manifold between two polygons
-    /// </summary>
-    public static readonly unsafe delegate* unmanaged[Cdecl]<in Polygon, Transform, in Polygon, Transform, Manifold> CollidePolygons;
-
-    /// <summary>
-    /// Compute the contact manifold between a segment and a polygon
-    /// </summary>
-    public static readonly unsafe delegate* unmanaged[Cdecl]<in Segment, Transform, in Polygon, Transform, Manifold> CollideSegmentAndPolygon;
-
-    /// <summary>
-    /// Compute the contact manifold between a chain segment and a circle
-    /// </summary>
-    public static readonly unsafe delegate* unmanaged[Cdecl]<in ChainSegment, Transform, in Circle, Transform, Manifold> CollideChainSegmentAndCircle;
-
-    /// <summary>
-    /// Compute the contact manifold between a chain segment and a capsule
-    /// </summary>
-    public static readonly unsafe delegate* unmanaged[Cdecl]<in ChainSegment, Transform, in Capsule, Transform, ref SimplexCache, Manifold> CollideChainSegmentAndCapsule;
-
-    /// <summary>
-    /// Compute the contact manifold between a chain segment and a rounded polygon
-    /// </summary>
-    public static readonly unsafe delegate* unmanaged[Cdecl]<in ChainSegment, in Transform, in Polygon, in Transform, ref SimplexCache, Manifold> CollideChainSegmentAndPolygon;
-
-    static unsafe Collision()
+    private static unsafe class b2CollideCirclesFunction
     {
-        nint lib = nativeLibrary;
-
-        NativeLibrary.TryGetExport(lib, "b2CollideCircles", out var p0);
-        NativeLibrary.TryGetExport(lib, "b2CollideCapsuleAndCircle", out var p1);
-        NativeLibrary.TryGetExport(lib, "b2CollideSegmentAndCircle", out var p2);
-        NativeLibrary.TryGetExport(lib, "b2CollidePolygonAndCircle", out var p3);
-        NativeLibrary.TryGetExport(lib, "b2CollideCapsules", out var p4);
-        NativeLibrary.TryGetExport(lib, "b2CollideSegmentAndCapsule", out var p5);
-        NativeLibrary.TryGetExport(lib, "b2CollidePolygonAndCapsule", out var p6);
-        NativeLibrary.TryGetExport(lib, "b2CollidePolygons", out var p7);
-        NativeLibrary.TryGetExport(lib, "b2CollideSegmentAndPolygon", out var p8);
-        NativeLibrary.TryGetExport(lib, "b2CollideChainSegmentAndCircle", out var p9);
-        NativeLibrary.TryGetExport(lib, "b2CollideChainSegmentAndCapsule", out var p10);
-        NativeLibrary.TryGetExport(lib, "b2CollideChainSegmentAndPolygon", out var p11);
-
-        CollideCircles = (delegate* unmanaged[Cdecl]<in Circle, Transform, in Circle, Transform, Manifold>)p0;
-        CollideCapsuleAndCircle = (delegate* unmanaged[Cdecl]<in Capsule, Transform, in Circle, Transform, Manifold>)p1;
-        CollideSegmentAndCircle = (delegate* unmanaged[Cdecl]<in Segment, Transform, in Circle, Transform, Manifold>)p2;
-        CollidePolygonAndCircle = (delegate* unmanaged[Cdecl]<in Polygon, Transform, in Circle, Transform, Manifold>)p3;
-        CollideCapsules = (delegate* unmanaged[Cdecl]<in Capsule, Transform, in Capsule, Transform, Manifold>)p4;
-        CollideSegmentAndCapsule = (delegate* unmanaged[Cdecl]<in Segment, Transform, in Capsule, Transform, Manifold>)p5;
-        CollidePolygonAndCapsule = (delegate* unmanaged[Cdecl]<in Polygon, Transform, in Capsule, Transform, Manifold>)p6;
-        CollidePolygons = (delegate* unmanaged[Cdecl]<in Polygon, Transform, in Polygon, Transform, Manifold>)p7;
-        CollideSegmentAndPolygon = (delegate* unmanaged[Cdecl]<in Segment, Transform, in Polygon, Transform, Manifold>)p8;
-        CollideChainSegmentAndCircle = (delegate* unmanaged[Cdecl]<in ChainSegment, Transform, in Circle, Transform, Manifold>)p9;
-        CollideChainSegmentAndCapsule = (delegate* unmanaged[Cdecl]<in ChainSegment, Transform, in Capsule, Transform, ref SimplexCache, Manifold>)p10;
-        CollideChainSegmentAndPolygon = (delegate* unmanaged[Cdecl]<in ChainSegment, in Transform, in Polygon, in Transform, ref SimplexCache, Manifold>)p11;
+        internal static readonly delegate* unmanaged[Cdecl]<in Circle, Transform, in Circle, Transform, Manifold> Pointer =
+            (delegate* unmanaged[Cdecl]<in Circle, Transform, in Circle, Transform, Manifold>)NativeInterop.GetExport("b2CollideCircles");
     }
 #else
-    /// <summary>
-    /// Compute the contact manifold between two circles
-    /// </summary>
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideCircles")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideCircles", ExactSpelling = true)]
     public static extern Manifold Collide(in Circle circleA, Transform xfA, in Circle circleB, Transform xfB);
+#endif
 
     /// <summary>
     /// Compute the contact manifold between a capsule and circle
     /// </summary>
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideCapsuleAndCircle")]
+#if NET5_0_OR_GREATER
+    public static unsafe Manifold Collide(in Capsule capsuleA, Transform xfA, in Circle circleB, Transform xfB) => b2CollideCapsuleAndCircleFunction.Pointer(capsuleA, xfA, circleB, xfB);
+
+    private static unsafe class b2CollideCapsuleAndCircleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in Capsule, Transform, in Circle, Transform, Manifold> Pointer =
+            (delegate* unmanaged[Cdecl]<in Capsule, Transform, in Circle, Transform, Manifold>)NativeInterop.GetExport("b2CollideCapsuleAndCircle");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideCapsuleAndCircle", ExactSpelling = true)]
     public static extern Manifold Collide(in Capsule capsuleA, Transform xfA, in Circle circleB, Transform xfB);
+#endif
 
     /// <summary>
     /// Compute the contact manifold between an segment and a circle
     /// </summary>
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideSegmentAndCircle")]
+#if NET5_0_OR_GREATER
+    public static unsafe Manifold Collide(in Segment segmentA, Transform xfA, in Circle circleB, Transform xfB) => b2CollideSegmentAndCircleFunction.Pointer(segmentA, xfA, circleB, xfB);
+
+    private static unsafe class b2CollideSegmentAndCircleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in Segment, Transform, in Circle, Transform, Manifold> Pointer =
+            (delegate* unmanaged[Cdecl]<in Segment, Transform, in Circle, Transform, Manifold>)NativeInterop.GetExport("b2CollideSegmentAndCircle");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideSegmentAndCircle", ExactSpelling = true)]
     public static extern Manifold Collide(in Segment segmentA, Transform xfA, in Circle circleB, Transform xfB);
+#endif
 
     /// <summary>
     /// Compute the contact manifold between a polygon and a circle
     /// </summary>
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollidePolygonAndCircle")]
+#if NET5_0_OR_GREATER
+    public static unsafe Manifold Collide(in Polygon polygonA, Transform xfA, in Circle circleB, Transform xfB) => b2CollidePolygonAndCircleFunction.Pointer(polygonA, xfA, circleB, xfB);
+
+    private static unsafe class b2CollidePolygonAndCircleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in Polygon, Transform, in Circle, Transform, Manifold> Pointer =
+            (delegate* unmanaged[Cdecl]<in Polygon, Transform, in Circle, Transform, Manifold>)NativeInterop.GetExport("b2CollidePolygonAndCircle");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollidePolygonAndCircle", ExactSpelling = true)]
     public static extern Manifold Collide(in Polygon polygonA, Transform xfA, in Circle circleB, Transform xfB);
+#endif
 
     /// <summary>
     /// Compute the contact manifold between a capsule and circle
     /// </summary>
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideCapsules")]
+#if NET5_0_OR_GREATER
+    public static unsafe Manifold Collide(in Capsule capsuleA, Transform xfA, in Capsule capsuleB, Transform xfB) => b2CollideCapsulesFunction.Pointer(capsuleA, xfA, capsuleB, xfB);
+
+    private static unsafe class b2CollideCapsulesFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in Capsule, Transform, in Capsule, Transform, Manifold> Pointer =
+            (delegate* unmanaged[Cdecl]<in Capsule, Transform, in Capsule, Transform, Manifold>)NativeInterop.GetExport("b2CollideCapsules");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideCapsules", ExactSpelling = true)]
     public static extern Manifold Collide(in Capsule capsuleA, Transform xfA, in Capsule capsuleB, Transform xfB);
+#endif
 
     /// <summary>
     /// Compute the contact manifold between an segment and a capsule
     /// </summary>
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideSegmentAndCapsule")]
+#if NET5_0_OR_GREATER
+    public static unsafe Manifold Collide(in Segment segmentA, Transform xfA, in Capsule capsuleB, Transform xfB) => b2CollideSegmentAndCapsuleFunction.Pointer(segmentA, xfA, capsuleB, xfB);
+
+    private static unsafe class b2CollideSegmentAndCapsuleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in Segment, Transform, in Capsule, Transform, Manifold> Pointer =
+            (delegate* unmanaged[Cdecl]<in Segment, Transform, in Capsule, Transform, Manifold>)NativeInterop.GetExport("b2CollideSegmentAndCapsule");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideSegmentAndCapsule", ExactSpelling = true)]
     public static extern Manifold Collide(in Segment segmentA, Transform xfA, in Capsule capsuleB, Transform xfB);
+#endif
 
     /// <summary>
     /// Compute the contact manifold between a polygon and capsule
     /// </summary>
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollidePolygonAndCapsule")]
+#if NET5_0_OR_GREATER
+    public static unsafe Manifold Collide(in Polygon polygonA, Transform xfA, in Capsule capsuleB, Transform xfB) => b2CollidePolygonAndCapsuleFunction.Pointer(polygonA, xfA, capsuleB, xfB);
+
+    private static unsafe class b2CollidePolygonAndCapsuleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in Polygon, Transform, in Capsule, Transform, Manifold> Pointer =
+            (delegate* unmanaged[Cdecl]<in Polygon, Transform, in Capsule, Transform, Manifold>)NativeInterop.GetExport("b2CollidePolygonAndCapsule");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollidePolygonAndCapsule", ExactSpelling = true)]
     public static extern Manifold Collide(in Polygon polygonA, Transform xfA, in Capsule capsuleB, Transform xfB);
+#endif
 
     /// <summary>
     /// Compute the contact manifold between two polygons
     /// </summary>
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollidePolygons")]
+#if NET5_0_OR_GREATER
+    public static unsafe Manifold Collide(in Polygon polygonA, Transform xfA, in Polygon polygonB, Transform xfB) => b2CollidePolygonsFunction.Pointer(polygonA, xfA, polygonB, xfB);
+
+    private static unsafe class b2CollidePolygonsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in Polygon, Transform, in Polygon, Transform, Manifold> Pointer =
+            (delegate* unmanaged[Cdecl]<in Polygon, Transform, in Polygon, Transform, Manifold>)NativeInterop.GetExport("b2CollidePolygons");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollidePolygons", ExactSpelling = true)]
     public static extern Manifold Collide(in Polygon polygonA, Transform xfA, in Polygon polygonB, Transform xfB);
+#endif
 
     /// <summary>
     /// Compute the contact manifold between a segment and a polygon
     /// </summary>
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideSegmentAndPolygon")]
+#if NET5_0_OR_GREATER
+    public static unsafe Manifold Collide(in Segment segmentA, Transform xfA, in Polygon polygonB, Transform xfB) => b2CollideSegmentAndPolygonFunction.Pointer(segmentA, xfA, polygonB, xfB);
+
+    private static unsafe class b2CollideSegmentAndPolygonFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in Segment, Transform, in Polygon, Transform, Manifold> Pointer =
+            (delegate* unmanaged[Cdecl]<in Segment, Transform, in Polygon, Transform, Manifold>)NativeInterop.GetExport("b2CollideSegmentAndPolygon");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideSegmentAndPolygon", ExactSpelling = true)]
     public static extern Manifold Collide(in Segment segmentA, Transform xfA, in Polygon polygonB, Transform xfB);
+#endif
 
     /// <summary>
     /// Compute the contact manifold between a chain segment and a circle
     /// </summary>
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideChainSegmentAndCircle")]
+#if NET5_0_OR_GREATER
+    public static unsafe Manifold Collide(in ChainSegment segmentA, Transform xfA, in Circle circleB, Transform xfB) => b2CollideChainSegmentAndCircleFunction.Pointer(segmentA, xfA, circleB, xfB);
+
+    private static unsafe class b2CollideChainSegmentAndCircleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in ChainSegment, Transform, in Circle, Transform, Manifold> Pointer =
+            (delegate* unmanaged[Cdecl]<in ChainSegment, Transform, in Circle, Transform, Manifold>)NativeInterop.GetExport("b2CollideChainSegmentAndCircle");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideChainSegmentAndCircle", ExactSpelling = true)]
     public static extern Manifold Collide(in ChainSegment segmentA, Transform xfA, in Circle circleB, Transform xfB);
+#endif
 
     /// <summary>
     /// Compute the contact manifold between a chain segment and a capsule
     /// </summary>
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideChainSegmentAndCapsule")]
+#if NET5_0_OR_GREATER
+    public static unsafe Manifold Collide(in ChainSegment segmentA, Transform xfA, in Capsule capsuleB, Transform xfB, ref SimplexCache cache) => b2CollideChainSegmentAndCapsuleFunction.Pointer(segmentA, xfA, capsuleB, xfB, ref cache);
+
+    private static unsafe class b2CollideChainSegmentAndCapsuleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in ChainSegment, Transform, in Capsule, Transform, ref SimplexCache, Manifold> Pointer =
+            (delegate* unmanaged[Cdecl]<in ChainSegment, Transform, in Capsule, Transform, ref SimplexCache, Manifold>)NativeInterop.GetExport("b2CollideChainSegmentAndCapsule");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideChainSegmentAndCapsule", ExactSpelling = true)]
     public static extern Manifold Collide(in ChainSegment segmentA, Transform xfA, in Capsule capsuleB, Transform xfB, ref SimplexCache cache);
+#endif
 
     /// <summary>
     /// Compute the contact manifold between a chain segment and a rounded polygon
     /// </summary>
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideChainSegmentAndPolygon")]
+#if NET5_0_OR_GREATER
+    public static unsafe Manifold Collide(in ChainSegment segmentA, in Transform xfA, in Polygon polygonB, in Transform xfB, ref SimplexCache cache) => b2CollideChainSegmentAndPolygonFunction.Pointer(segmentA, xfA, polygonB, xfB, ref cache);
+
+    private static unsafe class b2CollideChainSegmentAndPolygonFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in ChainSegment, in Transform, in Polygon, in Transform, ref SimplexCache, Manifold> Pointer =
+            (delegate* unmanaged[Cdecl]<in ChainSegment, in Transform, in Polygon, in Transform, ref SimplexCache, Manifold>)NativeInterop.GetExport("b2CollideChainSegmentAndPolygon");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CollideChainSegmentAndPolygon", ExactSpelling = true)]
     public static extern Manifold Collide(in ChainSegment segmentA, in Transform xfA, in Polygon polygonB, in Transform xfB, ref SimplexCache cache);
 #endif
 }

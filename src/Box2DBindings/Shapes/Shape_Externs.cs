@@ -1,299 +1,617 @@
-using System;
 using System.Runtime.InteropServices;
 
-namespace Box2D
+namespace Box2D;
+
+partial struct Shape
 {
-    partial struct Shape
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DestroyShape(Shape shape, byte updateBodyMass) => b2DestroyShapeFunction.Pointer(shape, updateBodyMass);
+
+    private static unsafe class b2DestroyShapeFunction
     {
-#if NET9_0_OR_GREATER
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, byte, void> b2DestroyShape;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, byte> b2Shape_IsValid;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, ShapeType> b2Shape_GetType;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, Body> b2Shape_GetBody;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, WorldId> b2Shape_GetWorld;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, byte> b2Shape_IsSensor;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, byte, void> b2Shape_EnableSensorEvents;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, byte> b2Shape_AreSensorEventsEnabled;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, nint, void> b2Shape_SetUserData;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, nint> b2Shape_GetUserData;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, float, byte, void> b2Shape_SetDensity;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, float> b2Shape_GetDensity;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, float, void> b2Shape_SetFriction;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, float> b2Shape_GetFriction;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, float, void> b2Shape_SetRestitution;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, float> b2Shape_GetRestitution;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, int, void> b2Shape_SetMaterial;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, int> b2Shape_GetMaterial;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, SurfaceMaterial, void> b2Shape_SetSurfaceMaterial;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, SurfaceMaterial> b2Shape_GetSurfaceMaterial;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, Filter> b2Shape_GetFilter;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, Filter, void> b2Shape_SetFilter;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, byte, void> b2Shape_EnableContactEvents;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, byte> b2Shape_AreContactEventsEnabled;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, byte, void> b2Shape_EnablePreSolveEvents;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, byte> b2Shape_ArePreSolveEventsEnabled;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, byte, void> b2Shape_EnableHitEvents;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, byte> b2Shape_AreHitEventsEnabled;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, Vec2, byte> b2Shape_TestPoint;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, in RayCastInput, CastOutput> b2Shape_RayCast;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, Circle> b2Shape_GetCircle;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, Segment> b2Shape_GetSegment;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, ChainSegment> b2Shape_GetChainSegment;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, Capsule> b2Shape_GetCapsule;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, Polygon> b2Shape_GetPolygon;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, in Circle, void> b2Shape_SetCircle;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, in Capsule, void> b2Shape_SetCapsule;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, in Segment, void> b2Shape_SetSegment;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, in Polygon, void> b2Shape_SetPolygon;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, ChainShapeId> b2Shape_GetParentChain;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, int> b2Shape_GetContactCapacity;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, ContactData*, int, int> b2Shape_GetContactData;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, int> b2Shape_GetSensorCapacity;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, Shape*, int, int> b2Shape_GetSensorOverlaps;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, AABB> b2Shape_GetAABB;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, MassData> b2Shape_GetMassData;
-        private static readonly unsafe delegate* unmanaged[Cdecl]<Shape, Vec2, Vec2> b2Shape_GetClosestPoint;
-
-        static unsafe Shape()
-        {
-            nint lib = nativeLibrary;
-            NativeLibrary.TryGetExport(lib, "b2DestroyShape", out var p0);
-            NativeLibrary.TryGetExport(lib, "b2Shape_IsValid", out var p1);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetType", out var p2);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetBody", out var p3);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetWorld", out var p4);
-            NativeLibrary.TryGetExport(lib, "b2Shape_IsSensor", out var p5);
-            NativeLibrary.TryGetExport(lib, "b2Shape_EnableSensorEvents", out var p6);
-            NativeLibrary.TryGetExport(lib, "b2Shape_AreSensorEventsEnabled", out var p7);
-            NativeLibrary.TryGetExport(lib, "b2Shape_SetUserData", out var p8);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetUserData", out var p9);
-            NativeLibrary.TryGetExport(lib, "b2Shape_SetDensity", out var p10);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetDensity", out var p11);
-            NativeLibrary.TryGetExport(lib, "b2Shape_SetFriction", out var p12);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetFriction", out var p13);
-            NativeLibrary.TryGetExport(lib, "b2Shape_SetRestitution", out var p14);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetRestitution", out var p15);
-            NativeLibrary.TryGetExport(lib, "b2Shape_SetMaterial", out var p16);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetMaterial", out var p17);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetFilter", out var p18);
-            NativeLibrary.TryGetExport(lib, "b2Shape_SetFilter", out var p19);
-            NativeLibrary.TryGetExport(lib, "b2Shape_EnableContactEvents", out var p20);
-            NativeLibrary.TryGetExport(lib, "b2Shape_AreContactEventsEnabled", out var p21);
-            NativeLibrary.TryGetExport(lib, "b2Shape_EnablePreSolveEvents", out var p22);
-            NativeLibrary.TryGetExport(lib, "b2Shape_ArePreSolveEventsEnabled", out var p23);
-            NativeLibrary.TryGetExport(lib, "b2Shape_EnableHitEvents", out var p24);
-            NativeLibrary.TryGetExport(lib, "b2Shape_AreHitEventsEnabled", out var p25);
-            NativeLibrary.TryGetExport(lib, "b2Shape_TestPoint", out var p26);
-            NativeLibrary.TryGetExport(lib, "b2Shape_RayCast", out var p27);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetCircle", out var p28);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetSegment", out var p29);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetChainSegment", out var p30);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetCapsule", out var p31);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetPolygon", out var p32);
-            NativeLibrary.TryGetExport(lib, "b2Shape_SetCircle", out var p33);
-            NativeLibrary.TryGetExport(lib, "b2Shape_SetCapsule", out var p34);
-            NativeLibrary.TryGetExport(lib, "b2Shape_SetSegment", out var p35);
-            NativeLibrary.TryGetExport(lib, "b2Shape_SetPolygon", out var p36);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetParentChain", out var p37);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetContactCapacity", out var p38);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetContactData", out var p39);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetSensorCapacity", out var p40);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetSensorOverlaps", out var p41);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetAABB", out var p42);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetMassData", out var p43);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetClosestPoint", out var p44);
-            NativeLibrary.TryGetExport(lib, "b2Shape_SetSurfaceMaterial", out var p45);
-            NativeLibrary.TryGetExport(lib, "b2Shape_GetSurfaceMaterial", out var p46);
-
-            b2DestroyShape = (delegate* unmanaged[Cdecl]<Shape, byte, void>)p0;
-            b2Shape_IsValid = (delegate* unmanaged[Cdecl]<Shape, byte>)p1;
-            b2Shape_GetType = (delegate* unmanaged[Cdecl]<Shape, ShapeType>)p2;
-            b2Shape_GetBody = (delegate* unmanaged[Cdecl]<Shape, Body>)p3;
-            b2Shape_GetWorld = (delegate* unmanaged[Cdecl]<Shape, WorldId>)p4;
-            b2Shape_IsSensor = (delegate* unmanaged[Cdecl]<Shape, byte>)p5;
-            b2Shape_EnableSensorEvents = (delegate* unmanaged[Cdecl]<Shape, byte, void>)p6;
-            b2Shape_AreSensorEventsEnabled = (delegate* unmanaged[Cdecl]<Shape, byte>)p7;
-            b2Shape_SetUserData = (delegate* unmanaged[Cdecl]<Shape, nint, void>)p8;
-            b2Shape_GetUserData = (delegate* unmanaged[Cdecl]<Shape, nint>)p9;
-            b2Shape_SetDensity = (delegate* unmanaged[Cdecl]<Shape, float, byte, void>)p10;
-            b2Shape_GetDensity = (delegate* unmanaged[Cdecl]<Shape, float>)p11;
-            b2Shape_SetFriction = (delegate* unmanaged[Cdecl]<Shape, float, void>)p12;
-            b2Shape_GetFriction = (delegate* unmanaged[Cdecl]<Shape, float>)p13;
-            b2Shape_SetRestitution = (delegate* unmanaged[Cdecl]<Shape, float, void>)p14;
-            b2Shape_GetRestitution = (delegate* unmanaged[Cdecl]<Shape, float>)p15;
-            b2Shape_SetMaterial = (delegate* unmanaged[Cdecl]<Shape, int, void>)p16;
-            b2Shape_GetMaterial = (delegate* unmanaged[Cdecl]<Shape, int>)p17;
-            b2Shape_GetFilter = (delegate* unmanaged[Cdecl]<Shape, Filter>)p18;
-            b2Shape_SetFilter = (delegate* unmanaged[Cdecl]<Shape, Filter, void>)p19;
-            b2Shape_EnableContactEvents = (delegate* unmanaged[Cdecl]<Shape, byte, void>)p20;
-            b2Shape_AreContactEventsEnabled = (delegate* unmanaged[Cdecl]<Shape, byte>)p21;
-            b2Shape_EnablePreSolveEvents = (delegate* unmanaged[Cdecl]<Shape, byte, void>)p22;
-            b2Shape_ArePreSolveEventsEnabled = (delegate* unmanaged[Cdecl]<Shape, byte>)p23;
-            b2Shape_EnableHitEvents = (delegate* unmanaged[Cdecl]<Shape, byte, void>)p24;
-            b2Shape_AreHitEventsEnabled = (delegate* unmanaged[Cdecl]<Shape, byte>)p25;
-            b2Shape_TestPoint = (delegate* unmanaged[Cdecl]<Shape, Vec2, byte>)p26;
-            b2Shape_RayCast = (delegate* unmanaged[Cdecl]<Shape, in RayCastInput, CastOutput>)p27;
-            b2Shape_GetCircle = (delegate* unmanaged[Cdecl]<Shape, Circle>)p28;
-            b2Shape_GetSegment = (delegate* unmanaged[Cdecl]<Shape, Segment>)p29;
-            b2Shape_GetChainSegment = (delegate* unmanaged[Cdecl]<Shape, ChainSegment>)p30;
-            b2Shape_GetCapsule = (delegate* unmanaged[Cdecl]<Shape, Capsule>)p31;
-            b2Shape_GetPolygon = (delegate* unmanaged[Cdecl]<Shape, Polygon>)p32;
-            b2Shape_SetCircle = (delegate* unmanaged[Cdecl]<Shape, in Circle, void>)p33;
-            b2Shape_SetCapsule = (delegate* unmanaged[Cdecl]<Shape, in Capsule, void>)p34;
-            b2Shape_SetSegment = (delegate* unmanaged[Cdecl]<Shape, in Segment, void>)p35;
-            b2Shape_SetPolygon = (delegate* unmanaged[Cdecl]<Shape, in Polygon, void>)p36;
-            b2Shape_GetParentChain = (delegate* unmanaged[Cdecl]<Shape, ChainShapeId>)p37;
-            b2Shape_GetContactCapacity = (delegate* unmanaged[Cdecl]<Shape, int>)p38;
-            b2Shape_GetContactData = (delegate* unmanaged[Cdecl]<Shape, ContactData*, int, int>)p39;
-            b2Shape_GetSensorCapacity = (delegate* unmanaged[Cdecl]<Shape, int>)p40;
-            b2Shape_GetSensorOverlaps = (delegate* unmanaged[Cdecl]<Shape, Shape*, int, int>)p41;
-            b2Shape_GetAABB = (delegate* unmanaged[Cdecl]<Shape, AABB>)p42;
-            b2Shape_GetMassData = (delegate* unmanaged[Cdecl]<Shape, MassData>)p43;
-            b2Shape_GetClosestPoint = (delegate* unmanaged[Cdecl]<Shape, Vec2, Vec2>)p44;
-            b2Shape_SetSurfaceMaterial = (delegate* unmanaged[Cdecl]<Shape, SurfaceMaterial, void>)p45;
-            b2Shape_GetSurfaceMaterial = (delegate* unmanaged[Cdecl]<Shape, SurfaceMaterial>)p46;
-        }
-        #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DestroyShape")]
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, byte, void>)NativeInterop.GetExport("b2DestroyShape");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DestroyShape", ExactSpelling = true)]
     private static extern void b2DestroyShape(Shape shape, byte updateBodyMass);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_IsValid")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Shape_IsValid(Shape shape) => b2Shape_IsValidFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_IsValidFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, byte>)NativeInterop.GetExport("b2Shape_IsValid");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_IsValid", ExactSpelling = true)]
     private static extern byte b2Shape_IsValid(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetType")]
+#if NET5_0_OR_GREATER
+    private static unsafe ShapeType b2Shape_GetType(Shape shape) => b2Shape_GetTypeFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetTypeFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, ShapeType> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, ShapeType>)NativeInterop.GetExport("b2Shape_GetType");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetType", ExactSpelling = true)]
     private static extern ShapeType b2Shape_GetType(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetBody")]
+#if NET5_0_OR_GREATER
+    private static unsafe Body b2Shape_GetBody(Shape shape) => b2Shape_GetBodyFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetBodyFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, Body> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, Body>)NativeInterop.GetExport("b2Shape_GetBody");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetBody", ExactSpelling = true)]
     private static extern Body b2Shape_GetBody(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetWorld")]
+#if NET5_0_OR_GREATER
+    private static unsafe WorldId b2Shape_GetWorld(Shape shape) => b2Shape_GetWorldFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetWorldFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, WorldId> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, WorldId>)NativeInterop.GetExport("b2Shape_GetWorld");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetWorld", ExactSpelling = true)]
     private static extern WorldId b2Shape_GetWorld(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_IsSensor")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Shape_IsSensor(Shape shape) => b2Shape_IsSensorFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_IsSensorFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, byte>)NativeInterop.GetExport("b2Shape_IsSensor");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_IsSensor", ExactSpelling = true)]
     private static extern byte b2Shape_IsSensor(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_EnableSensorEvents")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_EnableSensorEvents(Shape shape, byte flag) => b2Shape_EnableSensorEventsFunction.Pointer(shape, flag);
+
+    private static unsafe class b2Shape_EnableSensorEventsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, byte, void>)NativeInterop.GetExport("b2Shape_EnableSensorEvents");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_EnableSensorEvents", ExactSpelling = true)]
     private static extern void b2Shape_EnableSensorEvents(Shape shape, byte flag);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_AreSensorEventsEnabled")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Shape_AreSensorEventsEnabled(Shape shape) => b2Shape_AreSensorEventsEnabledFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_AreSensorEventsEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, byte>)NativeInterop.GetExport("b2Shape_AreSensorEventsEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_AreSensorEventsEnabled", ExactSpelling = true)]
     private static extern byte b2Shape_AreSensorEventsEnabled(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetUserData")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_SetUserData(Shape shape, nint userData) => b2Shape_SetUserDataFunction.Pointer(shape, userData);
+
+    private static unsafe class b2Shape_SetUserDataFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, nint, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, nint, void>)NativeInterop.GetExport("b2Shape_SetUserData");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetUserData", ExactSpelling = true)]
     private static extern void b2Shape_SetUserData(Shape shape, nint userData);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetUserData")]
+#if NET5_0_OR_GREATER
+    private static unsafe nint b2Shape_GetUserData(Shape shape) => b2Shape_GetUserDataFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetUserDataFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, nint> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, nint>)NativeInterop.GetExport("b2Shape_GetUserData");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetUserData", ExactSpelling = true)]
     private static extern nint b2Shape_GetUserData(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetDensity")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_SetDensity(Shape shape, float density, byte updateBodyMass) => b2Shape_SetDensityFunction.Pointer(shape, density, updateBodyMass);
+
+    private static unsafe class b2Shape_SetDensityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, float, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, float, byte, void>)NativeInterop.GetExport("b2Shape_SetDensity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetDensity", ExactSpelling = true)]
     private static extern void b2Shape_SetDensity(Shape shape, float density, byte updateBodyMass);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetDensity")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Shape_GetDensity(Shape shape) => b2Shape_GetDensityFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetDensityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, float> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, float>)NativeInterop.GetExport("b2Shape_GetDensity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetDensity", ExactSpelling = true)]
     private static extern float b2Shape_GetDensity(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetFriction")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_SetFriction(Shape shape, float friction) => b2Shape_SetFrictionFunction.Pointer(shape, friction);
+
+    private static unsafe class b2Shape_SetFrictionFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, float, void>)NativeInterop.GetExport("b2Shape_SetFriction");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetFriction", ExactSpelling = true)]
     private static extern void b2Shape_SetFriction(Shape shape, float friction);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetFriction")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Shape_GetFriction(Shape shape) => b2Shape_GetFrictionFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetFrictionFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, float> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, float>)NativeInterop.GetExport("b2Shape_GetFriction");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetFriction", ExactSpelling = true)]
     private static extern float b2Shape_GetFriction(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetRestitution")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_SetRestitution(Shape shape, float restitution) => b2Shape_SetRestitutionFunction.Pointer(shape, restitution);
+
+    private static unsafe class b2Shape_SetRestitutionFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, float, void>)NativeInterop.GetExport("b2Shape_SetRestitution");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetRestitution", ExactSpelling = true)]
     private static extern void b2Shape_SetRestitution(Shape shape, float restitution);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetRestitution")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Shape_GetRestitution(Shape shape) => b2Shape_GetRestitutionFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetRestitutionFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, float> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, float>)NativeInterop.GetExport("b2Shape_GetRestitution");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetRestitution", ExactSpelling = true)]
     private static extern float b2Shape_GetRestitution(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetMaterial")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_SetMaterial(Shape shape, int material) => b2Shape_SetMaterialFunction.Pointer(shape, material);
+
+    private static unsafe class b2Shape_SetMaterialFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, int, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, int, void>)NativeInterop.GetExport("b2Shape_SetMaterial");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetMaterial", ExactSpelling = true)]
     private static extern void b2Shape_SetMaterial(Shape shape, int material);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetMaterial")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Shape_GetMaterial(Shape shape) => b2Shape_GetMaterialFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetMaterialFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, int> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, int>)NativeInterop.GetExport("b2Shape_GetMaterial");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetMaterial", ExactSpelling = true)]
     private static extern int b2Shape_GetMaterial(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetFilter")]
+#if NET5_0_OR_GREATER
+    private static unsafe Filter b2Shape_GetFilter(Shape shape) => b2Shape_GetFilterFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetFilterFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, Filter> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, Filter>)NativeInterop.GetExport("b2Shape_GetFilter");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetFilter", ExactSpelling = true)]
     private static extern Filter b2Shape_GetFilter(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetFilter")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_SetFilter(Shape shape, Filter filter) => b2Shape_SetFilterFunction.Pointer(shape, filter);
+
+    private static unsafe class b2Shape_SetFilterFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, Filter, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, Filter, void>)NativeInterop.GetExport("b2Shape_SetFilter");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetFilter", ExactSpelling = true)]
     private static extern void b2Shape_SetFilter(Shape shape, Filter filter);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_EnableContactEvents")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_EnableContactEvents(Shape shape, byte flag) => b2Shape_EnableContactEventsFunction.Pointer(shape, flag);
+
+    private static unsafe class b2Shape_EnableContactEventsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, byte, void>)NativeInterop.GetExport("b2Shape_EnableContactEvents");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_EnableContactEvents", ExactSpelling = true)]
     private static extern void b2Shape_EnableContactEvents(Shape shape, byte flag);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_AreContactEventsEnabled")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Shape_AreContactEventsEnabled(Shape shape) => b2Shape_AreContactEventsEnabledFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_AreContactEventsEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, byte>)NativeInterop.GetExport("b2Shape_AreContactEventsEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_AreContactEventsEnabled", ExactSpelling = true)]
     private static extern byte b2Shape_AreContactEventsEnabled(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_EnablePreSolveEvents")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_EnablePreSolveEvents(Shape shape, byte flag) => b2Shape_EnablePreSolveEventsFunction.Pointer(shape, flag);
+
+    private static unsafe class b2Shape_EnablePreSolveEventsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, byte, void>)NativeInterop.GetExport("b2Shape_EnablePreSolveEvents");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_EnablePreSolveEvents", ExactSpelling = true)]
     private static extern void b2Shape_EnablePreSolveEvents(Shape shape, byte flag);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_ArePreSolveEventsEnabled")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Shape_ArePreSolveEventsEnabled(Shape shape) => b2Shape_ArePreSolveEventsEnabledFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_ArePreSolveEventsEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, byte>)NativeInterop.GetExport("b2Shape_ArePreSolveEventsEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_ArePreSolveEventsEnabled", ExactSpelling = true)]
     private static extern byte b2Shape_ArePreSolveEventsEnabled(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_EnableHitEvents")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_EnableHitEvents(Shape shape, byte flag) => b2Shape_EnableHitEventsFunction.Pointer(shape, flag);
+
+    private static unsafe class b2Shape_EnableHitEventsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, byte, void>)NativeInterop.GetExport("b2Shape_EnableHitEvents");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_EnableHitEvents", ExactSpelling = true)]
     private static extern void b2Shape_EnableHitEvents(Shape shape, byte flag);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_AreHitEventsEnabled")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Shape_AreHitEventsEnabled(Shape shape) => b2Shape_AreHitEventsEnabledFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_AreHitEventsEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, byte>)NativeInterop.GetExport("b2Shape_AreHitEventsEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_AreHitEventsEnabled", ExactSpelling = true)]
     private static extern byte b2Shape_AreHitEventsEnabled(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_TestPoint")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2Shape_TestPoint(Shape shape, Vec2 point) => b2Shape_TestPointFunction.Pointer(shape, point);
+
+    private static unsafe class b2Shape_TestPointFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, Vec2, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, Vec2, byte>)NativeInterop.GetExport("b2Shape_TestPoint");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_TestPoint", ExactSpelling = true)]
     private static extern byte b2Shape_TestPoint(Shape shape, Vec2 point);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_RayCast")]
+#if NET5_0_OR_GREATER
+    private static unsafe CastOutput b2Shape_RayCast(Shape shape, in RayCastInput input) => b2Shape_RayCastFunction.Pointer(shape, input);
+
+    private static unsafe class b2Shape_RayCastFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, in RayCastInput, CastOutput> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, in RayCastInput, CastOutput>)NativeInterop.GetExport("b2Shape_RayCast");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_RayCast", ExactSpelling = true)]
     private static extern CastOutput b2Shape_RayCast(Shape shape, in RayCastInput input);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetCircle")]
+#if NET5_0_OR_GREATER
+    private static unsafe Circle b2Shape_GetCircle(Shape shape) => b2Shape_GetCircleFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetCircleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, Circle> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, Circle>)NativeInterop.GetExport("b2Shape_GetCircle");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetCircle", ExactSpelling = true)]
     private static extern Circle b2Shape_GetCircle(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetSegment")]
+#if NET5_0_OR_GREATER
+    private static unsafe Segment b2Shape_GetSegment(Shape shape) => b2Shape_GetSegmentFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetSegmentFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, Segment> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, Segment>)NativeInterop.GetExport("b2Shape_GetSegment");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetSegment", ExactSpelling = true)]
     private static extern Segment b2Shape_GetSegment(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetChainSegment")]
+#if NET5_0_OR_GREATER
+    private static unsafe ChainSegment b2Shape_GetChainSegment(Shape shape) => b2Shape_GetChainSegmentFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetChainSegmentFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, ChainSegment> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, ChainSegment>)NativeInterop.GetExport("b2Shape_GetChainSegment");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetChainSegment", ExactSpelling = true)]
     private static extern ChainSegment b2Shape_GetChainSegment(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetCapsule")]
+#if NET5_0_OR_GREATER
+    private static unsafe Capsule b2Shape_GetCapsule(Shape shape) => b2Shape_GetCapsuleFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetCapsuleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, Capsule> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, Capsule>)NativeInterop.GetExport("b2Shape_GetCapsule");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetCapsule", ExactSpelling = true)]
     private static extern Capsule b2Shape_GetCapsule(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetPolygon")]
+#if NET5_0_OR_GREATER
+    private static unsafe Polygon b2Shape_GetPolygon(Shape shape) => b2Shape_GetPolygonFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetPolygonFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, Polygon> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, Polygon>)NativeInterop.GetExport("b2Shape_GetPolygon");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetPolygon", ExactSpelling = true)]
     private static extern Polygon b2Shape_GetPolygon(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetCircle")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_SetCircle(Shape shape, in Circle circle) => b2Shape_SetCircleFunction.Pointer(shape, circle);
+
+    private static unsafe class b2Shape_SetCircleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, in Circle, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, in Circle, void>)NativeInterop.GetExport("b2Shape_SetCircle");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetCircle", ExactSpelling = true)]
     private static extern void b2Shape_SetCircle(Shape shape, in Circle circle);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetCapsule")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_SetCapsule(Shape shape, in Capsule capsule) => b2Shape_SetCapsuleFunction.Pointer(shape, capsule);
+
+    private static unsafe class b2Shape_SetCapsuleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, in Capsule, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, in Capsule, void>)NativeInterop.GetExport("b2Shape_SetCapsule");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetCapsule", ExactSpelling = true)]
     private static extern void b2Shape_SetCapsule(Shape shape, in Capsule capsule);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetSegment")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_SetSegment(Shape shape, in Segment segment) => b2Shape_SetSegmentFunction.Pointer(shape, segment);
+
+    private static unsafe class b2Shape_SetSegmentFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, in Segment, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, in Segment, void>)NativeInterop.GetExport("b2Shape_SetSegment");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetSegment", ExactSpelling = true)]
     private static extern void b2Shape_SetSegment(Shape shape, in Segment segment);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetPolygon")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_SetPolygon(Shape shape, in Polygon polygon) => b2Shape_SetPolygonFunction.Pointer(shape, polygon);
+
+    private static unsafe class b2Shape_SetPolygonFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, in Polygon, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, in Polygon, void>)NativeInterop.GetExport("b2Shape_SetPolygon");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetPolygon", ExactSpelling = true)]
     private static extern void b2Shape_SetPolygon(Shape shape, in Polygon polygon);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetParentChain")]
+#if NET5_0_OR_GREATER
+    private static unsafe ChainShapeId b2Shape_GetParentChain(Shape shape) => b2Shape_GetParentChainFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetParentChainFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, ChainShapeId> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, ChainShapeId>)NativeInterop.GetExport("b2Shape_GetParentChain");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetParentChain", ExactSpelling = true)]
     private static extern ChainShapeId b2Shape_GetParentChain(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetContactCapacity")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Shape_GetContactCapacity(Shape shape) => b2Shape_GetContactCapacityFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetContactCapacityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, int> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, int>)NativeInterop.GetExport("b2Shape_GetContactCapacity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetContactCapacity", ExactSpelling = true)]
     private static extern int b2Shape_GetContactCapacity(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetContactData")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Shape_GetContactData(Shape shape, ContactData* contactData, int capacity) => b2Shape_GetContactDataFunction.Pointer(shape, contactData, capacity);
+
+    private static unsafe class b2Shape_GetContactDataFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, ContactData*, int, int> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, ContactData*, int, int>)NativeInterop.GetExport("b2Shape_GetContactData");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetContactData", ExactSpelling = true)]
     private static extern unsafe int b2Shape_GetContactData(Shape shape, ContactData* contactData, int capacity);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetSensorCapacity")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Shape_GetSensorCapacity(Shape shape) => b2Shape_GetSensorCapacityFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetSensorCapacityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, int> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, int>)NativeInterop.GetExport("b2Shape_GetSensorCapacity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetSensorCapacity", ExactSpelling = true)]
     private static extern int b2Shape_GetSensorCapacity(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetSensorOverlaps")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2Shape_GetSensorOverlaps(Shape shape, Shape* overlaps, int capacity) => b2Shape_GetSensorOverlapsFunction.Pointer(shape, overlaps, capacity);
+
+    private static unsafe class b2Shape_GetSensorOverlapsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, Shape*, int, int> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, Shape*, int, int>)NativeInterop.GetExport("b2Shape_GetSensorOverlaps");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetSensorOverlaps", ExactSpelling = true)]
     private static extern unsafe int b2Shape_GetSensorOverlaps(Shape shape, Shape* overlaps, int capacity);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetAABB")]
+#if NET5_0_OR_GREATER
+    private static unsafe AABB b2Shape_GetAABB(Shape shape) => b2Shape_GetAABBFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetAABBFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, AABB> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, AABB>)NativeInterop.GetExport("b2Shape_GetAABB");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetAABB", ExactSpelling = true)]
     private static extern AABB b2Shape_GetAABB(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetMassData")]
+#if NET5_0_OR_GREATER
+    private static unsafe MassData b2Shape_GetMassData(Shape shape) => b2Shape_GetMassDataFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetMassDataFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, MassData> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, MassData>)NativeInterop.GetExport("b2Shape_GetMassData");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetMassData", ExactSpelling = true)]
     private static extern MassData b2Shape_GetMassData(Shape shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetClosestPoint")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2Shape_GetClosestPoint(Shape shape, Vec2 target) => b2Shape_GetClosestPointFunction.Pointer(shape, target);
+
+    private static unsafe class b2Shape_GetClosestPointFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, Vec2, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, Vec2, Vec2>)NativeInterop.GetExport("b2Shape_GetClosestPoint");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetClosestPoint", ExactSpelling = true)]
     private static extern Vec2 b2Shape_GetClosestPoint(Shape shape, Vec2 target);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetSurfaceMaterial")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Shape_SetSurfaceMaterial(Shape shape, SurfaceMaterial surfaceMaterial) => b2Shape_SetSurfaceMaterialFunction.Pointer(shape, surfaceMaterial);
+
+    private static unsafe class b2Shape_SetSurfaceMaterialFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, SurfaceMaterial, void> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, SurfaceMaterial, void>)NativeInterop.GetExport("b2Shape_SetSurfaceMaterial");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_SetSurfaceMaterial", ExactSpelling = true)]
     private static extern void b2Shape_SetSurfaceMaterial(Shape shape, SurfaceMaterial surfaceMaterial);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetSurfaceMaterial")]
+#if NET5_0_OR_GREATER
+    private static unsafe SurfaceMaterial b2Shape_GetSurfaceMaterial(Shape shape) => b2Shape_GetSurfaceMaterialFunction.Pointer(shape);
+
+    private static unsafe class b2Shape_GetSurfaceMaterialFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Shape, SurfaceMaterial> Pointer =
+            (delegate* unmanaged[Cdecl]<Shape, SurfaceMaterial>)NativeInterop.GetExport("b2Shape_GetSurfaceMaterial");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Shape_GetSurfaceMaterial", ExactSpelling = true)]
     private static extern SurfaceMaterial b2Shape_GetSurfaceMaterial(Shape shape);
 #endif
-    }
 }

@@ -6,17 +6,16 @@ namespace Box2D;
 [StructLayout(LayoutKind.Sequential)]
 struct FilterJointDefInternal
 {
-#if NET9_0_OR_GREATER
-    private static unsafe delegate* unmanaged[Cdecl]<FilterJointDefInternal> b2DefaultNullJointDef;
+#if NET5_0_OR_GREATER
+    private static unsafe FilterJointDefInternal b2DefaultNullJointDef() => b2DefaultNullJointDefFunction.Pointer();
 
-    static unsafe FilterJointDefInternal()
+    private static unsafe class b2DefaultNullJointDefFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultNullJointDef", out var ptr);
-        b2DefaultNullJointDef = (delegate* unmanaged[Cdecl]<FilterJointDefInternal>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<FilterJointDefInternal> Pointer =
+            (delegate* unmanaged[Cdecl]<FilterJointDefInternal>)NativeInterop.GetExport("b2DefaultNullJointDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultNullJointDef")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultNullJointDef", ExactSpelling = true)]
     private static extern FilterJointDefInternal b2DefaultNullJointDef();
 #endif
     

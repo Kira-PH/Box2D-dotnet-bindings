@@ -14,23 +14,29 @@ namespace Box2D;
 [PublicAPI]
 public ref struct Hull
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<Vec2*, int, Hull> b2ComputeHull;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<in Hull, byte> b2ValidateHull;
+#if NET5_0_OR_GREATER
+    private static unsafe Hull b2ComputeHull(Vec2* points, int count) => b2ComputeHullFunction.Pointer(points, count);
 
-    static unsafe Hull()
+    private static unsafe class b2ComputeHullFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2ComputeHull", out var ptr1);
-        NativeLibrary.TryGetExport(lib, "b2ValidateHull", out var ptr2);
-        b2ComputeHull = (delegate* unmanaged[Cdecl]<Vec2*, int, Hull>)ptr1;
-        b2ValidateHull = (delegate* unmanaged[Cdecl]<in Hull, byte>)ptr2;
+        internal static readonly delegate* unmanaged[Cdecl]<Vec2*, int, Hull> Pointer =
+            (delegate* unmanaged[Cdecl]<Vec2*, int, Hull>)NativeInterop.GetExport("b2ComputeHull");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeHull")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeHull", ExactSpelling = true)]
     private static extern unsafe Hull b2ComputeHull(Vec2* points, int count);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ValidateHull")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2ValidateHull(in Hull hull) => b2ValidateHullFunction.Pointer(hull);
+
+    private static unsafe class b2ValidateHullFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in Hull, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<in Hull, byte>)NativeInterop.GetExport("b2ValidateHull");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ValidateHull", ExactSpelling = true)]
     private static extern byte b2ValidateHull(in Hull hull);
 #endif
     

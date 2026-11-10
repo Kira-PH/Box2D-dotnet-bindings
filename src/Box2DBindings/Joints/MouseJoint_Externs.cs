@@ -1,64 +1,109 @@
 using System.Runtime.InteropServices;
 
-namespace Box2D
+namespace Box2D;
+public partial class MouseJoint
 {
-    public partial class MouseJoint
-    {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, Vec2, void> b2MouseJoint_SetTarget;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, Vec2> b2MouseJoint_GetTarget;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2MouseJoint_SetSpringHertz;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2MouseJoint_GetSpringHertz;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2MouseJoint_SetSpringDampingRatio;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2MouseJoint_GetSpringDampingRatio;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2MouseJoint_SetMaxForce;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2MouseJoint_GetMaxForce;
+#if NET5_0_OR_GREATER
+    private static unsafe void b2MouseJoint_SetTarget(JointId jointId, Vec2 target) => b2MouseJoint_SetTargetFunction.Pointer(jointId, target);
 
-    static unsafe MouseJoint()
+    private static unsafe class b2MouseJoint_SetTargetFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2MouseJoint_SetTarget", out var p0);
-        NativeLibrary.TryGetExport(lib, "b2MouseJoint_GetTarget", out var p1);
-        NativeLibrary.TryGetExport(lib, "b2MouseJoint_SetSpringHertz", out var p2);
-        NativeLibrary.TryGetExport(lib, "b2MouseJoint_GetSpringHertz", out var p3);
-        NativeLibrary.TryGetExport(lib, "b2MouseJoint_SetSpringDampingRatio", out var p4);
-        NativeLibrary.TryGetExport(lib, "b2MouseJoint_GetSpringDampingRatio", out var p5);
-        NativeLibrary.TryGetExport(lib, "b2MouseJoint_SetMaxForce", out var p6);
-        NativeLibrary.TryGetExport(lib, "b2MouseJoint_GetMaxForce", out var p7);
-
-        b2MouseJoint_SetTarget = (delegate* unmanaged[Cdecl]<JointId, Vec2, void>)p0;
-        b2MouseJoint_GetTarget = (delegate* unmanaged[Cdecl]<JointId, Vec2>)p1;
-        b2MouseJoint_SetSpringHertz = (delegate* unmanaged[Cdecl]<JointId, float, void>)p2;
-        b2MouseJoint_GetSpringHertz = (delegate* unmanaged[Cdecl]<JointId, float>)p3;
-        b2MouseJoint_SetSpringDampingRatio = (delegate* unmanaged[Cdecl]<JointId, float, void>)p4;
-        b2MouseJoint_GetSpringDampingRatio = (delegate* unmanaged[Cdecl]<JointId, float>)p5;
-        b2MouseJoint_SetMaxForce = (delegate* unmanaged[Cdecl]<JointId, float, void>)p6;
-        b2MouseJoint_GetMaxForce = (delegate* unmanaged[Cdecl]<JointId, float>)p7;
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, Vec2, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, Vec2, void>)NativeInterop.GetExport("b2MouseJoint_SetTarget");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_SetTarget")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_SetTarget", ExactSpelling = true)]
     private static extern void b2MouseJoint_SetTarget(JointId jointId, Vec2 target);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_GetTarget")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2MouseJoint_GetTarget(JointId jointId) => b2MouseJoint_GetTargetFunction.Pointer(jointId);
+
+    private static unsafe class b2MouseJoint_GetTargetFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, Vec2>)NativeInterop.GetExport("b2MouseJoint_GetTarget");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_GetTarget", ExactSpelling = true)]
     private static extern Vec2 b2MouseJoint_GetTarget(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_SetSpringHertz")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2MouseJoint_SetSpringHertz(JointId jointId, float hertz) => b2MouseJoint_SetSpringHertzFunction.Pointer(jointId, hertz);
+
+    private static unsafe class b2MouseJoint_SetSpringHertzFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2MouseJoint_SetSpringHertz");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_SetSpringHertz", ExactSpelling = true)]
     private static extern void b2MouseJoint_SetSpringHertz(JointId jointId, float hertz);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_GetSpringHertz")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2MouseJoint_GetSpringHertz(JointId jointId) => b2MouseJoint_GetSpringHertzFunction.Pointer(jointId);
+
+    private static unsafe class b2MouseJoint_GetSpringHertzFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2MouseJoint_GetSpringHertz");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_GetSpringHertz", ExactSpelling = true)]
     private static extern float b2MouseJoint_GetSpringHertz(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_SetSpringDampingRatio")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2MouseJoint_SetSpringDampingRatio(JointId jointId, float ratio) => b2MouseJoint_SetSpringDampingRatioFunction.Pointer(jointId, ratio);
+
+    private static unsafe class b2MouseJoint_SetSpringDampingRatioFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2MouseJoint_SetSpringDampingRatio");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_SetSpringDampingRatio", ExactSpelling = true)]
     private static extern void b2MouseJoint_SetSpringDampingRatio(JointId jointId, float ratio);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_GetSpringDampingRatio")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2MouseJoint_GetSpringDampingRatio(JointId jointId) => b2MouseJoint_GetSpringDampingRatioFunction.Pointer(jointId);
+
+    private static unsafe class b2MouseJoint_GetSpringDampingRatioFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2MouseJoint_GetSpringDampingRatio");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_GetSpringDampingRatio", ExactSpelling = true)]
     private static extern float b2MouseJoint_GetSpringDampingRatio(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_SetMaxForce")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2MouseJoint_SetMaxForce(JointId jointId, float maxForce) => b2MouseJoint_SetMaxForceFunction.Pointer(jointId, maxForce);
+
+    private static unsafe class b2MouseJoint_SetMaxForceFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2MouseJoint_SetMaxForce");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_SetMaxForce", ExactSpelling = true)]
     private static extern void b2MouseJoint_SetMaxForce(JointId jointId, float maxForce);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_GetMaxForce")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2MouseJoint_GetMaxForce(JointId jointId) => b2MouseJoint_GetMaxForceFunction.Pointer(jointId);
+
+    private static unsafe class b2MouseJoint_GetMaxForceFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2MouseJoint_GetMaxForce");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MouseJoint_GetMaxForce", ExactSpelling = true)]
     private static extern float b2MouseJoint_GetMaxForce(JointId jointId);
 #endif
-    }
 }

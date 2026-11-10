@@ -10,17 +10,16 @@ namespace Box2D;
 [PublicAPI]
 public struct RayCastInput
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<in RayCastInput, byte> b2IsValidRay;
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2IsValidRay(in RayCastInput input) => b2IsValidRayFunction.Pointer(input);
 
-    static unsafe RayCastInput()
+    private static unsafe class b2IsValidRayFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2IsValidRay", out var ptr);
-        b2IsValidRay = (delegate* unmanaged[Cdecl]<in RayCastInput, byte>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<in RayCastInput, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<in RayCastInput, byte>)NativeInterop.GetExport("b2IsValidRay");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2IsValidRay")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2IsValidRay", ExactSpelling = true)]
     private static extern byte b2IsValidRay(in RayCastInput input);
 #endif
 

@@ -6,17 +6,16 @@ namespace Box2D;
 [StructLayout(LayoutKind.Sequential)]
 struct PrismaticJointDefInternal
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<PrismaticJointDefInternal> b2DefaultPrismaticJointDef;
+#if NET5_0_OR_GREATER
+    private static unsafe PrismaticJointDefInternal b2DefaultPrismaticJointDef() => b2DefaultPrismaticJointDefFunction.Pointer();
 
-    static unsafe PrismaticJointDefInternal()
+    private static unsafe class b2DefaultPrismaticJointDefFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultPrismaticJointDef", out var ptr);
-        b2DefaultPrismaticJointDef = (delegate* unmanaged[Cdecl]<PrismaticJointDefInternal>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<PrismaticJointDefInternal> Pointer =
+            (delegate* unmanaged[Cdecl]<PrismaticJointDefInternal>)NativeInterop.GetExport("b2DefaultPrismaticJointDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultPrismaticJointDef")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultPrismaticJointDef", ExactSpelling = true)]
     private static extern PrismaticJointDefInternal b2DefaultPrismaticJointDef();
 #endif
     

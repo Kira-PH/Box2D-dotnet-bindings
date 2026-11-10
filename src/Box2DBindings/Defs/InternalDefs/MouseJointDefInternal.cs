@@ -6,17 +6,16 @@ namespace Box2D;
 [StructLayout(LayoutKind.Sequential)]
 struct MouseJointDefInternal
 {
-#if NET9_0_OR_GREATER
-    private static unsafe delegate* unmanaged[Cdecl]<MouseJointDefInternal> b2DefaultMouseJointDef;
+#if NET5_0_OR_GREATER
+    private static unsafe MouseJointDefInternal b2DefaultMouseJointDef() => b2DefaultMouseJointDefFunction.Pointer();
 
-    static unsafe MouseJointDefInternal()
+    private static unsafe class b2DefaultMouseJointDefFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultMouseJointDef", out var ptr);
-        b2DefaultMouseJointDef = (delegate* unmanaged[Cdecl]<MouseJointDefInternal>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<MouseJointDefInternal> Pointer =
+            (delegate* unmanaged[Cdecl]<MouseJointDefInternal>)NativeInterop.GetExport("b2DefaultMouseJointDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultMouseJointDef")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultMouseJointDef", ExactSpelling = true)]
     private static extern MouseJointDefInternal b2DefaultMouseJointDef();
 #endif
     

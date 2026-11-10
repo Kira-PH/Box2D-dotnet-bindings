@@ -6,17 +6,16 @@ namespace Box2D;
 [StructLayout(LayoutKind.Explicit, Size = 80)]
 struct ShapeDefInternal
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ShapeDefInternal> b2DefaultShapeDef;
+#if NET5_0_OR_GREATER
+    private static unsafe ShapeDefInternal b2DefaultShapeDef() => b2DefaultShapeDefFunction.Pointer();
 
-    static unsafe ShapeDefInternal()
+    private static unsafe class b2DefaultShapeDefFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultShapeDef", out var ptr);
-        b2DefaultShapeDef = (delegate* unmanaged[Cdecl]<ShapeDefInternal>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<ShapeDefInternal> Pointer =
+            (delegate* unmanaged[Cdecl]<ShapeDefInternal>)NativeInterop.GetExport("b2DefaultShapeDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultShapeDef")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultShapeDef", ExactSpelling = true)]
     private static extern ShapeDefInternal b2DefaultShapeDef();
 #endif
     

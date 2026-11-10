@@ -6,17 +6,16 @@ namespace Box2D;
 [StructLayout(LayoutKind.Explicit)]
 struct WheelJointDefInternal
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<WheelJointDefInternal> b2DefaultWheelJointDef;
+#if NET5_0_OR_GREATER
+    private static unsafe WheelJointDefInternal b2DefaultWheelJointDef() => b2DefaultWheelJointDefFunction.Pointer();
 
-    static unsafe WheelJointDefInternal()
+    private static unsafe class b2DefaultWheelJointDefFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultWheelJointDef", out var ptr);
-        b2DefaultWheelJointDef = (delegate* unmanaged[Cdecl]<WheelJointDefInternal>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<WheelJointDefInternal> Pointer =
+            (delegate* unmanaged[Cdecl]<WheelJointDefInternal>)NativeInterop.GetExport("b2DefaultWheelJointDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultWheelJointDef")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultWheelJointDef", ExactSpelling = true)]
     private static extern WheelJointDefInternal b2DefaultWheelJointDef();
 #endif
     

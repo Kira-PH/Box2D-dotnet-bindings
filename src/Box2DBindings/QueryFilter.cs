@@ -12,17 +12,16 @@ namespace Box2D;
 [PublicAPI]
 public ref struct QueryFilter
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<QueryFilter> b2DefaultQueryFilter;
+#if NET5_0_OR_GREATER
+    private static unsafe QueryFilter b2DefaultQueryFilter() => b2DefaultQueryFilterFunction.Pointer();
 
-    static unsafe QueryFilter()
+    private static unsafe class b2DefaultQueryFilterFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultQueryFilter", out var ptr);
-        b2DefaultQueryFilter = (delegate* unmanaged[Cdecl]<QueryFilter>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<QueryFilter> Pointer =
+            (delegate* unmanaged[Cdecl]<QueryFilter>)NativeInterop.GetExport("b2DefaultQueryFilter");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultQueryFilter")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultQueryFilter", ExactSpelling = true)]
     private static extern QueryFilter b2DefaultQueryFilter();
 #endif
     

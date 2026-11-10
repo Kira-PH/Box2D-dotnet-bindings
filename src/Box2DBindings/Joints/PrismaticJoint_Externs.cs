@@ -1,148 +1,292 @@
 using System.Runtime.InteropServices;
 
-namespace Box2D
+namespace Box2D;
+
+partial class PrismaticJoint
 {
-    partial class PrismaticJoint
-    {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, byte, void> b2PrismaticJoint_EnableSpring;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, byte> b2PrismaticJoint_IsSpringEnabled;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2PrismaticJoint_SetSpringHertz;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2PrismaticJoint_GetSpringHertz;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2PrismaticJoint_SetSpringDampingRatio;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2PrismaticJoint_GetSpringDampingRatio;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, byte, void> b2PrismaticJoint_EnableLimit;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, byte> b2PrismaticJoint_IsLimitEnabled;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, float, void> b2PrismaticJoint_SetLimits;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2PrismaticJoint_GetLowerLimit;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2PrismaticJoint_GetUpperLimit;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, byte, void> b2PrismaticJoint_EnableMotor;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, byte> b2PrismaticJoint_IsMotorEnabled;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2PrismaticJoint_SetMotorSpeed;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2PrismaticJoint_GetMotorSpeed;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2PrismaticJoint_SetMaxMotorForce;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2PrismaticJoint_GetMaxMotorForce;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2PrismaticJoint_GetMotorForce;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2PrismaticJoint_GetTranslation;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2PrismaticJoint_GetSpeed;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2PrismaticJoint_SetTargetTranslation;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2PrismaticJoint_GetTargetTranslation;
+#if NET5_0_OR_GREATER
+    private static unsafe void b2PrismaticJoint_EnableSpring(JointId jointId, byte enableSpring) => b2PrismaticJoint_EnableSpringFunction.Pointer(jointId, enableSpring);
 
-    static unsafe PrismaticJoint()
+    private static unsafe class b2PrismaticJoint_EnableSpringFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_EnableSpring", out var p0);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_IsSpringEnabled", out var p1);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_SetSpringHertz", out var p2);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_GetSpringHertz", out var p3);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_SetSpringDampingRatio", out var p4);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_GetSpringDampingRatio", out var p5);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_EnableLimit", out var p6);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_IsLimitEnabled", out var p7);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_SetLimits", out var p8);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_GetLowerLimit", out var p9);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_GetUpperLimit", out var p10);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_EnableMotor", out var p11);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_IsMotorEnabled", out var p12);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_SetMotorSpeed", out var p13);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_GetMotorSpeed", out var p14);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_SetMaxMotorForce", out var p15);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_GetMaxMotorForce", out var p16);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_GetMotorForce", out var p17);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_GetTranslation", out var p18);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_GetSpeed", out var p19);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_SetTargetTranslation", out var p20);
-        NativeLibrary.TryGetExport(lib, "b2PrismaticJoint_GetTargetTranslation", out var p21);
-
-        b2PrismaticJoint_EnableSpring = (delegate* unmanaged[Cdecl]<JointId, byte, void>)p0;
-        b2PrismaticJoint_IsSpringEnabled = (delegate* unmanaged[Cdecl]<JointId, byte>)p1;
-        b2PrismaticJoint_SetSpringHertz = (delegate* unmanaged[Cdecl]<JointId, float, void>)p2;
-        b2PrismaticJoint_GetSpringHertz = (delegate* unmanaged[Cdecl]<JointId, float>)p3;
-        b2PrismaticJoint_SetSpringDampingRatio = (delegate* unmanaged[Cdecl]<JointId, float, void>)p4;
-        b2PrismaticJoint_GetSpringDampingRatio = (delegate* unmanaged[Cdecl]<JointId, float>)p5;
-        b2PrismaticJoint_EnableLimit = (delegate* unmanaged[Cdecl]<JointId, byte, void>)p6;
-        b2PrismaticJoint_IsLimitEnabled = (delegate* unmanaged[Cdecl]<JointId, byte>)p7;
-        b2PrismaticJoint_SetLimits = (delegate* unmanaged[Cdecl]<JointId, float, float, void>)p8;
-        b2PrismaticJoint_GetLowerLimit = (delegate* unmanaged[Cdecl]<JointId, float>)p9;
-        b2PrismaticJoint_GetUpperLimit = (delegate* unmanaged[Cdecl]<JointId, float>)p10;
-        b2PrismaticJoint_EnableMotor = (delegate* unmanaged[Cdecl]<JointId, byte, void>)p11;
-        b2PrismaticJoint_IsMotorEnabled = (delegate* unmanaged[Cdecl]<JointId, byte>)p12;
-        b2PrismaticJoint_SetMotorSpeed = (delegate* unmanaged[Cdecl]<JointId, float, void>)p13;
-        b2PrismaticJoint_GetMotorSpeed = (delegate* unmanaged[Cdecl]<JointId, float>)p14;
-        b2PrismaticJoint_SetMaxMotorForce = (delegate* unmanaged[Cdecl]<JointId, float, void>)p15;
-        b2PrismaticJoint_GetMaxMotorForce = (delegate* unmanaged[Cdecl]<JointId, float>)p16;
-        b2PrismaticJoint_GetMotorForce = (delegate* unmanaged[Cdecl]<JointId, float>)p17;
-        b2PrismaticJoint_GetTranslation = (delegate* unmanaged[Cdecl]<JointId, float>)p18;
-        b2PrismaticJoint_GetSpeed = (delegate* unmanaged[Cdecl]<JointId, float>)p19;
-        b2PrismaticJoint_SetTargetTranslation = (delegate* unmanaged[Cdecl]<JointId, float, void>)p20;
-        b2PrismaticJoint_GetTargetTranslation = (delegate* unmanaged[Cdecl]<JointId, float>)p21;
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2PrismaticJoint_EnableSpring");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_EnableSpring")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_EnableSpring", ExactSpelling = true)]
     private static extern void b2PrismaticJoint_EnableSpring(JointId jointId, byte enableSpring);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_IsSpringEnabled")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2PrismaticJoint_IsSpringEnabled(JointId jointId) => b2PrismaticJoint_IsSpringEnabledFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_IsSpringEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2PrismaticJoint_IsSpringEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_IsSpringEnabled", ExactSpelling = true)]
     private static extern byte b2PrismaticJoint_IsSpringEnabled(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_SetSpringHertz")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2PrismaticJoint_SetSpringHertz(JointId jointId, float hertz) => b2PrismaticJoint_SetSpringHertzFunction.Pointer(jointId, hertz);
+
+    private static unsafe class b2PrismaticJoint_SetSpringHertzFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2PrismaticJoint_SetSpringHertz");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_SetSpringHertz", ExactSpelling = true)]
     private static extern void b2PrismaticJoint_SetSpringHertz(JointId jointId, float hertz);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetSpringHertz")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2PrismaticJoint_GetSpringHertz(JointId jointId) => b2PrismaticJoint_GetSpringHertzFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_GetSpringHertzFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2PrismaticJoint_GetSpringHertz");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetSpringHertz", ExactSpelling = true)]
     private static extern float b2PrismaticJoint_GetSpringHertz(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_SetSpringDampingRatio")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2PrismaticJoint_SetSpringDampingRatio(JointId jointId, float dampingRatio) => b2PrismaticJoint_SetSpringDampingRatioFunction.Pointer(jointId, dampingRatio);
+
+    private static unsafe class b2PrismaticJoint_SetSpringDampingRatioFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2PrismaticJoint_SetSpringDampingRatio");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_SetSpringDampingRatio", ExactSpelling = true)]
     private static extern void b2PrismaticJoint_SetSpringDampingRatio(JointId jointId, float dampingRatio);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetSpringDampingRatio")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2PrismaticJoint_GetSpringDampingRatio(JointId jointId) => b2PrismaticJoint_GetSpringDampingRatioFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_GetSpringDampingRatioFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2PrismaticJoint_GetSpringDampingRatio");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetSpringDampingRatio", ExactSpelling = true)]
     private static extern float b2PrismaticJoint_GetSpringDampingRatio(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_EnableLimit")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2PrismaticJoint_EnableLimit(JointId jointId, byte enableLimit) => b2PrismaticJoint_EnableLimitFunction.Pointer(jointId, enableLimit);
+
+    private static unsafe class b2PrismaticJoint_EnableLimitFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2PrismaticJoint_EnableLimit");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_EnableLimit", ExactSpelling = true)]
     private static extern void b2PrismaticJoint_EnableLimit(JointId jointId, byte enableLimit);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_IsLimitEnabled")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2PrismaticJoint_IsLimitEnabled(JointId jointId) => b2PrismaticJoint_IsLimitEnabledFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_IsLimitEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2PrismaticJoint_IsLimitEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_IsLimitEnabled", ExactSpelling = true)]
     private static extern byte b2PrismaticJoint_IsLimitEnabled(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_SetLimits")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2PrismaticJoint_SetLimits(JointId jointId, float lower, float upper) => b2PrismaticJoint_SetLimitsFunction.Pointer(jointId, lower, upper);
+
+    private static unsafe class b2PrismaticJoint_SetLimitsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, float, void>)NativeInterop.GetExport("b2PrismaticJoint_SetLimits");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_SetLimits", ExactSpelling = true)]
     private static extern void b2PrismaticJoint_SetLimits(JointId jointId, float lower, float upper);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetLowerLimit")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2PrismaticJoint_GetLowerLimit(JointId jointId) => b2PrismaticJoint_GetLowerLimitFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_GetLowerLimitFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2PrismaticJoint_GetLowerLimit");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetLowerLimit", ExactSpelling = true)]
     private static extern float b2PrismaticJoint_GetLowerLimit(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetUpperLimit")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2PrismaticJoint_GetUpperLimit(JointId jointId) => b2PrismaticJoint_GetUpperLimitFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_GetUpperLimitFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2PrismaticJoint_GetUpperLimit");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetUpperLimit", ExactSpelling = true)]
     private static extern float b2PrismaticJoint_GetUpperLimit(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_EnableMotor")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2PrismaticJoint_EnableMotor(JointId jointId, byte enableMotor) => b2PrismaticJoint_EnableMotorFunction.Pointer(jointId, enableMotor);
+
+    private static unsafe class b2PrismaticJoint_EnableMotorFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2PrismaticJoint_EnableMotor");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_EnableMotor", ExactSpelling = true)]
     private static extern void b2PrismaticJoint_EnableMotor(JointId jointId, byte enableMotor);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_IsMotorEnabled")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2PrismaticJoint_IsMotorEnabled(JointId jointId) => b2PrismaticJoint_IsMotorEnabledFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_IsMotorEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2PrismaticJoint_IsMotorEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_IsMotorEnabled", ExactSpelling = true)]
     private static extern byte b2PrismaticJoint_IsMotorEnabled(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_SetMotorSpeed")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2PrismaticJoint_SetMotorSpeed(JointId jointId, float motorSpeed) => b2PrismaticJoint_SetMotorSpeedFunction.Pointer(jointId, motorSpeed);
+
+    private static unsafe class b2PrismaticJoint_SetMotorSpeedFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2PrismaticJoint_SetMotorSpeed");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_SetMotorSpeed", ExactSpelling = true)]
     private static extern void b2PrismaticJoint_SetMotorSpeed(JointId jointId, float motorSpeed);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetMotorSpeed")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2PrismaticJoint_GetMotorSpeed(JointId jointId) => b2PrismaticJoint_GetMotorSpeedFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_GetMotorSpeedFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2PrismaticJoint_GetMotorSpeed");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetMotorSpeed", ExactSpelling = true)]
     private static extern float b2PrismaticJoint_GetMotorSpeed(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_SetMaxMotorForce")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2PrismaticJoint_SetMaxMotorForce(JointId jointId, float force) => b2PrismaticJoint_SetMaxMotorForceFunction.Pointer(jointId, force);
+
+    private static unsafe class b2PrismaticJoint_SetMaxMotorForceFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2PrismaticJoint_SetMaxMotorForce");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_SetMaxMotorForce", ExactSpelling = true)]
     private static extern void b2PrismaticJoint_SetMaxMotorForce(JointId jointId, float force);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetMaxMotorForce")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2PrismaticJoint_GetMaxMotorForce(JointId jointId) => b2PrismaticJoint_GetMaxMotorForceFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_GetMaxMotorForceFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2PrismaticJoint_GetMaxMotorForce");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetMaxMotorForce", ExactSpelling = true)]
     private static extern float b2PrismaticJoint_GetMaxMotorForce(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetMotorForce")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2PrismaticJoint_GetMotorForce(JointId jointId) => b2PrismaticJoint_GetMotorForceFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_GetMotorForceFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2PrismaticJoint_GetMotorForce");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetMotorForce", ExactSpelling = true)]
     private static extern float b2PrismaticJoint_GetMotorForce(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetTranslation")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2PrismaticJoint_GetTranslation(JointId jointId) => b2PrismaticJoint_GetTranslationFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_GetTranslationFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2PrismaticJoint_GetTranslation");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetTranslation", ExactSpelling = true)]
     private static extern float b2PrismaticJoint_GetTranslation(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetSpeed")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2PrismaticJoint_GetSpeed(JointId jointId) => b2PrismaticJoint_GetSpeedFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_GetSpeedFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2PrismaticJoint_GetSpeed");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetSpeed", ExactSpelling = true)]
     private static extern float b2PrismaticJoint_GetSpeed(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_SetTargetTranslation")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2PrismaticJoint_SetTargetTranslation(JointId jointId, float translation) => b2PrismaticJoint_SetTargetTranslationFunction.Pointer(jointId, translation);
+
+    private static unsafe class b2PrismaticJoint_SetTargetTranslationFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2PrismaticJoint_SetTargetTranslation");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_SetTargetTranslation", ExactSpelling = true)]
     private static extern void b2PrismaticJoint_SetTargetTranslation(JointId jointId, float translation);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetTargetTranslation")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2PrismaticJoint_GetTargetTranslation(JointId jointId) => b2PrismaticJoint_GetTargetTranslationFunction.Pointer(jointId);
+
+    private static unsafe class b2PrismaticJoint_GetTargetTranslationFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2PrismaticJoint_GetTargetTranslation");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PrismaticJoint_GetTargetTranslation", ExactSpelling = true)]
     private static extern float b2PrismaticJoint_GetTargetTranslation(JointId jointId);
 #endif
-    }
 }

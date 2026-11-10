@@ -6,17 +6,16 @@ namespace Box2D;
 [StructLayout(LayoutKind.Sequential)] // The alternative to LayoutKind.Explicit is to have two padding bytes between AllowFastRotation and internalValue
 struct BodyDefInternal
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<BodyDefInternal> b2DefaultBodyDef;
+#if NET5_0_OR_GREATER
+    private static unsafe BodyDefInternal b2DefaultBodyDef() => b2DefaultBodyDefFunction.Pointer();
 
-    static unsafe BodyDefInternal()
+    private static unsafe class b2DefaultBodyDefFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultBodyDef", out var ptr);
-        b2DefaultBodyDef = (delegate* unmanaged[Cdecl]<BodyDefInternal>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<BodyDefInternal> Pointer =
+            (delegate* unmanaged[Cdecl]<BodyDefInternal>)NativeInterop.GetExport("b2DefaultBodyDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultBodyDef")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultBodyDef", ExactSpelling = true)]
     private static extern BodyDefInternal b2DefaultBodyDef();
 #endif
     

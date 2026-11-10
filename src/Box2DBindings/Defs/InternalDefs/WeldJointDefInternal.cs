@@ -6,17 +6,16 @@ namespace Box2D;
 [StructLayout(LayoutKind.Explicit)]
 struct WeldJointDefInternal
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<WeldJointDefInternal> b2DefaultWeldJointDef;
+#if NET5_0_OR_GREATER
+    private static unsafe WeldJointDefInternal b2DefaultWeldJointDef() => b2DefaultWeldJointDefFunction.Pointer();
 
-    static unsafe WeldJointDefInternal()
+    private static unsafe class b2DefaultWeldJointDefFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultWeldJointDef", out var ptr);
-        b2DefaultWeldJointDef = (delegate* unmanaged[Cdecl]<WeldJointDefInternal>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<WeldJointDefInternal> Pointer =
+            (delegate* unmanaged[Cdecl]<WeldJointDefInternal>)NativeInterop.GetExport("b2DefaultWeldJointDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultWeldJointDef")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultWeldJointDef", ExactSpelling = true)]
     private static extern WeldJointDefInternal b2DefaultWeldJointDef();
 #endif
 

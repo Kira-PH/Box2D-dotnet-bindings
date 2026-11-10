@@ -4,338 +4,517 @@ namespace Box2D;
 
 partial class World
 {
-#if NET9_0_OR_GREATER
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, byte> b2World_IsValid;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, float, int, void> b2World_Step;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, in DebugDrawInternal, void> b2World_Draw_;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, BodyEvents> b2World_GetBodyEvents;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, SensorEvents> b2World_GetSensorEvents;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, ContactEvents> b2World_GetContactEvents;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, byte, void> b2World_EnableSleeping;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, byte> b2World_IsSleepingEnabled;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, byte, void> b2World_EnableContinuous;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, byte> b2World_IsContinuousEnabled;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, float, void> b2World_SetRestitutionThreshold;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, float> b2World_GetRestitutionThreshold;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, float, void> b2World_SetHitEventThreshold;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, float> b2World_GetHitEventThreshold;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, nint, nint, void> b2World_SetCustomFilterCallback_;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, nint, nint, void> b2World_SetPreSolveCallback_;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, Vec2, void> b2World_SetGravity;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, Vec2> b2World_GetGravity;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, in ExplosionDef, void> b2World_Explode;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, float, float, float, void> b2World_SetContactTuning;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, float, float, void> b2World_SetJointTuning;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, float, void> b2World_SetMaximumLinearSpeed;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, float> b2World_GetMaximumLinearSpeed;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, byte, void> b2World_EnableWarmStarting;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, byte> b2World_IsWarmStartingEnabled;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, int> b2World_GetAwakeBodyCount;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, Profile> b2World_GetProfile;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, Counters> b2World_GetCounters;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, nint, void> b2World_SetUserData;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, nint> b2World_GetUserData;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, nint, void> b2World_SetFrictionCallback_;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, nint, void> b2World_SetRestitutionCallback_;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, void> b2World_DumpMemoryStats;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, in BodyDefInternal, Body> b2CreateBody;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, in DistanceJointDefInternal, JointId> b2CreateDistanceJoint;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, in MotorJointDefInternal, JointId> b2CreateMotorJoint;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, in MouseJointDefInternal, JointId> b2CreateMouseJoint;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, in FilterJointDefInternal, JointId> b2CreateFilterJoint;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, in PrismaticJointDefInternal, JointId> b2CreatePrismaticJoint;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, in RevoluteJointDefInternal, JointId> b2CreateRevoluteJoint;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, in WeldJointDefInternal, JointId> b2CreateWeldJoint;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, in WheelJointDefInternal, JointId> b2CreateWheelJoint;
-    private static unsafe delegate* unmanaged[Cdecl]<in WorldDefInternal, WorldId> b2CreateWorld;
-    private static unsafe delegate* unmanaged[Cdecl]<WorldId, void> b2DestroyWorld;
 
-    private static GCHandle filterHandle;
-    private static GCHandle preSolveHandle;
-    private static GCHandle frictionHandle;
-    private static GCHandle restitutionHandle;
-
-    private static unsafe void b2World_SetCustomFilterCallback(WorldId worldId, CustomFilterNintCallback cb, nint context)
-    {
-        if (filterHandle.IsAllocated) filterHandle.Free();
-        filterHandle = GCHandle.Alloc(cb);
-        var ptr = Marshal.GetFunctionPointerForDelegate(cb);
-        b2World_SetCustomFilterCallback_(worldId, ptr, context);
-    }
-
-    private static unsafe void b2World_SetPreSolveCallback(WorldId worldId, PreSolveNintCallback cb, nint context)
-    {
-        if (preSolveHandle.IsAllocated) preSolveHandle.Free();
-        preSolveHandle = GCHandle.Alloc(cb);
-        var ptr = Marshal.GetFunctionPointerForDelegate(cb);
-        b2World_SetPreSolveCallback_(worldId, ptr, context);
-    }
-
-    private static unsafe void b2World_SetFrictionCallback(WorldId worldId, FrictionCallback cb)
-    {
-        if (frictionHandle.IsAllocated) frictionHandle.Free();
-        frictionHandle = GCHandle.Alloc(cb);
-        var ptr = Marshal.GetFunctionPointerForDelegate(cb);
-        b2World_SetFrictionCallback_(worldId, ptr);
-    }
-    
-    private static unsafe void b2World_SetRestitutionCallback(WorldId worldId, RestitutionCallback cb)
-    {
-        if (restitutionHandle.IsAllocated) restitutionHandle.Free();
-        restitutionHandle = GCHandle.Alloc(cb);
-        var ptr = Marshal.GetFunctionPointerForDelegate(cb);
-        b2World_SetRestitutionCallback_(worldId, ptr);
-    }
-    
-    private static unsafe void b2World_Draw(WorldId worldId, ref DebugDrawInternal draw)
-    {
-        b2World_Draw_(worldId, in draw);
-    }
-    
-    static unsafe World()
-    {
-        var lib = nativeLibrary;
-
-        NativeLibrary.TryGetExport(lib, "b2World_IsValid", out var p0);
-        NativeLibrary.TryGetExport(lib, "b2World_Step", out var p1);
-        NativeLibrary.TryGetExport(lib, "b2World_Draw", out var p2);
-        NativeLibrary.TryGetExport(lib, "b2World_GetBodyEvents", out var p3);
-        NativeLibrary.TryGetExport(lib, "b2World_GetSensorEvents", out var p4);
-        NativeLibrary.TryGetExport(lib, "b2World_GetContactEvents", out var p5);
-        NativeLibrary.TryGetExport(lib, "b2World_EnableSleeping", out var p6);
-        NativeLibrary.TryGetExport(lib, "b2World_IsSleepingEnabled", out var p7);
-        NativeLibrary.TryGetExport(lib, "b2World_EnableContinuous", out var p8);
-        NativeLibrary.TryGetExport(lib, "b2World_IsContinuousEnabled", out var p9);
-        NativeLibrary.TryGetExport(lib, "b2World_SetRestitutionThreshold", out var p10);
-        NativeLibrary.TryGetExport(lib, "b2World_GetRestitutionThreshold", out var p11);
-        NativeLibrary.TryGetExport(lib, "b2World_SetHitEventThreshold", out var p12);
-        NativeLibrary.TryGetExport(lib, "b2World_GetHitEventThreshold", out var p13);
-        NativeLibrary.TryGetExport(lib, "b2World_SetCustomFilterCallback", out var p14);
-        NativeLibrary.TryGetExport(lib, "b2World_SetPreSolveCallback", out var p15);
-        NativeLibrary.TryGetExport(lib, "b2World_SetGravity", out var p16);
-        NativeLibrary.TryGetExport(lib, "b2World_GetGravity", out var p17);
-        NativeLibrary.TryGetExport(lib, "b2World_Explode", out var p18);
-        NativeLibrary.TryGetExport(lib, "b2World_SetContactTuning", out var p19);
-        NativeLibrary.TryGetExport(lib, "b2World_SetJointTuning", out var p20);
-        NativeLibrary.TryGetExport(lib, "b2World_SetMaximumLinearSpeed", out var p21);
-        NativeLibrary.TryGetExport(lib, "b2World_GetMaximumLinearSpeed", out var p22);
-        NativeLibrary.TryGetExport(lib, "b2World_EnableWarmStarting", out var p23);
-        NativeLibrary.TryGetExport(lib, "b2World_IsWarmStartingEnabled", out var p24);
-        NativeLibrary.TryGetExport(lib, "b2World_GetAwakeBodyCount", out var p25);
-        NativeLibrary.TryGetExport(lib, "b2World_GetProfile", out var p26);
-        NativeLibrary.TryGetExport(lib, "b2World_GetCounters", out var p27);
-        NativeLibrary.TryGetExport(lib, "b2World_SetUserData", out var p28);
-        NativeLibrary.TryGetExport(lib, "b2World_GetUserData", out var p29);
-        NativeLibrary.TryGetExport(lib, "b2World_SetFrictionCallback", out var p30);
-        NativeLibrary.TryGetExport(lib, "b2World_SetRestitutionCallback", out var p31);
-        NativeLibrary.TryGetExport(lib, "b2World_DumpMemoryStats", out var p32);
-        NativeLibrary.TryGetExport(lib, "b2CreateBody", out var p33);
-        NativeLibrary.TryGetExport(lib, "b2CreateDistanceJoint", out var p34);
-        NativeLibrary.TryGetExport(lib, "b2CreateMotorJoint", out var p35);
-        NativeLibrary.TryGetExport(lib, "b2CreateMouseJoint", out var p36);
-        NativeLibrary.TryGetExport(lib, "b2CreateFilterJoint", out var p37);
-        NativeLibrary.TryGetExport(lib, "b2CreatePrismaticJoint", out var p38);
-        NativeLibrary.TryGetExport(lib, "b2CreateRevoluteJoint", out var p39);
-        NativeLibrary.TryGetExport(lib, "b2CreateWeldJoint", out var p40);
-        NativeLibrary.TryGetExport(lib, "b2CreateWheelJoint", out var p41);
-        NativeLibrary.TryGetExport(lib, "b2CreateWorld", out var p42);
-        NativeLibrary.TryGetExport(lib, "b2DestroyWorld", out var p43);
-        
-        b2World_IsValid = (delegate* unmanaged[Cdecl]<WorldId, byte>)p0;
-        b2World_Step = (delegate* unmanaged[Cdecl]<WorldId, float, int, void>)p1;
-        b2World_Draw_ = (delegate* unmanaged[Cdecl]<WorldId, in DebugDrawInternal, void>)p2;
-        b2World_GetBodyEvents = (delegate* unmanaged[Cdecl]<WorldId, BodyEvents>)p3;
-        b2World_GetSensorEvents = (delegate* unmanaged[Cdecl]<WorldId, SensorEvents>)p4;
-        b2World_GetContactEvents = (delegate* unmanaged[Cdecl]<WorldId, ContactEvents>)p5;
-        b2World_EnableSleeping = (delegate* unmanaged[Cdecl]<WorldId, byte, void>)p6;
-        b2World_IsSleepingEnabled = (delegate* unmanaged[Cdecl]<WorldId, byte>)p7;
-        b2World_EnableContinuous = (delegate* unmanaged[Cdecl]<WorldId, byte, void>)p8;
-        b2World_IsContinuousEnabled = (delegate* unmanaged[Cdecl]<WorldId, byte>)p9;
-        b2World_SetRestitutionThreshold = (delegate* unmanaged[Cdecl]<WorldId, float, void>)p10;
-        b2World_GetRestitutionThreshold = (delegate* unmanaged[Cdecl]<WorldId, float>)p11;
-        b2World_SetHitEventThreshold = (delegate* unmanaged[Cdecl]<WorldId, float, void>)p12;
-        b2World_GetHitEventThreshold = (delegate* unmanaged[Cdecl]<WorldId, float>)p13;
-        b2World_SetCustomFilterCallback_ = (delegate* unmanaged[Cdecl]<WorldId, nint, nint, void>)p14;
-        b2World_SetPreSolveCallback_ = (delegate* unmanaged[Cdecl]<WorldId, nint, nint, void>)p15;
-        b2World_SetGravity = (delegate* unmanaged[Cdecl]<WorldId, Vec2, void>)p16;
-        b2World_GetGravity = (delegate* unmanaged[Cdecl]<WorldId, Vec2>)p17;
-        b2World_Explode = (delegate* unmanaged[Cdecl]<WorldId, in ExplosionDef, void>)p18;
-        b2World_SetContactTuning = (delegate* unmanaged[Cdecl]<WorldId, float, float, float, void>)p19;
-        b2World_SetJointTuning = (delegate* unmanaged[Cdecl]<WorldId, float, float, void>)p20;
-        b2World_SetMaximumLinearSpeed = (delegate* unmanaged[Cdecl]<WorldId, float, void>)p21;
-        b2World_GetMaximumLinearSpeed = (delegate* unmanaged[Cdecl]<WorldId, float>)p22;
-        b2World_EnableWarmStarting = (delegate* unmanaged[Cdecl]<WorldId, byte, void>)p23;
-        b2World_IsWarmStartingEnabled = (delegate* unmanaged[Cdecl]<WorldId, byte>)p24;
-        b2World_GetAwakeBodyCount = (delegate* unmanaged[Cdecl]<WorldId, int>)p25;
-        b2World_GetProfile = (delegate* unmanaged[Cdecl]<WorldId, Profile>)p26;
-        b2World_GetCounters = (delegate* unmanaged[Cdecl]<WorldId, Counters>)p27;
-        b2World_SetUserData = (delegate* unmanaged[Cdecl]<WorldId, nint, void>)p28;
-        b2World_GetUserData = (delegate* unmanaged[Cdecl]<WorldId, nint>)p29;
-        b2World_SetFrictionCallback_ = (delegate* unmanaged[Cdecl]<WorldId, nint, void>)p30;
-        b2World_SetRestitutionCallback_ = (delegate* unmanaged[Cdecl]<WorldId, nint, void>)p31;
-        b2World_DumpMemoryStats = (delegate* unmanaged[Cdecl]<WorldId, void>)p32;
-        b2CreateBody = (delegate* unmanaged[Cdecl]<WorldId, in BodyDefInternal, Body>)p33;
-        b2CreateDistanceJoint = (delegate* unmanaged[Cdecl]<WorldId, in DistanceJointDefInternal, JointId>)p34;
-        b2CreateMotorJoint = (delegate* unmanaged[Cdecl]<WorldId, in MotorJointDefInternal, JointId>)p35;
-        b2CreateMouseJoint = (delegate* unmanaged[Cdecl]<WorldId, in MouseJointDefInternal, JointId>)p36;
-        b2CreateFilterJoint = (delegate* unmanaged[Cdecl]<WorldId, in FilterJointDefInternal, JointId>)p37;
-        b2CreatePrismaticJoint = (delegate* unmanaged[Cdecl]<WorldId, in PrismaticJointDefInternal, JointId>)p38;
-        b2CreateRevoluteJoint = (delegate* unmanaged[Cdecl]<WorldId, in RevoluteJointDefInternal, JointId>)p39;
-        b2CreateWeldJoint = (delegate* unmanaged[Cdecl]<WorldId, in WeldJointDefInternal, JointId>)p40;
-        b2CreateWheelJoint = (delegate* unmanaged[Cdecl]<WorldId, in WheelJointDefInternal, JointId>)p41;
-        b2CreateWorld = (delegate* unmanaged[Cdecl]<in WorldDefInternal, WorldId>)p42;
-        b2DestroyWorld = (delegate* unmanaged[Cdecl]<WorldId, void>)p43;
-        
-        NativeLibrary.TryGetExport(lib, "b2World_CastRayClosest", out var p44);
-        NativeLibrary.TryGetExport(lib, "b2World_CastRay", out var p45);
-        NativeLibrary.TryGetExport(lib, "b2World_CastShape", out var p46);
-        NativeLibrary.TryGetExport(lib, "b2World_CastMover", out var p47);
-        NativeLibrary.TryGetExport(lib, "b2World_CollideMover", out var p48);
-        NativeLibrary.TryGetExport(lib, "b2World_OverlapAABB", out var p49);
-        NativeLibrary.TryGetExport(lib, "b2World_OverlapShape", out var p50);
-
-        b2World_CastRayClosest = (delegate* unmanaged[Cdecl]<WorldId, Vec2, Vec2, QueryFilter, RayResult>)p44;
-        b2World_CastRay_ = (delegate* unmanaged[Cdecl]<WorldId, Vec2, Vec2, QueryFilter, nint, nint, TreeStats>)p45;
-        b2World_CastShape_ = (delegate* unmanaged[Cdecl]<WorldId, in ShapeProxy, Vec2, QueryFilter, nint, nint, TreeStats>)p46;
-        b2World_CastMover = (delegate* unmanaged[Cdecl]<WorldId, in Capsule, Vec2, QueryFilter, float>)p47;
-        b2World_CollideMover_ = (delegate* unmanaged[Cdecl]<WorldId, in Capsule, QueryFilter, nint, nint, void>)p48;
-        b2World_OverlapAABB_ = (delegate* unmanaged[Cdecl]<WorldId, AABB, QueryFilter, nint, nint, TreeStats>)p49;
-        b2World_OverlapShape_ = (delegate* unmanaged[Cdecl]<WorldId, in ShapeProxy, QueryFilter, nint, nint, TreeStats>)p50;
-    }
-    
-#else
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateWorld")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateWorld", ExactSpelling = true)]
     private static extern WorldId b2CreateWorld(in WorldDefInternal def);
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_IsValid")]
-    private static extern byte b2World_IsValid(WorldId worldId);
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2World_IsValid(WorldId worldId) => b2World_IsValidFunction.Pointer(worldId);
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_Step")]
+    private static unsafe class b2World_IsValidFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, byte>)NativeInterop.GetExport("b2World_IsValid");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_IsValid", ExactSpelling = true)]
+    private static extern byte b2World_IsValid(WorldId worldId);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_Step(WorldId worldId, float timeStep, int subStepCount) => b2World_StepFunction.Pointer(worldId, timeStep, subStepCount);
+
+    private static unsafe class b2World_StepFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, float, int, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, float, int, void>)NativeInterop.GetExport("b2World_Step");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_Step", ExactSpelling = true)]
     private static extern void b2World_Step(WorldId worldId, float timeStep, int subStepCount);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_Draw")]
+#endif
+
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_Draw", ExactSpelling = true)]
     private static extern void b2World_Draw(WorldId worldId, ref DebugDrawInternal draw);
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetBodyEvents")]
+#if NET5_0_OR_GREATER
+    private static unsafe BodyEvents b2World_GetBodyEvents(WorldId worldId) => b2World_GetBodyEventsFunction.Pointer(worldId);
+
+    private static unsafe class b2World_GetBodyEventsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, BodyEvents> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, BodyEvents>)NativeInterop.GetExport("b2World_GetBodyEvents");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetBodyEvents", ExactSpelling = true)]
     private static extern BodyEvents b2World_GetBodyEvents(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetSensorEvents")]
+#if NET5_0_OR_GREATER
+    private static unsafe SensorEvents b2World_GetSensorEvents(WorldId worldId) => b2World_GetSensorEventsFunction.Pointer(worldId);
+
+    private static unsafe class b2World_GetSensorEventsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, SensorEvents> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, SensorEvents>)NativeInterop.GetExport("b2World_GetSensorEvents");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetSensorEvents", ExactSpelling = true)]
     private static extern SensorEvents b2World_GetSensorEvents(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetContactEvents")]
+#if NET5_0_OR_GREATER
+    private static unsafe ContactEvents b2World_GetContactEvents(WorldId worldId) => b2World_GetContactEventsFunction.Pointer(worldId);
+
+    private static unsafe class b2World_GetContactEventsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, ContactEvents> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, ContactEvents>)NativeInterop.GetExport("b2World_GetContactEvents");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetContactEvents", ExactSpelling = true)]
     private static extern ContactEvents b2World_GetContactEvents(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_EnableSleeping")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_EnableSleeping(WorldId worldId, byte flag) => b2World_EnableSleepingFunction.Pointer(worldId, flag);
+
+    private static unsafe class b2World_EnableSleepingFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, byte, void>)NativeInterop.GetExport("b2World_EnableSleeping");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_EnableSleeping", ExactSpelling = true)]
     private static extern void b2World_EnableSleeping(WorldId worldId, byte flag);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_IsSleepingEnabled")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2World_IsSleepingEnabled(WorldId worldId) => b2World_IsSleepingEnabledFunction.Pointer(worldId);
+
+    private static unsafe class b2World_IsSleepingEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, byte>)NativeInterop.GetExport("b2World_IsSleepingEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_IsSleepingEnabled", ExactSpelling = true)]
     private static extern byte b2World_IsSleepingEnabled(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_EnableContinuous")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_EnableContinuous(WorldId worldId, byte flag) => b2World_EnableContinuousFunction.Pointer(worldId, flag);
+
+    private static unsafe class b2World_EnableContinuousFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, byte, void>)NativeInterop.GetExport("b2World_EnableContinuous");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_EnableContinuous", ExactSpelling = true)]
     private static extern void b2World_EnableContinuous(WorldId worldId, byte flag);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_IsContinuousEnabled")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2World_IsContinuousEnabled(WorldId worldId) => b2World_IsContinuousEnabledFunction.Pointer(worldId);
+
+    private static unsafe class b2World_IsContinuousEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, byte>)NativeInterop.GetExport("b2World_IsContinuousEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_IsContinuousEnabled", ExactSpelling = true)]
     private static extern byte b2World_IsContinuousEnabled(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetRestitutionThreshold")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_SetRestitutionThreshold(WorldId worldId, float value) => b2World_SetRestitutionThresholdFunction.Pointer(worldId, value);
+
+    private static unsafe class b2World_SetRestitutionThresholdFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, float, void>)NativeInterop.GetExport("b2World_SetRestitutionThreshold");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetRestitutionThreshold", ExactSpelling = true)]
     private static extern void b2World_SetRestitutionThreshold(WorldId worldId, float value);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetRestitutionThreshold")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2World_GetRestitutionThreshold(WorldId worldId) => b2World_GetRestitutionThresholdFunction.Pointer(worldId);
+
+    private static unsafe class b2World_GetRestitutionThresholdFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, float>)NativeInterop.GetExport("b2World_GetRestitutionThreshold");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetRestitutionThreshold", ExactSpelling = true)]
     private static extern float b2World_GetRestitutionThreshold(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetHitEventThreshold")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_SetHitEventThreshold(WorldId worldId, float value) => b2World_SetHitEventThresholdFunction.Pointer(worldId, value);
+
+    private static unsafe class b2World_SetHitEventThresholdFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, float, void>)NativeInterop.GetExport("b2World_SetHitEventThreshold");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetHitEventThreshold", ExactSpelling = true)]
     private static extern void b2World_SetHitEventThreshold(WorldId worldId, float value);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetHitEventThreshold")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2World_GetHitEventThreshold(WorldId worldId) => b2World_GetHitEventThresholdFunction.Pointer(worldId);
+
+    private static unsafe class b2World_GetHitEventThresholdFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, float>)NativeInterop.GetExport("b2World_GetHitEventThreshold");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetHitEventThreshold", ExactSpelling = true)]
     private static extern float b2World_GetHitEventThreshold(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetCustomFilterCallback")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetCustomFilterCallback", ExactSpelling = true)]
     private static extern void b2World_SetCustomFilterCallback(WorldId worldId, CustomFilterNintCallback fcn, nint context);
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetPreSolveCallback")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetPreSolveCallback", ExactSpelling = true)]
     private static extern void b2World_SetPreSolveCallback(WorldId worldId, PreSolveNintCallback fcn, nint context);
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetGravity")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_SetGravity(WorldId worldId, Vec2 gravity) => b2World_SetGravityFunction.Pointer(worldId, gravity);
+
+    private static unsafe class b2World_SetGravityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, Vec2, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, Vec2, void>)NativeInterop.GetExport("b2World_SetGravity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetGravity", ExactSpelling = true)]
     private static extern void b2World_SetGravity(WorldId worldId, Vec2 gravity);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetGravity")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2World_GetGravity(WorldId worldId) => b2World_GetGravityFunction.Pointer(worldId);
+
+    private static unsafe class b2World_GetGravityFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, Vec2>)NativeInterop.GetExport("b2World_GetGravity");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetGravity", ExactSpelling = true)]
     private static extern Vec2 b2World_GetGravity(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_Explode")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_Explode(WorldId worldId, in ExplosionDef explosionDef) => b2World_ExplodeFunction.Pointer(worldId, explosionDef);
+
+    private static unsafe class b2World_ExplodeFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, in ExplosionDef, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, in ExplosionDef, void>)NativeInterop.GetExport("b2World_Explode");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_Explode", ExactSpelling = true)]
     private static extern void b2World_Explode(WorldId worldId, in ExplosionDef explosionDef);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetContactTuning")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_SetContactTuning(WorldId worldId, float hertz, float dampingRatio, float pushSpeed) => b2World_SetContactTuningFunction.Pointer(worldId, hertz, dampingRatio, pushSpeed);
+
+    private static unsafe class b2World_SetContactTuningFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, float, float, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, float, float, float, void>)NativeInterop.GetExport("b2World_SetContactTuning");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetContactTuning", ExactSpelling = true)]
     private static extern void b2World_SetContactTuning(WorldId worldId, float hertz, float dampingRatio, float pushSpeed);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetJointTuning")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_SetJointTuning(WorldId worldId, float hertz, float dampingRatio) => b2World_SetJointTuningFunction.Pointer(worldId, hertz, dampingRatio);
+
+    private static unsafe class b2World_SetJointTuningFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, float, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, float, float, void>)NativeInterop.GetExport("b2World_SetJointTuning");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetJointTuning", ExactSpelling = true)]
     private static extern void b2World_SetJointTuning(WorldId worldId, float hertz, float dampingRatio);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetMaximumLinearSpeed")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_SetMaximumLinearSpeed(WorldId worldId, float maximumLinearSpeed) => b2World_SetMaximumLinearSpeedFunction.Pointer(worldId, maximumLinearSpeed);
+
+    private static unsafe class b2World_SetMaximumLinearSpeedFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, float, void>)NativeInterop.GetExport("b2World_SetMaximumLinearSpeed");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetMaximumLinearSpeed", ExactSpelling = true)]
     private static extern void b2World_SetMaximumLinearSpeed(WorldId worldId, float maximumLinearSpeed);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetMaximumLinearSpeed")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2World_GetMaximumLinearSpeed(WorldId worldId) => b2World_GetMaximumLinearSpeedFunction.Pointer(worldId);
+
+    private static unsafe class b2World_GetMaximumLinearSpeedFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, float>)NativeInterop.GetExport("b2World_GetMaximumLinearSpeed");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetMaximumLinearSpeed", ExactSpelling = true)]
     private static extern float b2World_GetMaximumLinearSpeed(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_EnableWarmStarting")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_EnableWarmStarting(WorldId worldId, byte flag) => b2World_EnableWarmStartingFunction.Pointer(worldId, flag);
+
+    private static unsafe class b2World_EnableWarmStartingFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, byte, void>)NativeInterop.GetExport("b2World_EnableWarmStarting");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_EnableWarmStarting", ExactSpelling = true)]
     private static extern void b2World_EnableWarmStarting(WorldId worldId, byte flag);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_IsWarmStartingEnabled")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2World_IsWarmStartingEnabled(WorldId worldId) => b2World_IsWarmStartingEnabledFunction.Pointer(worldId);
+
+    private static unsafe class b2World_IsWarmStartingEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, byte>)NativeInterop.GetExport("b2World_IsWarmStartingEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_IsWarmStartingEnabled", ExactSpelling = true)]
     private static extern byte b2World_IsWarmStartingEnabled(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetAwakeBodyCount")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2World_GetAwakeBodyCount(WorldId worldId) => b2World_GetAwakeBodyCountFunction.Pointer(worldId);
+
+    private static unsafe class b2World_GetAwakeBodyCountFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, int> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, int>)NativeInterop.GetExport("b2World_GetAwakeBodyCount");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetAwakeBodyCount", ExactSpelling = true)]
     private static extern int b2World_GetAwakeBodyCount(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetProfile")]
+#if NET5_0_OR_GREATER
+    private static unsafe Profile b2World_GetProfile(WorldId worldId) => b2World_GetProfileFunction.Pointer(worldId);
+
+    private static unsafe class b2World_GetProfileFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, Profile> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, Profile>)NativeInterop.GetExport("b2World_GetProfile");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetProfile", ExactSpelling = true)]
     private static extern Profile b2World_GetProfile(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetCounters")]
+#if NET5_0_OR_GREATER
+    private static unsafe Counters b2World_GetCounters(WorldId worldId) => b2World_GetCountersFunction.Pointer(worldId);
+
+    private static unsafe class b2World_GetCountersFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, Counters> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, Counters>)NativeInterop.GetExport("b2World_GetCounters");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetCounters", ExactSpelling = true)]
     private static extern Counters b2World_GetCounters(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetUserData")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_SetUserData(WorldId worldId, nint userData) => b2World_SetUserDataFunction.Pointer(worldId, userData);
+
+    private static unsafe class b2World_SetUserDataFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, nint, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, nint, void>)NativeInterop.GetExport("b2World_SetUserData");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetUserData", ExactSpelling = true)]
     private static extern void b2World_SetUserData(WorldId worldId, nint userData);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetUserData")]
+#if NET5_0_OR_GREATER
+    private static unsafe nint b2World_GetUserData(WorldId worldId) => b2World_GetUserDataFunction.Pointer(worldId);
+
+    private static unsafe class b2World_GetUserDataFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, nint> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, nint>)NativeInterop.GetExport("b2World_GetUserData");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_GetUserData", ExactSpelling = true)]
     private static extern nint b2World_GetUserData(WorldId worldId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetFrictionCallback")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetFrictionCallback", ExactSpelling = true)]
     private static extern void b2World_SetFrictionCallback(WorldId worldId, FrictionCallback callback);
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetRestitutionCallback")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_SetRestitutionCallback", ExactSpelling = true)]
     private static extern void b2World_SetRestitutionCallback(WorldId worldId, RestitutionCallback callback);
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_DumpMemoryStats")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2World_DumpMemoryStats(WorldId worldId) => b2World_DumpMemoryStatsFunction.Pointer(worldId);
+
+    private static unsafe class b2World_DumpMemoryStatsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, void>)NativeInterop.GetExport("b2World_DumpMemoryStats");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2World_DumpMemoryStats", ExactSpelling = true)]
     private static extern void b2World_DumpMemoryStats(WorldId worldId);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateBody")]
-    private static extern Body b2CreateBody(WorldId worldId, in BodyDefInternal def);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateDistanceJoint")]
-    private static extern JointId b2CreateDistanceJoint(WorldId worldId, in DistanceJointDefInternal def);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateMotorJoint")]
-    private static extern JointId b2CreateMotorJoint(WorldId worldId, in MotorJointDefInternal def);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateMouseJoint")]
-    private static extern JointId b2CreateMouseJoint(WorldId worldId, in MouseJointDefInternal def);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateFilterJoint")]
-    private static extern JointId b2CreateFilterJoint(WorldId worldId, in FilterJointDefInternal def);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreatePrismaticJoint")]
-    private static extern JointId b2CreatePrismaticJoint(WorldId worldId, in PrismaticJointDefInternal def);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateRevoluteJoint")]
-    private static extern JointId b2CreateRevoluteJoint(WorldId worldId, in RevoluteJointDefInternal def);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateWeldJoint")]
-    private static extern JointId b2CreateWeldJoint(WorldId worldId, in WeldJointDefInternal def);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateWheelJoint")]
-    private static extern JointId b2CreateWheelJoint(WorldId worldId, in WheelJointDefInternal def);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DestroyWorld")]
-    private static extern void b2DestroyWorld(WorldId worldId);
-
 #endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe Body b2CreateBody(WorldId worldId, in BodyDefInternal def) => b2CreateBodyFunction.Pointer(worldId, def);
+
+    private static unsafe class b2CreateBodyFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, in BodyDefInternal, Body> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, in BodyDefInternal, Body>)NativeInterop.GetExport("b2CreateBody");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateBody", ExactSpelling = true)]
+    private static extern Body b2CreateBody(WorldId worldId, in BodyDefInternal def);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe JointId b2CreateDistanceJoint(WorldId worldId, in DistanceJointDefInternal def) => b2CreateDistanceJointFunction.Pointer(worldId, def);
+
+    private static unsafe class b2CreateDistanceJointFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, in DistanceJointDefInternal, JointId> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, in DistanceJointDefInternal, JointId>)NativeInterop.GetExport("b2CreateDistanceJoint");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateDistanceJoint", ExactSpelling = true)]
+    private static extern JointId b2CreateDistanceJoint(WorldId worldId, in DistanceJointDefInternal def);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe JointId b2CreateMotorJoint(WorldId worldId, in MotorJointDefInternal def) => b2CreateMotorJointFunction.Pointer(worldId, def);
+
+    private static unsafe class b2CreateMotorJointFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, in MotorJointDefInternal, JointId> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, in MotorJointDefInternal, JointId>)NativeInterop.GetExport("b2CreateMotorJoint");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateMotorJoint", ExactSpelling = true)]
+    private static extern JointId b2CreateMotorJoint(WorldId worldId, in MotorJointDefInternal def);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe JointId b2CreateMouseJoint(WorldId worldId, in MouseJointDefInternal def) => b2CreateMouseJointFunction.Pointer(worldId, def);
+
+    private static unsafe class b2CreateMouseJointFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, in MouseJointDefInternal, JointId> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, in MouseJointDefInternal, JointId>)NativeInterop.GetExport("b2CreateMouseJoint");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateMouseJoint", ExactSpelling = true)]
+    private static extern JointId b2CreateMouseJoint(WorldId worldId, in MouseJointDefInternal def);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe JointId b2CreateFilterJoint(WorldId worldId, in FilterJointDefInternal def) => b2CreateFilterJointFunction.Pointer(worldId, def);
+
+    private static unsafe class b2CreateFilterJointFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, in FilterJointDefInternal, JointId> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, in FilterJointDefInternal, JointId>)NativeInterop.GetExport("b2CreateFilterJoint");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateFilterJoint", ExactSpelling = true)]
+    private static extern JointId b2CreateFilterJoint(WorldId worldId, in FilterJointDefInternal def);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe JointId b2CreatePrismaticJoint(WorldId worldId, in PrismaticJointDefInternal def) => b2CreatePrismaticJointFunction.Pointer(worldId, def);
+
+    private static unsafe class b2CreatePrismaticJointFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, in PrismaticJointDefInternal, JointId> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, in PrismaticJointDefInternal, JointId>)NativeInterop.GetExport("b2CreatePrismaticJoint");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreatePrismaticJoint", ExactSpelling = true)]
+    private static extern JointId b2CreatePrismaticJoint(WorldId worldId, in PrismaticJointDefInternal def);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe JointId b2CreateRevoluteJoint(WorldId worldId, in RevoluteJointDefInternal def) => b2CreateRevoluteJointFunction.Pointer(worldId, def);
+
+    private static unsafe class b2CreateRevoluteJointFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, in RevoluteJointDefInternal, JointId> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, in RevoluteJointDefInternal, JointId>)NativeInterop.GetExport("b2CreateRevoluteJoint");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateRevoluteJoint", ExactSpelling = true)]
+    private static extern JointId b2CreateRevoluteJoint(WorldId worldId, in RevoluteJointDefInternal def);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe JointId b2CreateWeldJoint(WorldId worldId, in WeldJointDefInternal def) => b2CreateWeldJointFunction.Pointer(worldId, def);
+
+    private static unsafe class b2CreateWeldJointFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, in WeldJointDefInternal, JointId> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, in WeldJointDefInternal, JointId>)NativeInterop.GetExport("b2CreateWeldJoint");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateWeldJoint", ExactSpelling = true)]
+    private static extern JointId b2CreateWeldJoint(WorldId worldId, in WeldJointDefInternal def);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe JointId b2CreateWheelJoint(WorldId worldId, in WheelJointDefInternal def) => b2CreateWheelJointFunction.Pointer(worldId, def);
+
+    private static unsafe class b2CreateWheelJointFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, in WheelJointDefInternal, JointId> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, in WheelJointDefInternal, JointId>)NativeInterop.GetExport("b2CreateWheelJoint");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CreateWheelJoint", ExactSpelling = true)]
+    private static extern JointId b2CreateWheelJoint(WorldId worldId, in WheelJointDefInternal def);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DestroyWorld(WorldId worldId) => b2DestroyWorldFunction.Pointer(worldId);
+
+    private static unsafe class b2DestroyWorldFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<WorldId, void> Pointer =
+            (delegate* unmanaged[Cdecl]<WorldId, void>)NativeInterop.GetExport("b2DestroyWorld");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DestroyWorld", ExactSpelling = true)]
+    private static extern void b2DestroyWorld(WorldId worldId);
+#endif
+
 }

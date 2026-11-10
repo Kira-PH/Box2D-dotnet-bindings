@@ -5,17 +5,16 @@ namespace Box2D.Character_Movement;
 
 partial struct Plane
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<Plane, byte> b2IsValidPlane;
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2IsValidPlane(Plane a) => b2IsValidPlaneFunction.Pointer(a);
 
-    static unsafe Plane()
+    private static unsafe class b2IsValidPlaneFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2IsValidPlane", out var ptr);
-        b2IsValidPlane = (delegate* unmanaged[Cdecl]<Plane, byte>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<Plane, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<Plane, byte>)NativeInterop.GetExport("b2IsValidPlane");
     }
 #else
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2IsValidPlane")]
-        private static extern byte b2IsValidPlane(Plane a);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2IsValidPlane", ExactSpelling = true)]
+    private static extern byte b2IsValidPlane(Plane a);
 #endif
 }

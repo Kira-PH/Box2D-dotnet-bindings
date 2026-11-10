@@ -149,8 +149,6 @@ public sealed class WorldDef
     /// <param name="contactHertz">Contact stiffness</param>
     /// <param name="contactDampingRatio">Contact bounciness</param>
     /// <param name="maxContactPushSpeed">Overlap resolution speed</param>
-    /// <param name="jointHertz">Joint stiffness</param>
-    /// <param name="jointDampingRatio">Joint bounciness</param>
     /// <param name="maximumLinearSpeed">Maximum linear speed</param>
     /// <param name="enableSleep">Enable sleep</param>
     /// <param name="enableContinuous">Enable continuous collision</param>

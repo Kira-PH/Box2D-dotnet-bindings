@@ -1,4 +1,3 @@
-using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -6,189 +5,250 @@ namespace Box2D;
 
 unsafe partial struct DynamicTree
 {
-#if NET9_0_OR_GREATER
     /// <summary>
     /// Constructing the tree initializes the node pool.
     /// </summary>
-    public static readonly delegate* unmanaged[Cdecl]<DynamicTree> Create;
-    private static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, void> b2DynamicTree_Destroy;
-    private static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, AABB, ulong, ulong, int> b2DynamicTree_CreateProxy;
-    private static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, int, void> b2DynamicTree_DestroyProxy;
-    private static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, int, AABB, void> b2DynamicTree_MoveProxy;
-    private static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, int, AABB, void> b2DynamicTree_EnlargeProxy;
-    private static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, int, ulong, void> b2DynamicTree_SetCategoryBits;
-    private static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, int, ulong> b2DynamicTree_GetCategoryBits;
-    private static readonly delegate* unmanaged[Cdecl]<in DynamicTree, AABB, ulong, nint, nint, TreeStats> b2DynamicTree_Query_;
-    private static readonly delegate* unmanaged[Cdecl]<in DynamicTree, ShapeCastInput*, ulong, nint, nint, TreeStats> b2DynamicTree_ShapeCast_;
-    private static readonly delegate* unmanaged[Cdecl]<in DynamicTree, RayCastInput*, ulong, nint, nint, TreeStats> b2DynamicTree_RayCast_;
-    private static readonly delegate* unmanaged[Cdecl]<in DynamicTree, int> b2DynamicTree_GetHeight;
-    private static readonly delegate* unmanaged[Cdecl]<in DynamicTree, float> b2DynamicTree_GetAreaRatio;
-    private static readonly delegate* unmanaged[Cdecl]<in DynamicTree, AABB> b2DynamicTree_GetRootBounds;
-    private static readonly delegate* unmanaged[Cdecl]<in DynamicTree, int> b2DynamicTree_GetProxyCount;
-    private static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, byte, int> b2DynamicTree_Rebuild;
-    private static readonly delegate* unmanaged[Cdecl]<in DynamicTree, int> b2DynamicTree_GetByteCount;
-    private static readonly delegate* unmanaged[Cdecl]<in DynamicTree, int, ulong> b2DynamicTree_GetUserData;
-    private static readonly delegate* unmanaged[Cdecl]<in DynamicTree, int, AABB> b2DynamicTree_GetAABB;
-    private static readonly delegate* unmanaged[Cdecl]<in DynamicTree, void> b2DynamicTree_Validate;
-    private static readonly delegate* unmanaged[Cdecl]<in DynamicTree, void> b2DynamicTree_ValidateNoEnlarged;
+#if NET5_0_OR_GREATER
+    public static unsafe DynamicTree Create() => b2DynamicTree_CreateFunction.Pointer();
 
-    static DynamicTree()
+    private static unsafe class b2DynamicTree_CreateFunction
     {
-        nint lib = nativeLibrary;
-        nint p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_Create", out p);
-        Create = (delegate* unmanaged[Cdecl]<DynamicTree>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_Destroy", out p);
-        b2DynamicTree_Destroy = (delegate* unmanaged[Cdecl]<ref DynamicTree, void>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_CreateProxy", out p);
-        b2DynamicTree_CreateProxy = (delegate* unmanaged[Cdecl]<ref DynamicTree, AABB, ulong, ulong, int>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_DestroyProxy", out p);
-        b2DynamicTree_DestroyProxy = (delegate* unmanaged[Cdecl]<ref DynamicTree, int, void>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_MoveProxy", out p);
-        b2DynamicTree_MoveProxy = (delegate* unmanaged[Cdecl]<ref DynamicTree, int, AABB, void>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_EnlargeProxy", out p);
-        b2DynamicTree_EnlargeProxy = (delegate* unmanaged[Cdecl]<ref DynamicTree, int, AABB, void>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_SetCategoryBits", out p);
-        b2DynamicTree_SetCategoryBits = (delegate* unmanaged[Cdecl]<ref DynamicTree, int, ulong, void>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_GetCategoryBits", out p);
-        b2DynamicTree_GetCategoryBits = (delegate* unmanaged[Cdecl]<ref DynamicTree, int, ulong>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_Query", out p);
-        b2DynamicTree_Query_ = (delegate* unmanaged[Cdecl]<in DynamicTree, AABB, ulong, nint, nint, TreeStats>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_ShapeCast", out p);
-        b2DynamicTree_ShapeCast_ = (delegate* unmanaged[Cdecl]<in DynamicTree, ShapeCastInput*, ulong, nint, nint, TreeStats>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_RayCast", out p);
-        b2DynamicTree_RayCast_ = (delegate* unmanaged[Cdecl]<in DynamicTree, RayCastInput*, ulong, nint, nint, TreeStats>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_GetHeight", out p);
-        b2DynamicTree_GetHeight = (delegate* unmanaged[Cdecl]<in DynamicTree, int>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_GetAreaRatio", out p);
-        b2DynamicTree_GetAreaRatio = (delegate* unmanaged[Cdecl]<in DynamicTree, float>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_GetRootBounds", out p);
-        b2DynamicTree_GetRootBounds = (delegate* unmanaged[Cdecl]<in DynamicTree, AABB>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_GetProxyCount", out p);
-        b2DynamicTree_GetProxyCount = (delegate* unmanaged[Cdecl]<in DynamicTree, int>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_Rebuild", out p);
-        b2DynamicTree_Rebuild = (delegate* unmanaged[Cdecl]<ref DynamicTree, byte, int>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_GetByteCount", out p);
-        b2DynamicTree_GetByteCount = (delegate* unmanaged[Cdecl]<in DynamicTree, int>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_GetUserData", out p);
-        b2DynamicTree_GetUserData = (delegate* unmanaged[Cdecl]<in DynamicTree, int, ulong>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_GetAABB", out p);
-        b2DynamicTree_GetAABB = (delegate* unmanaged[Cdecl]<in DynamicTree, int, AABB>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_Validate", out p);
-        b2DynamicTree_Validate = (delegate* unmanaged[Cdecl]<in DynamicTree, void>)p;
-        NativeLibrary.TryGetExport(lib, "b2DynamicTree_ValidateNoEnlarged", out p);
-        b2DynamicTree_ValidateNoEnlarged = (delegate* unmanaged[Cdecl]<in DynamicTree, void>)p;
-    }
-
-    private static TreeStats b2DynamicTree_Query(in DynamicTree dynamictree, AABB aabb, ulong maskBits, TreeQueryNintCallback callback, nint context)
-    {
-        var handle = GCHandle.Alloc(callback);
-        try
-        {
-            var fnPtr = Marshal.GetFunctionPointerForDelegate(callback);
-            return b2DynamicTree_Query_(in dynamictree, aabb, maskBits, fnPtr, context);
-        }
-        finally
-        {
-            handle.Free();
-        }
-    }
-
-    private static TreeStats b2DynamicTree_ShapeCast(in DynamicTree dynamictree, in ShapeCastInput input, ulong maskBits, TreeShapeCastNintCallback callback, IntPtr context)
-    {
-        var handle = GCHandle.Alloc(callback);
-        try
-        {
-            var fnPtr = Marshal.GetFunctionPointerForDelegate(callback);
-            fixed (ShapeCastInput* inputPtr = &input)
-                return b2DynamicTree_ShapeCast_(in dynamictree, inputPtr, maskBits, fnPtr, context);
-        }
-        finally
-        {
-            handle.Free();
-        }
-    }
-
-    private static TreeStats b2DynamicTree_RayCast(in DynamicTree dynamictree, in RayCastInput input, ulong maskBits, TreeRayCastNintCallback callback, IntPtr context)
-    {
-        var handle = GCHandle.Alloc(callback);
-        try
-        {
-            var fnPtr = Marshal.GetFunctionPointerForDelegate(callback);
-            fixed (RayCastInput* inputPtr = &input)
-                return b2DynamicTree_RayCast_(in dynamictree, inputPtr, maskBits, fnPtr, context);
-        }
-        finally
-        {
-            handle.Free();
-        }
+        internal static readonly delegate* unmanaged[Cdecl]<DynamicTree> Pointer =
+            (delegate* unmanaged[Cdecl]<DynamicTree>)NativeInterop.GetExport("b2DynamicTree_Create");
     }
 #else
-    /// <summary>
-    /// Constructing the tree initializes the node pool.
-    /// </summary>
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_Create")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_Create", ExactSpelling = true)]
     public static extern DynamicTree Create();
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_Destroy")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DynamicTree_Destroy(ref DynamicTree tree) => b2DynamicTree_DestroyFunction.Pointer(ref tree);
+
+    private static unsafe class b2DynamicTree_DestroyFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, void> Pointer =
+            (delegate* unmanaged[Cdecl]<ref DynamicTree, void>)NativeInterop.GetExport("b2DynamicTree_Destroy");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_Destroy", ExactSpelling = true)]
     private static extern void b2DynamicTree_Destroy(ref DynamicTree tree);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_CreateProxy")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2DynamicTree_CreateProxy(ref DynamicTree tree, AABB aabb, uint64_t categoryBits, uint64_t userData) => b2DynamicTree_CreateProxyFunction.Pointer(ref tree, aabb, categoryBits, userData);
+
+    private static unsafe class b2DynamicTree_CreateProxyFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, AABB, uint64_t, uint64_t, int> Pointer =
+            (delegate* unmanaged[Cdecl]<ref DynamicTree, AABB, uint64_t, uint64_t, int>)NativeInterop.GetExport("b2DynamicTree_CreateProxy");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_CreateProxy", ExactSpelling = true)]
     private static extern int b2DynamicTree_CreateProxy(ref DynamicTree tree, AABB aabb, uint64_t categoryBits, uint64_t userData);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_DestroyProxy")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DynamicTree_DestroyProxy(ref DynamicTree tree, int proxyId) => b2DynamicTree_DestroyProxyFunction.Pointer(ref tree, proxyId);
+
+    private static unsafe class b2DynamicTree_DestroyProxyFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, int, void> Pointer =
+            (delegate* unmanaged[Cdecl]<ref DynamicTree, int, void>)NativeInterop.GetExport("b2DynamicTree_DestroyProxy");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_DestroyProxy", ExactSpelling = true)]
     private static extern void b2DynamicTree_DestroyProxy(ref DynamicTree tree, int proxyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_MoveProxy")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DynamicTree_MoveProxy(ref DynamicTree tree, int proxyId, AABB aabb) => b2DynamicTree_MoveProxyFunction.Pointer(ref tree, proxyId, aabb);
+
+    private static unsafe class b2DynamicTree_MoveProxyFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, int, AABB, void> Pointer =
+            (delegate* unmanaged[Cdecl]<ref DynamicTree, int, AABB, void>)NativeInterop.GetExport("b2DynamicTree_MoveProxy");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_MoveProxy", ExactSpelling = true)]
     private static extern void b2DynamicTree_MoveProxy(ref DynamicTree tree, int proxyId, AABB aabb);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_EnlargeProxy")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DynamicTree_EnlargeProxy(ref DynamicTree tree, int proxyId, AABB aabb) => b2DynamicTree_EnlargeProxyFunction.Pointer(ref tree, proxyId, aabb);
+
+    private static unsafe class b2DynamicTree_EnlargeProxyFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, int, AABB, void> Pointer =
+            (delegate* unmanaged[Cdecl]<ref DynamicTree, int, AABB, void>)NativeInterop.GetExport("b2DynamicTree_EnlargeProxy");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_EnlargeProxy", ExactSpelling = true)]
     private static extern void b2DynamicTree_EnlargeProxy(ref DynamicTree tree, int proxyId, AABB aabb);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_SetCategoryBits")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DynamicTree_SetCategoryBits(ref DynamicTree tree, int proxyId, uint64_t categoryBits) => b2DynamicTree_SetCategoryBitsFunction.Pointer(ref tree, proxyId, categoryBits);
+
+    private static unsafe class b2DynamicTree_SetCategoryBitsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, int, uint64_t, void> Pointer =
+            (delegate* unmanaged[Cdecl]<ref DynamicTree, int, uint64_t, void>)NativeInterop.GetExport("b2DynamicTree_SetCategoryBits");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_SetCategoryBits", ExactSpelling = true)]
     private static extern void b2DynamicTree_SetCategoryBits(ref DynamicTree tree, int proxyId, uint64_t categoryBits);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetCategoryBits")]
+#if NET5_0_OR_GREATER
+    private static unsafe uint64_t b2DynamicTree_GetCategoryBits(ref DynamicTree tree, int proxyId) => b2DynamicTree_GetCategoryBitsFunction.Pointer(ref tree, proxyId);
+
+    private static unsafe class b2DynamicTree_GetCategoryBitsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, int, uint64_t> Pointer =
+            (delegate* unmanaged[Cdecl]<ref DynamicTree, int, uint64_t>)NativeInterop.GetExport("b2DynamicTree_GetCategoryBits");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetCategoryBits", ExactSpelling = true)]
     private static extern uint64_t b2DynamicTree_GetCategoryBits(ref DynamicTree tree, int proxyId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_ShapeCast")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_ShapeCast", ExactSpelling = true)]
     private static extern TreeStats b2DynamicTree_ShapeCast(in DynamicTree tree, in ShapeCastInput input, uint64_t maskBits, TreeShapeCastNintCallback callback, nint context);
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_Query")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_Query", ExactSpelling = true)]
     private static extern TreeStats b2DynamicTree_Query(in DynamicTree tree, AABB aabb, uint64_t maskBits, TreeQueryNintCallback callback, nint context);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_RayCast")]
+
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_RayCast", ExactSpelling = true)]
     private static extern TreeStats b2DynamicTree_RayCast(in DynamicTree tree, in RayCastInput input, uint64_t maskBits, TreeRayCastNintCallback callback, nint context);
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetHeight")]
+#if NET5_0_OR_GREATER
+    private static unsafe int b2DynamicTree_GetHeight(in DynamicTree tree) => b2DynamicTree_GetHeightFunction.Pointer(tree);
+
+    private static unsafe class b2DynamicTree_GetHeightFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in DynamicTree, int> Pointer =
+            (delegate* unmanaged[Cdecl]<in DynamicTree, int>)NativeInterop.GetExport("b2DynamicTree_GetHeight");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetHeight", ExactSpelling = true)]
     private static extern int b2DynamicTree_GetHeight(in DynamicTree tree);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetAreaRatio")]
-    private static extern float b2DynamicTree_GetAreaRatio(in DynamicTree tree);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetRootBounds")]
-    private static extern AABB b2DynamicTree_GetRootBounds(in DynamicTree tree);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetProxyCount")]
-    private static extern int b2DynamicTree_GetProxyCount(in DynamicTree tree);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_Rebuild")]
-    private static extern int b2DynamicTree_Rebuild(ref DynamicTree tree, byte fullBuild);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetByteCount")]
-    private static extern int b2DynamicTree_GetByteCount(in DynamicTree tree);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetUserData")]
-    private static extern uint64_t b2DynamicTree_GetUserData(in DynamicTree tree, int proxyId);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetAABB")]
-    private static extern AABB b2DynamicTree_GetAABB(in DynamicTree tree, int proxyId);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_Validate")]
-    private static extern void b2DynamicTree_Validate(in DynamicTree tree);
-
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_ValidateNoEnlarged")]
-    private static extern void b2DynamicTree_ValidateNoEnlarged(in DynamicTree tree);
-
 #endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe float b2DynamicTree_GetAreaRatio(in DynamicTree tree) => b2DynamicTree_GetAreaRatioFunction.Pointer(tree);
+
+    private static unsafe class b2DynamicTree_GetAreaRatioFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in DynamicTree, float> Pointer =
+            (delegate* unmanaged[Cdecl]<in DynamicTree, float>)NativeInterop.GetExport("b2DynamicTree_GetAreaRatio");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetAreaRatio", ExactSpelling = true)]
+    private static extern float b2DynamicTree_GetAreaRatio(in DynamicTree tree);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe AABB b2DynamicTree_GetRootBounds(in DynamicTree tree) => b2DynamicTree_GetRootBoundsFunction.Pointer(tree);
+
+    private static unsafe class b2DynamicTree_GetRootBoundsFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in DynamicTree, AABB> Pointer =
+            (delegate* unmanaged[Cdecl]<in DynamicTree, AABB>)NativeInterop.GetExport("b2DynamicTree_GetRootBounds");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetRootBounds", ExactSpelling = true)]
+    private static extern AABB b2DynamicTree_GetRootBounds(in DynamicTree tree);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe int b2DynamicTree_GetProxyCount(in DynamicTree tree) => b2DynamicTree_GetProxyCountFunction.Pointer(tree);
+
+    private static unsafe class b2DynamicTree_GetProxyCountFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in DynamicTree, int> Pointer =
+            (delegate* unmanaged[Cdecl]<in DynamicTree, int>)NativeInterop.GetExport("b2DynamicTree_GetProxyCount");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetProxyCount", ExactSpelling = true)]
+    private static extern int b2DynamicTree_GetProxyCount(in DynamicTree tree);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe int b2DynamicTree_Rebuild(ref DynamicTree tree, byte fullBuild) => b2DynamicTree_RebuildFunction.Pointer(ref tree, fullBuild);
+
+    private static unsafe class b2DynamicTree_RebuildFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<ref DynamicTree, byte, int> Pointer =
+            (delegate* unmanaged[Cdecl]<ref DynamicTree, byte, int>)NativeInterop.GetExport("b2DynamicTree_Rebuild");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_Rebuild", ExactSpelling = true)]
+    private static extern int b2DynamicTree_Rebuild(ref DynamicTree tree, byte fullBuild);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe int b2DynamicTree_GetByteCount(in DynamicTree tree) => b2DynamicTree_GetByteCountFunction.Pointer(tree);
+
+    private static unsafe class b2DynamicTree_GetByteCountFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in DynamicTree, int> Pointer =
+            (delegate* unmanaged[Cdecl]<in DynamicTree, int>)NativeInterop.GetExport("b2DynamicTree_GetByteCount");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetByteCount", ExactSpelling = true)]
+    private static extern int b2DynamicTree_GetByteCount(in DynamicTree tree);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe uint64_t b2DynamicTree_GetUserData(in DynamicTree tree, int proxyId) => b2DynamicTree_GetUserDataFunction.Pointer(tree, proxyId);
+
+    private static unsafe class b2DynamicTree_GetUserDataFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in DynamicTree, int, uint64_t> Pointer =
+            (delegate* unmanaged[Cdecl]<in DynamicTree, int, uint64_t>)NativeInterop.GetExport("b2DynamicTree_GetUserData");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetUserData", ExactSpelling = true)]
+    private static extern uint64_t b2DynamicTree_GetUserData(in DynamicTree tree, int proxyId);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe AABB b2DynamicTree_GetAABB(in DynamicTree tree, int proxyId) => b2DynamicTree_GetAABBFunction.Pointer(tree, proxyId);
+
+    private static unsafe class b2DynamicTree_GetAABBFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in DynamicTree, int, AABB> Pointer =
+            (delegate* unmanaged[Cdecl]<in DynamicTree, int, AABB>)NativeInterop.GetExport("b2DynamicTree_GetAABB");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_GetAABB", ExactSpelling = true)]
+    private static extern AABB b2DynamicTree_GetAABB(in DynamicTree tree, int proxyId);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DynamicTree_Validate(in DynamicTree tree) => b2DynamicTree_ValidateFunction.Pointer(tree);
+
+    private static unsafe class b2DynamicTree_ValidateFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in DynamicTree, void> Pointer =
+            (delegate* unmanaged[Cdecl]<in DynamicTree, void>)NativeInterop.GetExport("b2DynamicTree_Validate");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_Validate", ExactSpelling = true)]
+    private static extern void b2DynamicTree_Validate(in DynamicTree tree);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DynamicTree_ValidateNoEnlarged(in DynamicTree tree) => b2DynamicTree_ValidateNoEnlargedFunction.Pointer(tree);
+
+    private static unsafe class b2DynamicTree_ValidateNoEnlargedFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in DynamicTree, void> Pointer =
+            (delegate* unmanaged[Cdecl]<in DynamicTree, void>)NativeInterop.GetExport("b2DynamicTree_ValidateNoEnlarged");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DynamicTree_ValidateNoEnlarged", ExactSpelling = true)]
+    private static extern void b2DynamicTree_ValidateNoEnlarged(in DynamicTree tree);
+#endif
+
 }

@@ -4,138 +4,276 @@ namespace Box2D;
 
 partial class DistanceJoint
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2DistanceJoint_SetLength;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2DistanceJoint_GetLength;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, byte, void> b2DistanceJoint_EnableSpring;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, byte> b2DistanceJoint_IsSpringEnabled;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2DistanceJoint_SetSpringHertz;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2DistanceJoint_GetSpringHertz;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2DistanceJoint_SetSpringDampingRatio;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2DistanceJoint_GetSpringDampingRatio;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, byte, void> b2DistanceJoint_EnableLimit;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, byte> b2DistanceJoint_IsLimitEnabled;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, float, void> b2DistanceJoint_SetLengthRange;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2DistanceJoint_GetMinLength;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2DistanceJoint_GetMaxLength;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2DistanceJoint_GetCurrentLength;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, byte, void> b2DistanceJoint_EnableMotor;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, byte> b2DistanceJoint_IsMotorEnabled;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2DistanceJoint_SetMotorSpeed;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2DistanceJoint_GetMotorSpeed;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2DistanceJoint_SetMaxMotorForce;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2DistanceJoint_GetMaxMotorForce;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2DistanceJoint_GetMotorForce;
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DistanceJoint_SetLength(JointId jointId, float length) => b2DistanceJoint_SetLengthFunction.Pointer(jointId, length);
 
-    static unsafe DistanceJoint()
+    private static unsafe class b2DistanceJoint_SetLengthFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_SetLength", out var p0);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_GetLength", out var p1);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_EnableSpring", out var p2);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_IsSpringEnabled", out var p3);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_SetSpringHertz", out var p4);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_GetSpringHertz", out var p5);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_SetSpringDampingRatio", out var p6);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_GetSpringDampingRatio", out var p7);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_EnableLimit", out var p8);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_IsLimitEnabled", out var p9);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_SetLengthRange", out var p10);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_GetMinLength", out var p11);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_GetMaxLength", out var p12);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_GetCurrentLength", out var p13);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_EnableMotor", out var p14);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_IsMotorEnabled", out var p15);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_SetMotorSpeed", out var p16);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_GetMotorSpeed", out var p17);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_SetMaxMotorForce", out var p18);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_GetMaxMotorForce", out var p19);
-        NativeLibrary.TryGetExport(lib, "b2DistanceJoint_GetMotorForce", out var p20);
-
-        b2DistanceJoint_SetLength = (delegate* unmanaged[Cdecl]<JointId, float, void>)p0;
-        b2DistanceJoint_GetLength = (delegate* unmanaged[Cdecl]<JointId, float>)p1;
-        b2DistanceJoint_EnableSpring = (delegate* unmanaged[Cdecl]<JointId, byte, void>)p2;
-        b2DistanceJoint_IsSpringEnabled = (delegate* unmanaged[Cdecl]<JointId, byte>)p3;
-        b2DistanceJoint_SetSpringHertz = (delegate* unmanaged[Cdecl]<JointId, float, void>)p4;
-        b2DistanceJoint_GetSpringHertz = (delegate* unmanaged[Cdecl]<JointId, float>)p5;
-        b2DistanceJoint_SetSpringDampingRatio = (delegate* unmanaged[Cdecl]<JointId, float, void>)p6;
-        b2DistanceJoint_GetSpringDampingRatio = (delegate* unmanaged[Cdecl]<JointId, float>)p7;
-        b2DistanceJoint_EnableLimit = (delegate* unmanaged[Cdecl]<JointId, byte, void>)p8;
-        b2DistanceJoint_IsLimitEnabled = (delegate* unmanaged[Cdecl]<JointId, byte>)p9;
-        b2DistanceJoint_SetLengthRange = (delegate* unmanaged[Cdecl]<JointId, float, float, void>)p10;
-        b2DistanceJoint_GetMinLength = (delegate* unmanaged[Cdecl]<JointId, float>)p11;
-        b2DistanceJoint_GetMaxLength = (delegate* unmanaged[Cdecl]<JointId, float>)p12;
-        b2DistanceJoint_GetCurrentLength = (delegate* unmanaged[Cdecl]<JointId, float>)p13;
-        b2DistanceJoint_EnableMotor = (delegate* unmanaged[Cdecl]<JointId, byte, void>)p14;
-        b2DistanceJoint_IsMotorEnabled = (delegate* unmanaged[Cdecl]<JointId, byte>)p15;
-        b2DistanceJoint_SetMotorSpeed = (delegate* unmanaged[Cdecl]<JointId, float, void>)p16;
-        b2DistanceJoint_GetMotorSpeed = (delegate* unmanaged[Cdecl]<JointId, float>)p17;
-        b2DistanceJoint_SetMaxMotorForce = (delegate* unmanaged[Cdecl]<JointId, float, void>)p18;
-        b2DistanceJoint_GetMaxMotorForce = (delegate* unmanaged[Cdecl]<JointId, float>)p19;
-        b2DistanceJoint_GetMotorForce = (delegate* unmanaged[Cdecl]<JointId, float>)p20;
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2DistanceJoint_SetLength");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_SetLength")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_SetLength", ExactSpelling = true)]
     private static extern void b2DistanceJoint_SetLength(JointId jointId, float length);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetLength")]
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe float b2DistanceJoint_GetLength(JointId jointId) => b2DistanceJoint_GetLengthFunction.Pointer(jointId);
+
+    private static unsafe class b2DistanceJoint_GetLengthFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2DistanceJoint_GetLength");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetLength", ExactSpelling = true)]
     private static extern float b2DistanceJoint_GetLength(JointId jointId);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_EnableSpring")]
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DistanceJoint_EnableSpring(JointId jointId, byte enableSpring) => b2DistanceJoint_EnableSpringFunction.Pointer(jointId, enableSpring);
+
+    private static unsafe class b2DistanceJoint_EnableSpringFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2DistanceJoint_EnableSpring");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_EnableSpring", ExactSpelling = true)]
     private static extern void b2DistanceJoint_EnableSpring(JointId jointId, byte enableSpring);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_IsSpringEnabled")]
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2DistanceJoint_IsSpringEnabled(JointId jointId) => b2DistanceJoint_IsSpringEnabledFunction.Pointer(jointId);
+
+    private static unsafe class b2DistanceJoint_IsSpringEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2DistanceJoint_IsSpringEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_IsSpringEnabled", ExactSpelling = true)]
     private static extern byte b2DistanceJoint_IsSpringEnabled(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_SetSpringHertz")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DistanceJoint_SetSpringHertz(JointId jointId, float hertz) => b2DistanceJoint_SetSpringHertzFunction.Pointer(jointId, hertz);
+
+    private static unsafe class b2DistanceJoint_SetSpringHertzFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2DistanceJoint_SetSpringHertz");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_SetSpringHertz", ExactSpelling = true)]
     private static extern void b2DistanceJoint_SetSpringHertz(JointId jointId, float hertz);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetSpringHertz")]
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe float b2DistanceJoint_GetSpringHertz(JointId jointId) => b2DistanceJoint_GetSpringHertzFunction.Pointer(jointId);
+
+    private static unsafe class b2DistanceJoint_GetSpringHertzFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2DistanceJoint_GetSpringHertz");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetSpringHertz", ExactSpelling = true)]
     private static extern float b2DistanceJoint_GetSpringHertz(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_SetSpringDampingRatio")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DistanceJoint_SetSpringDampingRatio(JointId jointId, float dampingRatio) => b2DistanceJoint_SetSpringDampingRatioFunction.Pointer(jointId, dampingRatio);
+
+    private static unsafe class b2DistanceJoint_SetSpringDampingRatioFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2DistanceJoint_SetSpringDampingRatio");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_SetSpringDampingRatio", ExactSpelling = true)]
     private static extern void b2DistanceJoint_SetSpringDampingRatio(JointId jointId, float dampingRatio);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetSpringDampingRatio")]
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe float b2DistanceJoint_GetSpringDampingRatio(JointId jointId) => b2DistanceJoint_GetSpringDampingRatioFunction.Pointer(jointId);
+
+    private static unsafe class b2DistanceJoint_GetSpringDampingRatioFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2DistanceJoint_GetSpringDampingRatio");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetSpringDampingRatio", ExactSpelling = true)]
     private static extern float b2DistanceJoint_GetSpringDampingRatio(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_EnableLimit")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DistanceJoint_EnableLimit(JointId jointId, byte enableLimit) => b2DistanceJoint_EnableLimitFunction.Pointer(jointId, enableLimit);
+
+    private static unsafe class b2DistanceJoint_EnableLimitFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2DistanceJoint_EnableLimit");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_EnableLimit", ExactSpelling = true)]
     private static extern void b2DistanceJoint_EnableLimit(JointId jointId, byte enableLimit);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_IsLimitEnabled")]
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2DistanceJoint_IsLimitEnabled(JointId jointId) => b2DistanceJoint_IsLimitEnabledFunction.Pointer(jointId);
+
+    private static unsafe class b2DistanceJoint_IsLimitEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2DistanceJoint_IsLimitEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_IsLimitEnabled", ExactSpelling = true)]
     private static extern byte b2DistanceJoint_IsLimitEnabled(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_SetLengthRange")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DistanceJoint_SetLengthRange(JointId jointId, float minLength, float maxLength) => b2DistanceJoint_SetLengthRangeFunction.Pointer(jointId, minLength, maxLength);
+
+    private static unsafe class b2DistanceJoint_SetLengthRangeFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, float, void>)NativeInterop.GetExport("b2DistanceJoint_SetLengthRange");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_SetLengthRange", ExactSpelling = true)]
     private static extern void b2DistanceJoint_SetLengthRange(JointId jointId, float minLength, float maxLength);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetMinLength")]
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe float b2DistanceJoint_GetMinLength(JointId jointId) => b2DistanceJoint_GetMinLengthFunction.Pointer(jointId);
+
+    private static unsafe class b2DistanceJoint_GetMinLengthFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2DistanceJoint_GetMinLength");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetMinLength", ExactSpelling = true)]
     private static extern float b2DistanceJoint_GetMinLength(JointId jointId);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetMaxLength")]
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe float b2DistanceJoint_GetMaxLength(JointId jointId) => b2DistanceJoint_GetMaxLengthFunction.Pointer(jointId);
+
+    private static unsafe class b2DistanceJoint_GetMaxLengthFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2DistanceJoint_GetMaxLength");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetMaxLength", ExactSpelling = true)]
     private static extern float b2DistanceJoint_GetMaxLength(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetCurrentLength")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2DistanceJoint_GetCurrentLength(JointId jointId) => b2DistanceJoint_GetCurrentLengthFunction.Pointer(jointId);
+
+    private static unsafe class b2DistanceJoint_GetCurrentLengthFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2DistanceJoint_GetCurrentLength");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetCurrentLength", ExactSpelling = true)]
     private static extern float b2DistanceJoint_GetCurrentLength(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_EnableMotor")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DistanceJoint_EnableMotor(JointId jointId, byte enableMotor) => b2DistanceJoint_EnableMotorFunction.Pointer(jointId, enableMotor);
+
+    private static unsafe class b2DistanceJoint_EnableMotorFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2DistanceJoint_EnableMotor");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_EnableMotor", ExactSpelling = true)]
     private static extern void b2DistanceJoint_EnableMotor(JointId jointId, byte enableMotor);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_IsMotorEnabled")]
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2DistanceJoint_IsMotorEnabled(JointId jointId) => b2DistanceJoint_IsMotorEnabledFunction.Pointer(jointId);
+
+    private static unsafe class b2DistanceJoint_IsMotorEnabledFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2DistanceJoint_IsMotorEnabled");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_IsMotorEnabled", ExactSpelling = true)]
     private static extern byte b2DistanceJoint_IsMotorEnabled(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_SetMotorSpeed")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DistanceJoint_SetMotorSpeed(JointId jointId, float motorSpeed) => b2DistanceJoint_SetMotorSpeedFunction.Pointer(jointId, motorSpeed);
+
+    private static unsafe class b2DistanceJoint_SetMotorSpeedFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2DistanceJoint_SetMotorSpeed");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_SetMotorSpeed", ExactSpelling = true)]
     private static extern void b2DistanceJoint_SetMotorSpeed(JointId jointId, float motorSpeed);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetMotorSpeed")]
-    private static extern float b2DistanceJoint_GetMotorSpeed(JointId jointId);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_SetMaxMotorForce")]
-    private static extern void b2DistanceJoint_SetMaxMotorForce(JointId jointId, float force);
-    
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetMaxMotorForce")]
-    private static extern float b2DistanceJoint_GetMaxMotorForce(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetMotorForce")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2DistanceJoint_GetMotorSpeed(JointId jointId) => b2DistanceJoint_GetMotorSpeedFunction.Pointer(jointId);
+
+    private static unsafe class b2DistanceJoint_GetMotorSpeedFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2DistanceJoint_GetMotorSpeed");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetMotorSpeed", ExactSpelling = true)]
+    private static extern float b2DistanceJoint_GetMotorSpeed(JointId jointId);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe void b2DistanceJoint_SetMaxMotorForce(JointId jointId, float force) => b2DistanceJoint_SetMaxMotorForceFunction.Pointer(jointId, force);
+
+    private static unsafe class b2DistanceJoint_SetMaxMotorForceFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2DistanceJoint_SetMaxMotorForce");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_SetMaxMotorForce", ExactSpelling = true)]
+    private static extern void b2DistanceJoint_SetMaxMotorForce(JointId jointId, float force);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe float b2DistanceJoint_GetMaxMotorForce(JointId jointId) => b2DistanceJoint_GetMaxMotorForceFunction.Pointer(jointId);
+
+    private static unsafe class b2DistanceJoint_GetMaxMotorForceFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2DistanceJoint_GetMaxMotorForce");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetMaxMotorForce", ExactSpelling = true)]
+    private static extern float b2DistanceJoint_GetMaxMotorForce(JointId jointId);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe float b2DistanceJoint_GetMotorForce(JointId jointId) => b2DistanceJoint_GetMotorForceFunction.Pointer(jointId);
+
+    private static unsafe class b2DistanceJoint_GetMotorForceFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2DistanceJoint_GetMotorForce");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DistanceJoint_GetMotorForce", ExactSpelling = true)]
     private static extern float b2DistanceJoint_GetMotorForce(JointId jointId);
 #endif
 }

@@ -9,17 +9,16 @@ namespace Box2D;
 [PublicAPI]
 public static class Stats
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<int> b2GetByteCount;
+#if NET5_0_OR_GREATER
+    private static unsafe int b2GetByteCount() => b2GetByteCountFunction.Pointer();
 
-    static unsafe Stats()
+    private static unsafe class b2GetByteCountFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2GetByteCount", out var ptr);
-        b2GetByteCount = (delegate* unmanaged[Cdecl]<int>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<int> Pointer =
+            (delegate* unmanaged[Cdecl]<int>)NativeInterop.GetExport("b2GetByteCount");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2GetByteCount")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2GetByteCount", ExactSpelling = true)]
     private static extern int b2GetByteCount();
 #endif
     

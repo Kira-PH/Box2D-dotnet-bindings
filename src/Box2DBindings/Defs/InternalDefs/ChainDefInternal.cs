@@ -6,17 +6,16 @@ namespace Box2D;
 [StructLayout(LayoutKind.Sequential)]
 unsafe struct ChainDefInternal
 {
-#if NET9_0_OR_GREATER
-    private static delegate* unmanaged[Cdecl]<ChainDefInternal> b2DefaultChainDef;
+#if NET5_0_OR_GREATER
+    private static unsafe ChainDefInternal b2DefaultChainDef() => b2DefaultChainDefFunction.Pointer();
 
-    static ChainDefInternal()
+    private static unsafe class b2DefaultChainDefFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultChainDef", out var ptr);
-        b2DefaultChainDef = (delegate* unmanaged[Cdecl]<ChainDefInternal>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<ChainDefInternal> Pointer =
+            (delegate* unmanaged[Cdecl]<ChainDefInternal>)NativeInterop.GetExport("b2DefaultChainDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultChainDef")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultChainDef", ExactSpelling = true)]
     private static extern ChainDefInternal b2DefaultChainDef();
 #endif
     

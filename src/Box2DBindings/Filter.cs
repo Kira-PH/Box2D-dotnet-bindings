@@ -9,17 +9,16 @@ namespace Box2D;
 [StructLayout(LayoutKind.Sequential)]
 public struct Filter
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<Filter> b2DefaultFilter;
+#if NET5_0_OR_GREATER
+    private static unsafe Filter b2DefaultFilter() => b2DefaultFilterFunction.Pointer();
 
-    static unsafe Filter()
+    private static unsafe class b2DefaultFilterFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultFilter", out var ptr);
-        b2DefaultFilter = (delegate* unmanaged[Cdecl]<Filter>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<Filter> Pointer =
+            (delegate* unmanaged[Cdecl]<Filter>)NativeInterop.GetExport("b2DefaultFilter");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultFilter")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultFilter", ExactSpelling = true)]
     private static extern Filter b2DefaultFilter();
 #endif
     

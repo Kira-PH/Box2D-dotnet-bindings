@@ -11,17 +11,16 @@ namespace Box2D;
 [PublicAPI]
 public struct ExplosionDef
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<ExplosionDef> b2DefaultExplosionDef;
+#if NET5_0_OR_GREATER
+    private static unsafe ExplosionDef b2DefaultExplosionDef() => b2DefaultExplosionDefFunction.Pointer();
 
-    static unsafe ExplosionDef()
+    private static unsafe class b2DefaultExplosionDefFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2DefaultExplosionDef", out var ptr);
-        b2DefaultExplosionDef = (delegate* unmanaged[Cdecl]<ExplosionDef>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<ExplosionDef> Pointer =
+            (delegate* unmanaged[Cdecl]<ExplosionDef>)NativeInterop.GetExport("b2DefaultExplosionDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultExplosionDef")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultExplosionDef", ExactSpelling = true)]
     private static extern ExplosionDef b2DefaultExplosionDef();
 #endif
     

@@ -1,4 +1,4 @@
-﻿global using static Box2D.Core;
+global using static Box2D.Core;
 using JetBrains.Annotations;
 using System;
 using System.Runtime.CompilerServices;
@@ -167,33 +167,6 @@ public static partial class Core
     }
 
     
-#if NET9_0_OR_GREATER
-    internal static unsafe object? GetObjectAtPointer<T>(delegate* unmanaged[Cdecl]<T, nint> getFunc, T param) where T : unmanaged
-    {
-        return GetObjectAtPointer(getFunc(param));
-    }
-    
-    internal static unsafe void SetObjectAtPointer<T>(delegate* unmanaged[Cdecl]<T, nint> getFunc, delegate* unmanaged[Cdecl]<T, nint, void> setFunc, T param, object? value) where T : unmanaged
-    {
-        // dealloc previous user data
-        nint userDataPtr = getFunc(param);
-        GCHandle handle;
-        if (userDataPtr != 0)
-        {
-            handle = GCHandle.FromIntPtr(userDataPtr);
-            if (handle.IsAllocated) handle.Free();
-        }
-        if (value == null)
-        {
-            setFunc(param, 0);
-            return;
-        }
-        handle = GCHandle.Alloc(value);
-        userDataPtr = GCHandle.ToIntPtr(handle);
-        setFunc(param, userDataPtr);
-    }
-
-#else
     internal static object? GetObjectAtPointer<T>(Func<T, nint> getFunc, T param) where T : unmanaged
     {
         return GetObjectAtPointer(getFunc(param));
@@ -219,7 +192,6 @@ public static partial class Core
         setFunc(param, userDataPtr);
     }
 
-#endif
     
     private static GCHandle assertFunctionHandle;
         

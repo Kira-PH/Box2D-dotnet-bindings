@@ -1,46 +1,70 @@
 using System.Runtime.InteropServices;
 
-namespace Box2D
+namespace Box2D;
+public partial struct Circle
 {
-    public partial struct Circle
-    {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<in Circle, float, MassData> b2ComputeCircleMass;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<in Circle, in Transform, AABB> b2ComputeCircleAABB;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<in Vec2, in Circle, byte> b2PointInCircle;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<in RayCastInput, in Circle, CastOutput> b2RayCastCircle;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<in ShapeCastInput, in Circle, CastOutput> b2ShapeCastCircle;
+#if NET5_0_OR_GREATER
+    private static unsafe MassData b2ComputeCircleMass(in Circle shape, float density) => b2ComputeCircleMassFunction.Pointer(shape, density);
 
-    static unsafe Circle()
+    private static unsafe class b2ComputeCircleMassFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2ComputeCircleMass", out var p0);
-        NativeLibrary.TryGetExport(lib, "b2ComputeCircleAABB", out var p1);
-        NativeLibrary.TryGetExport(lib, "b2PointInCircle", out var p2);
-        NativeLibrary.TryGetExport(lib, "b2RayCastCircle", out var p3);
-        NativeLibrary.TryGetExport(lib, "b2ShapeCastCircle", out var p4);
-
-        b2ComputeCircleMass = (delegate* unmanaged[Cdecl]<in Circle, float, MassData>)p0;
-        b2ComputeCircleAABB = (delegate* unmanaged[Cdecl]<in Circle, in Transform, AABB>)p1;
-        b2PointInCircle = (delegate* unmanaged[Cdecl]<in Vec2, in Circle, byte>)p2;
-        b2RayCastCircle = (delegate* unmanaged[Cdecl]<in RayCastInput, in Circle, CastOutput>)p3;
-        b2ShapeCastCircle = (delegate* unmanaged[Cdecl]<in ShapeCastInput, in Circle, CastOutput>)p4;
+        internal static readonly delegate* unmanaged[Cdecl]<in Circle, float, MassData> Pointer =
+            (delegate* unmanaged[Cdecl]<in Circle, float, MassData>)NativeInterop.GetExport("b2ComputeCircleMass");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeCircleMass")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeCircleMass", ExactSpelling = true)]
     private static extern MassData b2ComputeCircleMass(in Circle shape, float density);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeCircleAABB")]
+#if NET5_0_OR_GREATER
+    private static unsafe AABB b2ComputeCircleAABB(in Circle shape, in Transform transform) => b2ComputeCircleAABBFunction.Pointer(shape, transform);
+
+    private static unsafe class b2ComputeCircleAABBFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in Circle, in Transform, AABB> Pointer =
+            (delegate* unmanaged[Cdecl]<in Circle, in Transform, AABB>)NativeInterop.GetExport("b2ComputeCircleAABB");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeCircleAABB", ExactSpelling = true)]
     private static extern AABB b2ComputeCircleAABB(in Circle shape, in Transform transform);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PointInCircle")]
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2PointInCircle(in Vec2 point, in Circle shape) => b2PointInCircleFunction.Pointer(point, shape);
+
+    private static unsafe class b2PointInCircleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in Vec2, in Circle, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<in Vec2, in Circle, byte>)NativeInterop.GetExport("b2PointInCircle");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PointInCircle", ExactSpelling = true)]
     private static extern byte b2PointInCircle(in Vec2 point, in Circle shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2RayCastCircle")]
+#if NET5_0_OR_GREATER
+    private static unsafe CastOutput b2RayCastCircle(in RayCastInput input, in Circle shape) => b2RayCastCircleFunction.Pointer(input, shape);
+
+    private static unsafe class b2RayCastCircleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in RayCastInput, in Circle, CastOutput> Pointer =
+            (delegate* unmanaged[Cdecl]<in RayCastInput, in Circle, CastOutput>)NativeInterop.GetExport("b2RayCastCircle");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2RayCastCircle", ExactSpelling = true)]
     private static extern CastOutput b2RayCastCircle(in RayCastInput input, in Circle shape);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ShapeCastCircle")]
+#if NET5_0_OR_GREATER
+    private static unsafe CastOutput b2ShapeCastCircle(in ShapeCastInput input, in Circle shape) => b2ShapeCastCircleFunction.Pointer(input, shape);
+
+    private static unsafe class b2ShapeCastCircleFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<in ShapeCastInput, in Circle, CastOutput> Pointer =
+            (delegate* unmanaged[Cdecl]<in ShapeCastInput, in Circle, CastOutput>)NativeInterop.GetExport("b2ShapeCastCircle");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ShapeCastCircle", ExactSpelling = true)]
     private static extern CastOutput b2ShapeCastCircle(in ShapeCastInput input, in Circle shape);
 #endif
-    }
 }

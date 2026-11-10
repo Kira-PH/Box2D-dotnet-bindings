@@ -1,25 +1,19 @@
-using System;
 using System.Runtime.InteropServices;
 
 namespace Box2D;
 
 partial struct AABB
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<AABB, byte> b2IsValidAABB;
+#if NET5_0_OR_GREATER
+    private static unsafe byte b2IsValidAABB(AABB aabb) => b2IsValidAABBFunction.Pointer(aabb);
 
-    static unsafe AABB()
+    private static unsafe class b2IsValidAABBFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2IsValidAABB", out var ptr);
-
-        if (ptr == IntPtr.Zero)
-            throw new EntryPointNotFoundException("b2IsValidAABB");
-
-        b2IsValidAABB = (delegate* unmanaged[Cdecl]<AABB, byte>)ptr;
+        internal static readonly delegate* unmanaged[Cdecl]<AABB, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<AABB, byte>)NativeInterop.GetExport("b2IsValidAABB");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2IsValidAABB")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2IsValidAABB", ExactSpelling = true)]
     private static extern byte b2IsValidAABB(AABB aabb);
 #endif
 }

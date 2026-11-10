@@ -1,76 +1,136 @@
 using System.Runtime.InteropServices;
 
-namespace Box2D
+namespace Box2D;
+
+partial class MotorJoint
 {
-    partial class MotorJoint
-    {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, Vec2, void> b2MotorJoint_SetLinearOffset;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, Vec2> b2MotorJoint_GetLinearOffset;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2MotorJoint_SetAngularOffset;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2MotorJoint_GetAngularOffset;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2MotorJoint_SetMaxForce;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2MotorJoint_GetMaxForce;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2MotorJoint_SetMaxTorque;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2MotorJoint_GetMaxTorque;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float, void> b2MotorJoint_SetCorrectionFactor;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<JointId, float> b2MotorJoint_GetCorrectionFactor;
+#if NET5_0_OR_GREATER
+    private static unsafe void b2MotorJoint_SetLinearOffset(JointId jointId, Vec2 linearOffset) => b2MotorJoint_SetLinearOffsetFunction.Pointer(jointId, linearOffset);
 
-    static unsafe MotorJoint()
+    private static unsafe class b2MotorJoint_SetLinearOffsetFunction
     {
-        nint lib = nativeLibrary;
-        NativeLibrary.TryGetExport(lib, "b2MotorJoint_SetLinearOffset", out var p0);
-        NativeLibrary.TryGetExport(lib, "b2MotorJoint_GetLinearOffset", out var p1);
-        NativeLibrary.TryGetExport(lib, "b2MotorJoint_SetAngularOffset", out var p2);
-        NativeLibrary.TryGetExport(lib, "b2MotorJoint_GetAngularOffset", out var p3);
-        NativeLibrary.TryGetExport(lib, "b2MotorJoint_SetMaxForce", out var p4);
-        NativeLibrary.TryGetExport(lib, "b2MotorJoint_GetMaxForce", out var p5);
-        NativeLibrary.TryGetExport(lib, "b2MotorJoint_SetMaxTorque", out var p6);
-        NativeLibrary.TryGetExport(lib, "b2MotorJoint_GetMaxTorque", out var p7);
-        NativeLibrary.TryGetExport(lib, "b2MotorJoint_SetCorrectionFactor", out var p8);
-        NativeLibrary.TryGetExport(lib, "b2MotorJoint_GetCorrectionFactor", out var p9);
-
-        b2MotorJoint_SetLinearOffset = (delegate* unmanaged[Cdecl]<JointId, Vec2, void>)p0;
-        b2MotorJoint_GetLinearOffset = (delegate* unmanaged[Cdecl]<JointId, Vec2>)p1;
-        b2MotorJoint_SetAngularOffset = (delegate* unmanaged[Cdecl]<JointId, float, void>)p2;
-        b2MotorJoint_GetAngularOffset = (delegate* unmanaged[Cdecl]<JointId, float>)p3;
-        b2MotorJoint_SetMaxForce = (delegate* unmanaged[Cdecl]<JointId, float, void>)p4;
-        b2MotorJoint_GetMaxForce = (delegate* unmanaged[Cdecl]<JointId, float>)p5;
-        b2MotorJoint_SetMaxTorque = (delegate* unmanaged[Cdecl]<JointId, float, void>)p6;
-        b2MotorJoint_GetMaxTorque = (delegate* unmanaged[Cdecl]<JointId, float>)p7;
-        b2MotorJoint_SetCorrectionFactor = (delegate* unmanaged[Cdecl]<JointId, float, void>)p8;
-        b2MotorJoint_GetCorrectionFactor = (delegate* unmanaged[Cdecl]<JointId, float>)p9;
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, Vec2, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, Vec2, void>)NativeInterop.GetExport("b2MotorJoint_SetLinearOffset");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_SetLinearOffset")]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_SetLinearOffset", ExactSpelling = true)]
     private static extern void b2MotorJoint_SetLinearOffset(JointId jointId, Vec2 linearOffset);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_GetLinearOffset")]
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2MotorJoint_GetLinearOffset(JointId jointId) => b2MotorJoint_GetLinearOffsetFunction.Pointer(jointId);
+
+    private static unsafe class b2MotorJoint_GetLinearOffsetFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, Vec2>)NativeInterop.GetExport("b2MotorJoint_GetLinearOffset");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_GetLinearOffset", ExactSpelling = true)]
     private static extern Vec2 b2MotorJoint_GetLinearOffset(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_SetAngularOffset")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2MotorJoint_SetAngularOffset(JointId jointId, float angularOffset) => b2MotorJoint_SetAngularOffsetFunction.Pointer(jointId, angularOffset);
+
+    private static unsafe class b2MotorJoint_SetAngularOffsetFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2MotorJoint_SetAngularOffset");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_SetAngularOffset", ExactSpelling = true)]
     private static extern void b2MotorJoint_SetAngularOffset(JointId jointId, float angularOffset);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_GetAngularOffset")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2MotorJoint_GetAngularOffset(JointId jointId) => b2MotorJoint_GetAngularOffsetFunction.Pointer(jointId);
+
+    private static unsafe class b2MotorJoint_GetAngularOffsetFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2MotorJoint_GetAngularOffset");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_GetAngularOffset", ExactSpelling = true)]
     private static extern float b2MotorJoint_GetAngularOffset(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_SetMaxForce")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2MotorJoint_SetMaxForce(JointId jointId, float maxForce) => b2MotorJoint_SetMaxForceFunction.Pointer(jointId, maxForce);
+
+    private static unsafe class b2MotorJoint_SetMaxForceFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2MotorJoint_SetMaxForce");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_SetMaxForce", ExactSpelling = true)]
     private static extern void b2MotorJoint_SetMaxForce(JointId jointId, float maxForce);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_GetMaxForce")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2MotorJoint_GetMaxForce(JointId jointId) => b2MotorJoint_GetMaxForceFunction.Pointer(jointId);
+
+    private static unsafe class b2MotorJoint_GetMaxForceFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2MotorJoint_GetMaxForce");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_GetMaxForce", ExactSpelling = true)]
     private static extern float b2MotorJoint_GetMaxForce(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_SetMaxTorque")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2MotorJoint_SetMaxTorque(JointId jointId, float maxTorque) => b2MotorJoint_SetMaxTorqueFunction.Pointer(jointId, maxTorque);
+
+    private static unsafe class b2MotorJoint_SetMaxTorqueFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2MotorJoint_SetMaxTorque");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_SetMaxTorque", ExactSpelling = true)]
     private static extern void b2MotorJoint_SetMaxTorque(JointId jointId, float maxTorque);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_GetMaxTorque")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2MotorJoint_GetMaxTorque(JointId jointId) => b2MotorJoint_GetMaxTorqueFunction.Pointer(jointId);
+
+    private static unsafe class b2MotorJoint_GetMaxTorqueFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2MotorJoint_GetMaxTorque");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_GetMaxTorque", ExactSpelling = true)]
     private static extern float b2MotorJoint_GetMaxTorque(JointId jointId);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_SetCorrectionFactor")]
+#if NET5_0_OR_GREATER
+    private static unsafe void b2MotorJoint_SetCorrectionFactor(JointId jointId, float factor) => b2MotorJoint_SetCorrectionFactorFunction.Pointer(jointId, factor);
+
+    private static unsafe class b2MotorJoint_SetCorrectionFactorFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2MotorJoint_SetCorrectionFactor");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_SetCorrectionFactor", ExactSpelling = true)]
     private static extern void b2MotorJoint_SetCorrectionFactor(JointId jointId, float factor);
+#endif
 
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_GetCorrectionFactor")]
+#if NET5_0_OR_GREATER
+    private static unsafe float b2MotorJoint_GetCorrectionFactor(JointId jointId) => b2MotorJoint_GetCorrectionFactorFunction.Pointer(jointId);
+
+    private static unsafe class b2MotorJoint_GetCorrectionFactorFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2MotorJoint_GetCorrectionFactor");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MotorJoint_GetCorrectionFactor", ExactSpelling = true)]
     private static extern float b2MotorJoint_GetCorrectionFactor(JointId jointId);
 #endif
-    }
 }

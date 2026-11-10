@@ -4,26 +4,30 @@ namespace Box2D.Character_Movement;
 
 static partial class Mover
 {
-#if NET9_0_OR_GREATER
-    private static readonly unsafe delegate* unmanaged[Cdecl]<Vec2, CollisionPlane*, int, PlaneSolverResult> b2SolvePlanes;
-    private static readonly unsafe delegate* unmanaged[Cdecl]<Vec2, CollisionPlane*, int, Vec2> b2ClipVector;
-        
-    static unsafe Mover()
-    {
-        nint lib = nativeLibrary;
+#if NET5_0_OR_GREATER
+    private static unsafe PlaneSolverResult b2SolvePlanes(Vec2 position, CollisionPlane* planes, int count) => b2SolvePlanesFunction.Pointer(position, planes, count);
 
-        nint ptr;
-        NativeLibrary.TryGetExport(lib, "b2SolvePlanes", out ptr);
-        b2SolvePlanes = (delegate* unmanaged[Cdecl]<Vec2, CollisionPlane*, int, PlaneSolverResult>)ptr;
-        NativeLibrary.TryGetExport(lib, "b2ClipVector", out ptr);
-        b2ClipVector = (delegate* unmanaged[Cdecl]<Vec2, CollisionPlane*, int, Vec2>)ptr;
+    private static unsafe class b2SolvePlanesFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Vec2, CollisionPlane*, int, PlaneSolverResult> Pointer =
+            (delegate* unmanaged[Cdecl]<Vec2, CollisionPlane*, int, PlaneSolverResult>)NativeInterop.GetExport("b2SolvePlanes");
     }
 #else
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2SolvePlanes")]
-        private unsafe static extern PlaneSolverResult b2SolvePlanes(Vec2 position, CollisionPlane* planes, int count);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2SolvePlanes", ExactSpelling = true)]
+    private static extern unsafe PlaneSolverResult b2SolvePlanes(Vec2 position, CollisionPlane* planes, int count);
+#endif
 
-        [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ClipVector")]
-        private unsafe static extern Vec2 b2ClipVector(Vec2 vector, CollisionPlane* planes, int count);
+#if NET5_0_OR_GREATER
+    private static unsafe Vec2 b2ClipVector(Vec2 vector, CollisionPlane* planes, int count) => b2ClipVectorFunction.Pointer(vector, planes, count);
+
+    private static unsafe class b2ClipVectorFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<Vec2, CollisionPlane*, int, Vec2> Pointer =
+            (delegate* unmanaged[Cdecl]<Vec2, CollisionPlane*, int, Vec2>)NativeInterop.GetExport("b2ClipVector");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ClipVector", ExactSpelling = true)]
+    private static extern unsafe Vec2 b2ClipVector(Vec2 vector, CollisionPlane* planes, int count);
 #endif
 
 }
