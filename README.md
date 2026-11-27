@@ -8,13 +8,13 @@ Box2D 3.x Bindings for dotnet (C#, F#, VB, ...)
 | Platform  | Architecture | Tested |
 |-----------| ------------ |-------|
 | Windows   | x64          | Yes   |
-| Windows   | x86          | No    |
 | Windows   | arm64        | No    |
 | Linux     | x64          | Yes   |
-| Linux     | x86          | No    |
 | Linux     | arm64        | No    |
 | MacOS     | x64          | No    |
 | MacOS     | arm64        | Yes   |
+
+Starting with the Box2D 3.2.0 bindings, the NuGet package ships only 64-bit native binaries. The upstream Windows x86 build fails to link because Box2D 3.2.0 uses `_InterlockedExchangeAdd64` and `__popcnt64`, which MSVC does not provide for 32-bit x86 targets.
 
 Please [submit an issue](https://github.com/HughPH/Box2D-dotnet-bindings/issues) if you try an untested platform and it works or doesn't work.
 

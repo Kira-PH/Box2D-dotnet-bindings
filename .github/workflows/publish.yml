@@ -92,14 +92,14 @@ jobs:
                 shell: bash
                 run: |
                     mkdir -p artefact/
-                    cp box2d-build/bin/libbox2d.so artefact/
+                    cp box2d-build/src/bin/libbox2d.so artefact/
 
             -   name: "Fail if artefact directory is empty"
                 shell: bash
                 run: |
                     if [ -z "$(ls -A artefact/)" ]; then
                       echo "Artefact directory is empty, aborting."
-                      tree box2d-build/bin
+                      tree box2d-build/src/bin
                       exit 1
                     fi
 
@@ -119,20 +119,6 @@ jobs:
         strategy:
             matrix:
                 include:
-                    # Linux x86
-                    -   target: linux-x86
-                        runs_on: ubuntu-latest
-                        apt_packages: gcc-multilib g++-multilib
-                        cmake_flags: >
-                            -DBUILD_SHARED_LIBS=ON -DBOX2D_DOUBLE_PRECISION=OFF
-                            -DCMAKE_BUILD_TYPE=Release
-                            -DBOX2D_SAMPLES=OFF
-                            -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=bin
-                            -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=bin
-                            -DCMAKE_C_FLAGS="-m32 -msse2 -mstackrealign -march=i686 -Wno-error=maybe-uninitialized"
-                            -DCMAKE_CXX_FLAGS="-m32 -msse2 -mstackrealign -march=i686"
-                            -DCMAKE_SHARED_LINKER_FLAGS="-m32"
-                    
                     # Linux ARM64
                     -   target: linux-arm64
                         runs_on: ubuntu-latest
@@ -156,20 +142,6 @@ jobs:
                         cmake_flags: >
                             -DBUILD_SHARED_LIBS=ON -DBOX2D_DOUBLE_PRECISION=OFF -DCMAKE_BUILD_TYPE=Release -DBOX2D_SAMPLES=OFF -DBOX2D_SANITIZE=ON -DBOX2D_VALIDATE=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=bin -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=bin
                              
-                    # Windows x86
-                    -   target: win-x86
-                        runs_on: windows-latest
-                        vs_arch: Win32
-                        cmake_flags: >
-                            -DBUILD_SHARED_LIBS=ON -DBOX2D_DOUBLE_PRECISION=OFF
-                            -DCMAKE_BUILD_TYPE=Release
-                            -DBOX2D_SAMPLES=OFF
-                            -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=bin
-                            -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=bin
-                            -DCMAKE_EXE_LINKER_FLAGS="-m32"
-                            -DCMAKE_MODULE_LINKER_FLAGS="-m32"
-                            -DCMAKE_SHARED_LINKER_FLAGS="-m32"
-                    
                     # Windows ARM64
                     -   target: win-arm64
                         runs_on: windows-latest

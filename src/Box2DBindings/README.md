@@ -8,10 +8,8 @@ Box2D 3.x Bindings for dotnet (C#, F#, VB, ...)
 | Platform  | Architecture | Tested |
 |-----------| ------------ |-------|
 | Windows   | x64          | Yes   |
-| Windows   | x86          | No    |
 | Windows   | arm64        | No    |
 | Linux     | x64          | Yes   |
-| Linux     | x86          | No    |
 | Linux     | arm64        | No    |
 | MacOS     | x64          | No    |
 | MacOS     | arm64        | Yes   |
