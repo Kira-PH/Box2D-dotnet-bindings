@@ -53,7 +53,7 @@ jobs:
                     -   target: linux-x64
                         runs_on: ubuntu-latest
                         cmake_flags: >
-                            -DBUILD_SHARED_LIBS=ON -DBOX2D_DOUBLE_PRECISION=OFF -DCMAKE_BUILD_TYPE=Release -DBOX2D_SAMPLES=OFF -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=bin -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=bin -DCMAKE_C_FLAGS="-march=native -Wno-error=maybe-uninitialized"
+                            -DBUILD_SHARED_LIBS=ON -DBOX2D_DOUBLE_PRECISION=OFF -DCMAKE_BUILD_TYPE=Release -DBOX2D_SAMPLES=OFF -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=bin -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=bin -DCMAKE_C_FLAGS="-march=x86-64 -Wno-error=maybe-uninitialized"
         runs-on: ${{ matrix.runs_on }}
         
         concurrency:
@@ -71,9 +71,7 @@ jobs:
                 uses: actions/cache@v4
                 with:
                     path: box2d-build
-                    key: ${{ matrix.target }}-${{ needs.detect-tag.outputs.box2d_ref }}
-                    restore-keys: |
-                        ${{ matrix.target }}-${{ needs.detect-tag.outputs.box2d_ref }}
+                    key: ${{ matrix.target }}-${{ needs.detect-tag.outputs.box2d_ref }}-march-x86-64
 
             -   name: "Clone Box2D ${{ needs.detect-tag.outputs.box2d_ref }}"
                 if: steps.cache.outputs.cache-hit != 'true'
@@ -339,6 +337,15 @@ jobs:
 
             -   name: Run UnitTests (net11.0)
                 run: dotnet test src/UnitTests --configuration Debug --framework net11.0 --no-build --logger trx --results-directory TestResults
+
+            -   name: Upload failed test results
+                if: failure()
+                uses: actions/upload-artifact@v7
+                with:
+                    name: test-results
+                    path: TestResults/*.trx
+                    retention-days: 7
+                    if-no-files-found: ignore
 
 
 #    publish-docs:
