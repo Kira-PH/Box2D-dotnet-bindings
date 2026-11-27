@@ -1,4 +1,5 @@
 using JetBrains.Annotations;
+using System;
 
 namespace Box2D;
 
@@ -12,38 +13,72 @@ namespace Box2D;
 [PublicAPI]
 public sealed class DistanceJointDef
 {
+    /// <summary>
+    /// Base joint definition
+    /// </summary>
+    public ref JointDef Base => ref _internal.Base;
+    /// <summary>
+    /// The first local joint frame
+    /// </summary>
+    public ref Transform LocalFrameA => ref _internal.Base.LocalFrameA;
+    /// <summary>
+    /// The second local joint frame
+    /// </summary>
+    public ref Transform LocalFrameB => ref _internal.Base.LocalFrameB;
+
     //! \internal
     internal DistanceJointDefInternal _internal = new();
+    /// <summary>
+    /// The lower spring force controls how much tension it can sustain.
+    /// </summary>
+    public ref float LowerSpringForce => ref _internal.LowerSpringForce;
+    /// <summary>
+    /// The upper spring force controls how much compression it can sustain.
+    /// </summary>
+    public ref float UpperSpringForce => ref _internal.UpperSpringForce;
 
     /// <summary>
     /// The first attached body
     /// </summary>
-    public ref Body BodyA => ref _internal.BodyA;
+    public ref Body BodyA => ref _internal.Base.BodyA;
 
     /// <summary>
     /// The second attached body
     /// </summary>
-    public ref Body BodyB => ref _internal.BodyB;
+    public ref Body BodyB => ref _internal.Base.BodyB;
 
     /// <summary>
-    /// The local anchor point relative to bodyA's origin
+    /// The first local joint frame
     /// </summary>
-    public ref Vec2 LocalAnchorA => ref _internal.LocalAnchorA;
+    /// <remarks>
+    /// <para>Use <see cref="LocalFrameA"/>.<see cref="Transform.Position"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use LocalFrameA.Position instead.", false)]
+    public ref Vec2 LocalAnchorA => ref _internal.Base.LocalFrameA.Position;
 
     /// <summary>
-    /// The local anchor point relative to bodyB's origin
+    /// The second local joint frame
     /// </summary>
-    public ref Vec2 LocalAnchorB => ref _internal.LocalAnchorB;
+    /// <remarks>
+    /// <para>Use <see cref="LocalFrameB"/>.<see cref="Transform.Position"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use LocalFrameB.Position instead.", false)]
+    public ref Vec2 LocalAnchorB => ref _internal.Base.LocalFrameB.Position;
 
     /// <summary>
-    /// The rest length of this joint. Clamped to a stable minimum value.
+    /// The rest length of this joint.
     /// </summary>
+    /// <remarks>
+    /// <para>Clamped to a stable minimum value.</para>
+    /// </remarks>
     public ref float Length => ref _internal.Length;
 
     /// <summary>
-    /// Enable the distance constraint to behave like a spring. If false
-    /// then the distance joint will be rigid, overriding the limit and motor.
+    /// Enable the distance constraint to behave like a spring.
     /// </summary>
+    /// <remarks>
+    /// <para>If false then the distance joint will be rigid, overriding the limit and motor.</para>
+    /// </remarks>
     public bool EnableSpring
     {
         get => _internal.EnableSpring != 0;
@@ -70,13 +105,19 @@ public sealed class DistanceJointDef
     }
 
     /// <summary>
-    /// Minimum length. Clamped to a stable minimum value.
+    /// Minimum length.
     /// </summary>
+    /// <remarks>
+    /// <para>Clamped to a stable minimum value.</para>
+    /// </remarks>
     public ref float MinLength => ref _internal.MinLength;
 
     /// <summary>
-    /// Maximum length. Must be greater than or equal to the minimum length.
+    /// Maximum length.
     /// </summary>
+    /// <remarks>
+    /// <para>Must be greater than or equal to the minimum length.</para>
+    /// </remarks>
     public ref float MaxLength => ref _internal.MaxLength;
 
     /// <summary>
@@ -103,17 +144,20 @@ public sealed class DistanceJointDef
     /// </summary>
     public bool CollideConnected
     {
-        get => _internal.CollideConnected != 0;
-        set => _internal.CollideConnected = (byte)(value ? 1 : 0);
+        get => _internal.Base.collideConnected != 0;
+        set => _internal.Base.collideConnected = (byte)(value ? 1 : 0);
     }
 
     /// <summary>
-    /// Use this to store application specific shape data.
+    /// Application-defined managed data associated with this joint.
     /// </summary>
+    /// <remarks>
+    /// <para>The binding stores a managed handle in native user data. Assign null to clear it. Do not replace that native pointer outside the binding or treat it as an ordinary unmanaged context.</para>
+    /// </remarks>
     public object? UserData
     {
-        get => GetObjectAtPointer(_internal.UserData);
-        set => SetObjectAtPointer(ref _internal.UserData, value);
+        get => GetObjectAtPointer(_internal.Base.UserData);
+        set => SetObjectAtPointer(ref _internal.Base.UserData, value);
     }
 
     /// <summary>

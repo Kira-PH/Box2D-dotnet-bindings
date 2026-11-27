@@ -1,7 +1,6 @@
 using Box2D;
 using JetBrains.Annotations;
 using System.Numerics;
-using Xunit;
 
 namespace UnitTests
 {
@@ -112,7 +111,7 @@ namespace UnitTests
                 new Vector2(-1.0f, 1.0f)
             };
 
-            var polygon = new Polygon(polygonVertices, 0f);
+            var polygon = new Polygon(polygonVertices);
 
             var shape1 = body.CreateShape(shapeDef, circle);
             var shape2 = body.CreateShape(shapeDef, polygon);
@@ -239,7 +238,7 @@ namespace UnitTests
             world.SensorBeginTouch += (in @event) => beginEvent = @event;
             world.SensorEndTouch += (in @event) => endEvent = @event;
 
-            world.Step(1.0f / 60.0f);
+            world.Step();
 
             Assert.True(sensorShape.Sensor);
             Assert.NotNull(beginEvent);
@@ -262,7 +261,7 @@ namespace UnitTests
                 Rotation = visitorBody.Transform.Rotation
             };
 
-            world.Step(1.0f / 60.0f);
+            world.Step();
 
             Assert.NotNull(endEvent);
             Assert.Equal(sensorShape, endEvent.Value.SensorShape);
@@ -369,7 +368,7 @@ namespace UnitTests
                 return true;
             };
 
-            world.SetCustomFilterCallback(callback);
+            world.SetCustomFilter(callback);
 
             // Assuming `InvokeCustomFilter` simulates invoking the callback
             world.Destroy(); // Free callback to prevent memory leaks

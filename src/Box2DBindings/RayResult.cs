@@ -4,8 +4,10 @@ namespace Box2D;
 
 /// <summary>
 /// Results of a Box2D raycast query, including intersection details and traversal statistics.
-/// If there is initial overlap the fraction and normal will be zero while the point is an arbitrary point in the overlap region.
 /// </summary>
+/// <remarks>
+/// <para>If there is initial overlap the fraction and normal will be zero while the point is an arbitrary point in the overlap region.</para>
+/// </remarks>
 [StructLayout(LayoutKind.Sequential)]
 public readonly ref struct RayResult
 {
@@ -15,9 +17,9 @@ public readonly ref struct RayResult
     public readonly Shape Shape; // 8 bytes
 
     /// <summary>
-    /// World coordinates of the intersection point.
+    /// The point of contact, on the surface of the hit shape.
     /// </summary>
-    public readonly Vec2 Point;
+    public readonly Pos2 Point;
 
     /// <summary>
     /// Surface normal at the intersection.
@@ -45,4 +47,9 @@ public readonly ref struct RayResult
     /// True if the ray intersects a shape.
     /// </summary>
     public bool Hit => hit != 0;
+    internal RayResult(Shape shape, Pos2 point, Vec2 normal, float fraction, TreeStats stats, byte hit)
+    {
+        Shape = shape; Point = point; Normal = normal; Fraction = fraction;
+        NodeVisits = stats.NodeVisits; LeafVisits = stats.LeafVisits; this.hit = hit;
+    }
 }

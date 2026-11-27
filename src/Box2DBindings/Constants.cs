@@ -1,4 +1,5 @@
 global using Vec2 = System.Numerics.Vector2;
+global using Pos2 = System.Numerics.Vector2;
 global using uint64_t = System.UInt64;
 global using static Box2D.Constants;
 

@@ -4,9 +4,11 @@ using System.Runtime.InteropServices;
 namespace Box2D;
 
 /// <summary>
-/// The explosion definition is used to configure options for explosions. Explosions
-/// consider shape geometry when computing the impulse.
+/// The explosion definition is used to configure options for explosions.
 /// </summary>
+/// <remarks>
+/// <para>Explosions consider shape geometry when computing the impulse.</para>
+/// </remarks>
 [StructLayout(LayoutKind.Sequential)]
 [PublicAPI]
 public struct ExplosionDef
@@ -14,7 +16,7 @@ public struct ExplosionDef
 #if NET5_0_OR_GREATER
     private static unsafe ExplosionDef b2DefaultExplosionDef() => b2DefaultExplosionDefFunction.Pointer();
 
-    private static unsafe class b2DefaultExplosionDefFunction
+    private static class b2DefaultExplosionDefFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<ExplosionDef> Pointer =
             (delegate* unmanaged[Cdecl]<ExplosionDef>)NativeInterop.GetExport("b2DefaultExplosionDef");
@@ -32,7 +34,7 @@ public struct ExplosionDef
     /// <summary>
     /// The center of the explosion in world space
     /// </summary>
-    public Vec2 Position;
+    public Pos2 Position;
 
     /// <summary>
     /// The radius of the explosion
@@ -40,21 +42,27 @@ public struct ExplosionDef
     public float Radius;
 
     /// <summary>
-    /// The falloff distance beyond the radius. Impulse is reduced to zero at this distance.
+    /// The falloff distance beyond the radius.
     /// </summary>
+    /// <remarks>
+    /// <para>Impulse is reduced to zero at this distance.</para>
+    /// </remarks>
     public float Falloff;
 
     /// <summary>
-    /// Impulse per unit length. This applies an impulse according to the shape perimeter that
-    /// is facing the explosion. Explosions only apply to circles, capsules, and polygons. This
-    /// may be negative for implosions.
+    /// Impulse per unit length.
     /// </summary>
+    /// <remarks>
+    /// <para>This applies an impulse according to the shape perimeter that is facing the explosion.</para>
+    /// <para>Explosions only apply to circles, capsules, and polygons.</para>
+    /// <para>This may be negative for implosions.</para>
+    /// </remarks>
     public float ImpulsePerLength;
     
     /// <summary>
     /// The default explosion definition.
     /// </summary>
-    private static unsafe ExplosionDef Default => b2DefaultExplosionDef();
+    private static ExplosionDef Default => b2DefaultExplosionDef();
     
     /// <summary>
     /// Creates a new explosion definition with the default values.
@@ -65,14 +73,17 @@ public struct ExplosionDef
     }
     
     /// <summary>
-    /// Creates a new explosion definition with the specified values.
+    /// Initialize an explosion definition using the supplied settings.
     /// </summary>
-    /// <param name="maskBits">Mask bits to filter shapes</param>
-    /// <param name="position">The center of the explosion in world space</param>
-    /// <param name="radius">The radius of the explosion</param>
-    /// <param name="falloff">The falloff distance beyond the radius. Impulse is reduced to zero at this distance.</param>
-    /// <param name="impulsePerLength">Impulse per unit length. This applies an impulse according to the shape perimeter that is facing the explosion. Explosions only apply to circles, capsules, and polygons. This may be negative for implosions.</param>
-    public ExplosionDef(ulong maskBits, Vec2 position, float radius, float falloff, float impulsePerLength)
+    /// <remarks>
+    /// <para>Explosions consider shape geometry and only apply to circles, capsules, and polygons. Negative impulse permits an implosion. Impulse is weighted by the shape perimeter facing the explosion.</para>
+    /// </remarks>
+    /// <param name="maskBits">Category mask used to filter affected shapes.</param>
+    /// <param name="position">Explosion center in world coordinates.</param>
+    /// <param name="radius">Radius within which the full explosion impulse applies, usually in meters.</param>
+    /// <param name="falloff">Additional distance over which the impulse falls to zero, usually in meters.</param>
+    /// <param name="impulsePerLength">Impulse per unit of exposed shape perimeter; may be negative for an implosion.</param>
+    public ExplosionDef(ulong maskBits, Pos2 position, float radius, float falloff, float impulsePerLength)
     {
         this = Default;
         MaskBits = maskBits;

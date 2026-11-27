@@ -1,71 +1,70 @@
 using System.Runtime.InteropServices;
-
 namespace Box2D;
 
 partial struct Capsule
 {
 #if NET5_0_OR_GREATER
-    private static unsafe MassData ComputeCapsuleMass(in Capsule shape, float density) => b2ComputeCapsuleMassFunction.Pointer(shape, density);
+    private static unsafe MassData b2ComputeCapsuleMass(in Capsule shape, float density) => b2ComputeCapsuleMassFunction.Pointer(shape, density);
 
-    private static unsafe class b2ComputeCapsuleMassFunction
+    private static class b2ComputeCapsuleMassFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<in Capsule, float, MassData> Pointer =
             (delegate* unmanaged[Cdecl]<in Capsule, float, MassData>)NativeInterop.GetExport("b2ComputeCapsuleMass");
     }
 #else
     [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeCapsuleMass", ExactSpelling = true)]
-    private static extern MassData ComputeCapsuleMass(in Capsule shape, float density);
+    private static extern MassData b2ComputeCapsuleMass(in Capsule shape, float density);
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe AABB ComputeCapsuleAABB(in Capsule shape, Transform transform) => b2ComputeCapsuleAABBFunction.Pointer(shape, transform);
+    private static unsafe AABB b2ComputeCapsuleBounds(in Capsule shape, Transform transform) => b2ComputeCapsuleBoundsFunction.Pointer(shape, transform);
 
-    private static unsafe class b2ComputeCapsuleAABBFunction
+    private static class b2ComputeCapsuleBoundsFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<in Capsule, Transform, AABB> Pointer =
-            (delegate* unmanaged[Cdecl]<in Capsule, Transform, AABB>)NativeInterop.GetExport("b2ComputeCapsuleAABB");
+            (delegate* unmanaged[Cdecl]<in Capsule, Transform, AABB>)NativeInterop.GetExport("b2ComputeCapsuleBounds");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeCapsuleAABB", ExactSpelling = true)]
-    private static extern AABB ComputeCapsuleAABB(in Capsule shape, Transform transform);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeCapsuleBounds", ExactSpelling = true)]
+    private static extern AABB b2ComputeCapsuleBounds(in Capsule shape, Transform transform);
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe byte PointInCapsule(Vec2 point, in Capsule shape) => b2PointInCapsuleFunction.Pointer(point, shape);
+    private static unsafe byte b2PointInCapsule(in Capsule shape, Vec2 point) => b2PointInCapsuleFunction.Pointer(shape, point);
 
-    private static unsafe class b2PointInCapsuleFunction
+    private static class b2PointInCapsuleFunction
     {
-        internal static readonly delegate* unmanaged[Cdecl]<Vec2, in Capsule, byte> Pointer =
-            (delegate* unmanaged[Cdecl]<Vec2, in Capsule, byte>)NativeInterop.GetExport("b2PointInCapsule");
+        internal static readonly delegate* unmanaged[Cdecl]<in Capsule, Vec2, byte> Pointer =
+            (delegate* unmanaged[Cdecl]<in Capsule, Vec2, byte>)NativeInterop.GetExport("b2PointInCapsule");
     }
 #else
     [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2PointInCapsule", ExactSpelling = true)]
-    private static extern byte PointInCapsule(Vec2 point, in Capsule shape);
+    private static extern byte b2PointInCapsule(in Capsule shape, Vec2 point);
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe CastOutput RayCastCapsule(in RayCastInput input, in Capsule shape) => b2RayCastCapsuleFunction.Pointer(input, shape);
+    private static unsafe CastOutput b2CastRayCapsule(in Capsule shape, in RayCastInput input) => b2CastRayCapsuleFunction.Pointer(shape, input);
 
-    private static unsafe class b2RayCastCapsuleFunction
+    private static class b2CastRayCapsuleFunction
     {
-        internal static readonly delegate* unmanaged[Cdecl]<in RayCastInput, in Capsule, CastOutput> Pointer =
-            (delegate* unmanaged[Cdecl]<in RayCastInput, in Capsule, CastOutput>)NativeInterop.GetExport("b2RayCastCapsule");
+        internal static readonly delegate* unmanaged[Cdecl]<in Capsule, in RayCastInput, CastOutput> Pointer =
+            (delegate* unmanaged[Cdecl]<in Capsule, in RayCastInput, CastOutput>)NativeInterop.GetExport("b2CastRayCapsule");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2RayCastCapsule", ExactSpelling = true)]
-    private static extern CastOutput RayCastCapsule(in RayCastInput input, in Capsule shape);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CastRayCapsule", ExactSpelling = true)]
+    private static extern CastOutput b2CastRayCapsule(in Capsule shape, in RayCastInput input);
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe CastOutput ShapeCastCapsule(in ShapeCastInput input, in Capsule shape) => b2ShapeCastCapsuleFunction.Pointer(input, shape);
+    private static unsafe CastOutput b2CastShapeCapsule(in Capsule shape, in ShapeCastInput input) => b2CastShapeCapsuleFunction.Pointer(shape, input);
 
-    private static unsafe class b2ShapeCastCapsuleFunction
+    private static class b2CastShapeCapsuleFunction
     {
-        internal static readonly delegate* unmanaged[Cdecl]<in ShapeCastInput, in Capsule, CastOutput> Pointer =
-            (delegate* unmanaged[Cdecl]<in ShapeCastInput, in Capsule, CastOutput>)NativeInterop.GetExport("b2ShapeCastCapsule");
+        internal static readonly delegate* unmanaged[Cdecl]<in Capsule, in ShapeCastInput, CastOutput> Pointer =
+            (delegate* unmanaged[Cdecl]<in Capsule, in ShapeCastInput, CastOutput>)NativeInterop.GetExport("b2CastShapeCapsule");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ShapeCastCapsule", ExactSpelling = true)]
-    private static extern CastOutput ShapeCastCapsule(in ShapeCastInput input, in Capsule shape);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CastShapeCapsule", ExactSpelling = true)]
+    private static extern CastOutput b2CastShapeCapsule(in Capsule shape, in ShapeCastInput input);
 #endif
 }

@@ -5,14 +5,14 @@ namespace Box2D;
 
 /// <summary>
 /// This struct holds callbacks you can implement to draw a Box2D world.
-/// This structure should be zero initialized.
 /// </summary>
+/// <remarks>
+/// <para>This structure should be zero initialized.</para>
+/// </remarks>
 [StructLayout(LayoutKind.Explicit)]
 struct DebugDrawInternal
 {
     // Delegate fields require runtime marshalling on every target framework.
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultDebugDraw", ExactSpelling = true)]
-    public static extern DebugDrawInternal b2DefaultDebugDraw();
     
     /// <summary>
     /// Callback function to draw a closed polygon provided in CCW order.
@@ -51,8 +51,11 @@ struct DebugDrawInternal
     internal DrawSegmentDelegate DrawSegment;
 
     /// <summary>
-    /// Callback function to draw a transform. Choose your own length scale.
+    /// Callback function to draw a transform.
     /// </summary>
+    /// <remarks>
+    /// <para>Choose your own length scale.</para>
+    /// </remarks>
     [FieldOffset(48)]
     internal DrawTransformDelegate DrawTransform;
 
@@ -75,8 +78,11 @@ struct DebugDrawInternal
     internal AABB DrawingBounds;
 
     /// <summary>
-    /// Option to restrict drawing to a rectangular region. May suffer from unstable depth sorting.
+    /// Option to restrict drawing to a rectangular region.
     /// </summary>
+    /// <remarks>
+    /// <para>May suffer from unstable depth sorting.</para>
+    /// </remarks>
     [FieldOffset(88)]
     internal byte UseDrawingBounds;
 
@@ -164,8 +170,11 @@ struct DebugDrawInternal
     [FieldOffset(104)] // align to next 4 byte boundary
     internal nint context;
 
-    public unsafe DebugDrawInternal()
+    public DebugDrawInternal()
     {
-        this = b2DefaultDebugDraw();
+        this = default;
+        DrawPolygon = null!; DrawSolidPolygon = null!; DrawCircle = null!; DrawSolidCircle = null!;
+        DrawSolidCapsule = null!; DrawSegment = null!; DrawTransform = null!; DrawPoint = null!; DrawString = null!;
+        DrawingBounds = new AABB(new Vec2(-float.MaxValue), new Vec2(float.MaxValue));
     }
 }

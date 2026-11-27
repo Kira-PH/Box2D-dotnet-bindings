@@ -4,12 +4,10 @@ namespace Box2D;
 
 /// <summary>
 /// These colors are used for debug draw and mostly match the named SVG colors.
-/// See https://www.rapidtables.com/web/color/index.html
-/// https://johndecember.com/html/spec/colorsvg.html
-/// https://upload.wikimedia.org/wikipedia/commons/2/2b/SVG_Recognized_color_keyword_names.svg
 /// </summary>
 /// <remarks>
-/// You can cast any uint to HexColor.
+/// <para>See https://www.rapidtables.com/web/color/index.html https://johndecember.com/html/spec/colorsvg.html https://upload.wikimedia.org/wikipedia/commons/2/2b/SVG_Recognized_color_keyword_names.svg</para>
+/// <para>You can cast any uint to HexColor.</para>
 /// </remarks>
 [PublicAPI]
 public enum HexColor : uint

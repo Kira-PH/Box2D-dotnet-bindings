@@ -1,7 +1,6 @@
 using Box2D.Comparers;
 using JetBrains.Annotations;
 using System;
-using System.Buffers;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
@@ -63,26 +62,30 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
     
     /// <summary>
-    /// Default comparer for Shape instances. This is used for sorting and
-    /// comparing shapes. Using the default comparer is recommended
-    /// to avoid boxing and unboxing overhead.
+    /// Default comparer for <see cref="Shape"/> instances.
     /// </summary>
+    /// <remarks>
+    /// <para>This is used for sorting and comparing shapes.</para>
+    /// <para>Using the default comparer is recommended to avoid boxing and unboxing overhead.</para>
+    /// </remarks>
     public static IComparer<Shape> DefaultComparer { get; } = ShapeComparer.Instance;
     
     /// <summary>
-    /// Default equality comparer for Shape instances. This is used for
-    /// comparing shapes. Using the default equality comparer is recommended
-    /// to avoid boxing and unboxing overhead.
+    /// Default equality comparer for <see cref="Shape"/> instances.
     /// </summary>
+    /// <remarks>
+    /// <para>This is used for comparing shapes.</para>
+    /// <para>Using the default equality comparer is recommended to avoid boxing and unboxing overhead.</para>
+    /// </remarks>
     public static IEqualityComparer<Shape> DefaultEqualityComparer { get; } = ShapeComparer.Instance;
     
     /// <summary>
-    /// Checks if this Shape and another Shape refer to the same shape
+    /// Checks if this <see cref="Shape"/> and another <see cref="Shape"/> refer to the same shape
     /// </summary>
     public bool Equals(Shape other) => index1 == other.index1 && world0 == other.world0 && generation == other.generation;
 
     /// <summary>
-    /// Checks if this Shape and another Shape refer to the same shape
+    /// Checks if this <see cref="Shape"/> and another <see cref="Shape"/> refer to the same shape
     /// </summary>
     public override bool Equals(object? obj) => obj is Shape other && Equals(other);
 
@@ -104,11 +107,14 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     public static bool operator !=(Shape left, Shape right) => !left.Equals(right);
 
     /// <summary>
-    /// Destroys this shape
+    /// <see cref="Destroy"/> this shape.
     /// </summary>
+    /// <remarks>
+    /// <para>You may defer the body mass update which can improve performance if several shapes on a body are destroyed at once.</para>
+    /// <para>See: <see cref="Body.UpdateMassFromShapes"/></para>
+    /// </remarks>
     /// <param name="updateBodyMass">Option to defer the body mass update</param>
-    /// <remarks>You may defer the body mass update which can improve performance if several shapes on a body are destroyed at once</remarks>
-    public unsafe void Destroy(bool updateBodyMass)
+    public void Destroy(bool updateBodyMass)
     {
         if (!Valid) return;
         // dealloc user data
@@ -120,42 +126,40 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
 
     /// <summary>
-    /// Checks if this shape is valid
+    /// Shape identifier validation.
     /// </summary>
-    /// <returns>true if this shape is valid</returns>
-    /// <remarks>Provides validation for up to 64K allocations</remarks>
-    public unsafe bool Valid => b2Shape_IsValid(this) != 0;
+    /// <remarks>
+    /// <para>Provides validation for up to 64K allocations.</para>
+    /// </remarks>
+    public bool Valid => b2Shape_IsValid(this) != 0;
 
     /// <summary>
-    /// Gets the type of this shape
+    /// Get the type of this shape
     /// </summary>
-    /// <returns>The type of this shape</returns>
-    public unsafe ShapeType Type => Valid ? b2Shape_GetType(this) : throw new InvalidOperationException("Shape is not valid");
+    public ShapeType Type => Valid ? b2Shape_GetType(this) : throw new InvalidOperationException("Shape is not valid");
 
     /// <summary>
-    /// Gets the body that this shape is attached to
+    /// Get the id of the body that this shape is attached to
     /// </summary>
-    /// <returns>The body that this shape is attached to</returns>
-    public unsafe Body Body => Valid ? b2Shape_GetBody(this) : throw new InvalidOperationException("Shape is not valid");
+    public Body Body => Valid ? b2Shape_GetBody(this) : throw new InvalidOperationException("Shape is not valid");
 
     /// <summary>
-    /// Gets the world that this shape belongs to
+    /// Get the world that owns this shape
     /// </summary>
-    public unsafe World World => Valid ? World.GetWorld(b2Shape_GetWorld(this)) : throw new InvalidOperationException("Shape is not valid");
+    public World World => Valid ? World.GetWorld(b2Shape_GetWorld(this)) : throw new InvalidOperationException("Shape is not valid");
 
     /// <summary>
-    /// Checks if this shape is a sensor
+    /// Returns true if this shape is a sensor.
     /// </summary>
-    /// <returns>true if this shape is a sensor</returns>
-    /// <remarks>It is not possible to change a shape
-    /// from sensor to solid dynamically because this breaks the contract for
-    /// sensor events.</remarks>
-    public unsafe bool Sensor => Valid ? b2Shape_IsSensor(this) != 0 : throw new InvalidOperationException("Shape is not valid");
+    /// <remarks>
+    /// <para>It is not possible to change a shape from sensor to solid dynamically because this breaks the contract for sensor events.</para>
+    /// </remarks>
+    public bool Sensor => Valid ? b2Shape_IsSensor(this) != 0 : throw new InvalidOperationException("Shape is not valid");
 
     /// <summary>
     /// Gets or sets the Sensor Events Enabled state for this shape
     /// </summary>
-    private unsafe bool SensorEventsEnabled
+    private bool SensorEventsEnabled
     {
         get => Valid ? b2Shape_AreSensorEventsEnabled(this) != 0 : throw new InvalidOperationException("Shape is not valid");
         set
@@ -167,9 +171,12 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
 
     /// <summary>
-    /// The user data object for this shape.
+    /// Application-defined managed data associated with this shape.
     /// </summary>
-    public unsafe object? UserData
+    /// <remarks>
+    /// <para>The binding stores a managed handle in native user data. Assign null to clear it. Do not replace that native pointer outside the binding or treat it as an ordinary unmanaged context.</para>
+    /// </remarks>
+    public object? UserData
     {
         get => Valid ? GetObjectAtPointer(b2Shape_GetUserData, this) : throw new InvalidOperationException("Shape is not valid");
         set
@@ -181,18 +188,25 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
 
     /// <summary>
-    /// Sets the mass density of this shape
+    /// Set the mass density of this shape, usually in kg/m^2.
     /// </summary>
+    /// <remarks>
+    /// <para>This will optionally update the mass properties on the parent body.</para>
+    /// <para>See: <see cref="ShapeDef.Density"/>, <see cref="Body.UpdateMassFromShapes"/></para>
+    /// </remarks>
     /// <param name="density">The mass density</param>
     /// <param name="updateBodyMass">Option to update the mass properties on the parent body</param>
-    /// <remarks>This will optionally update the mass properties on the parent body</remarks>
-    public unsafe void SetDensity(float density, bool updateBodyMass) => b2Shape_SetDensity(this, density, updateBodyMass ? (byte)1 : (byte)0);
+    public void SetDensity(float density, bool updateBodyMass) => b2Shape_SetDensity(this, density, updateBodyMass ? (byte)1 : (byte)0);
 
     /// <summary>
-    /// The mass density of this shape
+    /// Get the density of this shape, usually in kg/m^2
     /// </summary>
-    /// <remarks>This will update the mass properties on the parent body. To avoid this, use <see cref="SetDensity(float,bool)"/></remarks>
-    public unsafe float Density
+    /// <remarks>
+    /// <para>Set the mass density of a shape, usually in kg/m^2. This will optionally update the mass properties on the parent body.</para>
+    /// <para>See: <see cref="ShapeDef.Density"/>, <see cref="Body.UpdateMassFromShapes"/></para>
+    /// <para>This will update the mass properties on the parent body. To avoid this, use <see cref="SetDensity(float,bool)"/></para>
+    /// </remarks>
+    public float Density
     {
         get => Valid ? b2Shape_GetDensity(this) : throw new InvalidOperationException("Shape is not valid");
         set
@@ -204,9 +218,12 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
 
     /// <summary>
-    /// The friction on this shape
+    /// Get the friction of this shape
     /// </summary>
-    public unsafe float Friction
+    /// <remarks>
+    /// <para>Set the friction on a shape</para>
+    /// </remarks>
+    public float Friction
     {
         get => Valid ? b2Shape_GetFriction(this) : throw new InvalidOperationException("Shape is not valid");
         set
@@ -218,10 +235,13 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
 
     /// <summary>
-    /// Restitution of this shape
+    /// Get this shape's restitution
     /// </summary>
-    /// <remarks>This is the coefficient of restitution (bounce) usually in the range [0,1].</remarks>
-    public unsafe float Restitution
+    /// <remarks>
+    /// <para>Set the shape restitution (bounciness)</para>
+    /// <para>This is the coefficient of restitution (bounce) usually in the range [0,1].</para>
+    /// </remarks>
+    public float Restitution
     {
         get => Valid ? b2Shape_GetRestitution(this) : throw new InvalidOperationException("Shape is not valid");
         set
@@ -233,10 +253,13 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
 
     /// <summary>
-    /// Gets/sets the material ID for this shape - this does not affect the shape's physical properties
+    /// Legacy signed 32-bit view of this shape's material identifier.
     /// </summary>
-    /// <remarks>This is just for convenience. It is not used in the Box2D engine. There is no register of materials, and modifying this property does not modify the behaviour of the shape.</remarks>
-    public unsafe int Material
+    /// <remarks>
+    /// <para>Reading truncates the native 64-bit identifier to its low signed 32 bits. Writing zero-extends the supplied 32-bit bit pattern and replaces the full native identifier. Use <see cref="UserMaterial"/> to preserve all 64 bits.</para>
+    /// </remarks>
+    [Obsolete("Use UserMaterial for 64-bit material identifiers.", false)]
+    public int Material
     {
         get => Valid ? b2Shape_GetMaterial(this) : throw new InvalidOperationException("Shape is not valid");
         set
@@ -249,9 +272,9 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
 
     
     /// <summary>
-    /// Gets/sets the surface material for this shape
+    /// This shape's surface material
     /// </summary>
-    public unsafe SurfaceMaterial SurfaceMaterial
+    public SurfaceMaterial SurfaceMaterial
     {
         get => Valid ? b2Shape_GetSurfaceMaterial(this) : throw new InvalidOperationException("Shape is not valid");
         set
@@ -263,12 +286,13 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
 
     /// <summary>
-    /// The filter for this shape
+    /// This shape's filter
     /// </summary>
-    /// <remarks>This may cause
-    /// contacts to be immediately destroyed. However contacts are not created until the next world step.
-    /// Sensor overlap state is also not updated until the next world step.</remarks>
-    public unsafe Filter Filter
+    /// <remarks>
+    /// <para>Set the current filter. This is almost as expensive as recreating the shape. This may cause contacts to be immediately destroyed. However contacts are not created until the next world step. Sensor overlap state is also not updated until the next world step.</para>
+    /// <para>See: <see cref="ShapeDef.Filter"/></para>
+    /// </remarks>
+    public Filter Filter
     {
         get => Valid ? b2Shape_GetFilter(this) : throw new InvalidOperationException("Shape is not valid");
         set
@@ -280,9 +304,14 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
 
     /// <summary>
-    /// Contact enabled state for this shape
+    /// Returns true if contact events are enabled
     /// </summary>
-    public unsafe bool ContactEventsEnabled
+    /// <remarks>
+    /// <para>Enable contact events for this shape. Only applies to kinematic and dynamic bodies. Ignored for sensors.</para>
+    /// <para>See: <see cref="ShapeDef.EnableContactEvents"/></para>
+    /// <para>Warning: changing this at run-time may lead to lost begin/end events</para>
+    /// </remarks>
+    public bool ContactEventsEnabled
     {
         get => Valid ? b2Shape_AreContactEventsEnabled(this) != 0 : throw new InvalidOperationException("Shape is not valid");
         set
@@ -294,10 +323,14 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
 
     /// <summary>
-    /// The pre-solve contact enabled state for this shape
+    /// Returns true if pre-solve events are enabled
     /// </summary>
-    /// <remarks>Only applies to dynamic bodies. <br/><br/><b>Warning: These are expensive and must be carefully handled due to multithreading.</b><br/><br/>Ignored for sensors</remarks>
-    public unsafe bool PreSolveEventsEnabled
+    /// <remarks>
+    /// <para>Enable pre-solve contact events for this shape. Only applies to dynamic bodies. These are expensive and must be carefully handled due to multithreading. Ignored for sensors.</para>
+    /// <para>See: <see cref="PreSolveManifoldCallback"/></para>
+    /// <para><b>Warning: These are expensive and must be carefully handled due to multithreading.</b></para>
+    /// </remarks>
+    public bool PreSolveEventsEnabled
     {
         get => Valid ? b2Shape_ArePreSolveEventsEnabled(this) != 0 : throw new InvalidOperationException("Shape is not valid");
         set
@@ -309,9 +342,13 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
 
     /// <summary>
-    /// Hit events enabled state for this shape
+    /// Returns true if hit events are enabled
     /// </summary>
-    public unsafe bool HitEventsEnabled
+    /// <remarks>
+    /// <para>Enable contact hit events for this shape. Ignored for sensors.</para>
+    /// <para>See: <see cref="WorldDef.HitEventThreshold"/></para>
+    /// </remarks>
+    public bool HitEventsEnabled
     {
         get => Valid ? b2Shape_AreHitEventsEnabled(this) != 0 : throw new InvalidOperationException("Shape is not valid");
         set
@@ -323,90 +360,119 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
 
     /// <summary>
-    /// Tests a point for overlap with this shape
+    /// Test a world point for overlap with this shape
     /// </summary>
     /// <param name="point">The point</param>
     /// <returns>true if the point overlaps with this shape</returns>
-    public unsafe bool TestPoint(Vec2 point) => b2Shape_TestPoint(this, point) != 0;
+    public bool TestPoint(Pos2 point) => b2Shape_TestPoint(this, point) != 0;
 
     /// <summary>
-    /// Ray casts this shape directly
+    /// Cast a ray against this shape and return the world-space hit.
     /// </summary>
-    /// <param name="input">The ray cast input</param>
-    /// <returns>The ray cast output</returns>
-    public unsafe CastOutput RayCast(in RayCastInput input) => b2Shape_RayCast(this, input);
+    /// <remarks>
+    /// <para>The managed adapter preserves <see cref="RayCastInput.MaxFraction"/> when calling the native origin/translation API. The native 3.2 cast reports initial overlap with a zero fraction and zero normal.</para>
+    /// </remarks>
+    /// <param name="input">World-space ray origin, translation vector, and maximum fraction.</param>
+    /// <returns>Hit point, world-space surface normal, translation fraction, hit flag, and iteration count.</returns>
+    [Obsolete("Use CastRay(origin, translation). Scale translation by MaxFraction when clipping the ray.", false)]
+    public CastOutput RayCast(in RayCastInput input) => b2Shape_RayCast(this, input);
 
     /// <summary>
-    /// Gets a copy of the shape's circle
+    /// Get a copy of this shape's circle.
     /// </summary>
+    /// <remarks>
+    /// <para>Asserts the type is correct.</para>
+    /// </remarks>
     /// <returns>The circle</returns>
-    /// <remarks>Asserts the type is correct</remarks>
-    public unsafe Circle GetCircle() => b2Shape_GetCircle(this);
+    public Circle GetCircle() => b2Shape_GetCircle(this);
 
     /// <summary>
-    /// Gets a copy of the shape's line segment
+    /// Get a copy of this shape's line segment.
     /// </summary>
+    /// <remarks>
+    /// <para>Asserts the type is correct.</para>
+    /// </remarks>
     /// <returns>The segment</returns>
-    /// <remarks>Asserts the type is correct</remarks>
-    public unsafe Segment GetSegment() => b2Shape_GetSegment(this);
+    public Segment GetSegment() => b2Shape_GetSegment(this);
 
     /// <summary>
-    /// Gets a copy of the shape's chain segment
+    /// Get a copy of this shape's chain segment.
     /// </summary>
+    /// <remarks>
+    /// <para>These come from chain shapes.</para>
+    /// <para>Asserts the type is correct.</para>
+    /// </remarks>
     /// <returns>The chain segment</returns>
-    /// <remarks>These come from chain shapes. Asserts the type is correct</remarks>
-    public unsafe ChainSegment GetChainSegment() => b2Shape_GetChainSegment(this);
+    public ChainSegment GetChainSegment() => b2Shape_GetChainSegment(this);
 
     /// <summary>
-    /// Gets a copy of the shape's capsule
+    /// Get a copy of this shape's capsule.
     /// </summary>
+    /// <remarks>
+    /// <para>Asserts the type is correct.</para>
+    /// </remarks>
     /// <returns>The capsule</returns>
-    /// <remarks>Asserts the type is correct</remarks>
-    public unsafe Capsule GetCapsule() => b2Shape_GetCapsule(this);
+    public Capsule GetCapsule() => b2Shape_GetCapsule(this);
 
     /// <summary>
-    /// Gets a copy of the shape's convex polygon
+    /// Get a copy of this shape's convex polygon.
     /// </summary>
+    /// <remarks>
+    /// <para>Asserts the type is correct.</para>
+    /// </remarks>
     /// <returns>The polygon</returns>
-    /// <remarks>Asserts the type is correct</remarks>
-    public unsafe Polygon GetPolygon() => b2Shape_GetPolygon(this);
+    public Polygon GetPolygon() => b2Shape_GetPolygon(this);
 
     /// <summary>
-    /// Allows you to change this shape to be a circle or update the current circle
+    /// Allows you to change this shape to be a circle or update the current circle.
     /// </summary>
+    /// <remarks>
+    /// <para>This does not modify the mass properties.</para>
+    /// <para>See: <see cref="Body.UpdateMassFromShapes"/></para>
+    /// </remarks>
     /// <param name="circle">The circle</param>
-    /// <remarks>This does not modify the mass properties</remarks>
-    public unsafe void SetCircle(in Circle circle) => b2Shape_SetCircle(this, circle);
+    public void SetCircle(in Circle circle) => b2Shape_SetCircle(this, circle);
 
     /// <summary>
-    /// Allows you to change this shape to be a capsule or update the current capsule
+    /// Allows you to change this shape to be a capsule or update the current capsule.
     /// </summary>
+    /// <remarks>
+    /// <para>This does not modify the mass properties.</para>
+    /// <para>See: <see cref="Body.UpdateMassFromShapes"/></para>
+    /// </remarks>
     /// <param name="capsule">The capsule</param>
-    /// <remarks>This does not modify the mass properties</remarks>
-    public unsafe void SetCapsule(in Capsule capsule) => b2Shape_SetCapsule(this, capsule);
+    public void SetCapsule(in Capsule capsule) => b2Shape_SetCapsule(this, capsule);
 
     /// <summary>
-    /// Allows you to change this shape to be a segment or update the current segment
+    /// Allows you to change this shape to be a segment or update the current segment.
     /// </summary>
     /// <param name="segment">The segment</param>
-    public unsafe void SetSegment(in Segment segment) => b2Shape_SetSegment(this, segment);
+    public void SetSegment(in Segment segment) => b2Shape_SetSegment(this, segment);
 
     /// <summary>
-    /// Allows you to change this shape to be a polygon or update the current polygon
+    /// Allows you to change this shape to be a polygon or update the current polygon.
     /// </summary>
+    /// <remarks>
+    /// <para>This does not modify the mass properties.</para>
+    /// <para>See: <see cref="Body.UpdateMassFromShapes"/></para>
+    /// </remarks>
     /// <param name="polygon">The polygon</param>
-    /// <remarks>This does not modify the mass properties</remarks>
-    public unsafe void SetPolygon(in Polygon polygon) => b2Shape_SetPolygon(this, polygon);
+    public void SetPolygon(in Polygon polygon) => b2Shape_SetPolygon(this, polygon);
 
     /// <summary>
-    /// Gets the parent chain id if the shape type is a chain segment
+    /// Get the parent chain if this shape is a chain segment; otherwise the returned chain has <see cref="ChainShape.Valid"/> set to false.
     /// </summary>
     /// <returns>The parent chain id if the shape type is a chain segment, otherwise returns 0</returns>
-    public unsafe ChainShape GetParentChain() => ChainShape.GetChain(b2Shape_GetParentChain(this));
+    public ChainShape GetParentChain() => ChainShape.GetChain(b2Shape_GetParentChain(this));
 
     /// <summary>
-    /// Gets the contact data for this shape
+    /// Get touching-contact data for this shape.
     /// </summary>
+    /// <remarks>
+    /// <para>The binding allocates a managed result array and lets Box2D fill it directly. The returned span contains only the contacts written, which can be fewer than the native capacity estimate.</para>
+    /// <para>The manifold data is a snapshot. <see cref="Shape"/> and contact identifiers can become invalid after a later world mutation. Box2D uses speculative collision, so some manifold points can have positive separation. Use each contact's <see cref="ContactData.ShapeA"/>.<see cref="Body"/> when reconstructing world points.</para>
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The shape is invalid.</exception>
     public unsafe ReadOnlySpan<ContactData> ContactData
     {
         get
@@ -414,18 +480,13 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
             if (!Valid)
                 throw new InvalidOperationException("Shape is not valid");
             int needed = b2Shape_GetContactCapacity(this);
-            ContactData[] buffer = 
-#if NET5_0_OR_GREATER
-                GC.AllocateUninitializedArray<ContactData>(needed);
-#else
-                new ContactData[needed];
-#endif
+            if (needed == 0)
+                return [];
+
+            var contacts = new ContactData[needed];
             int written;
-            fixed (ContactData* p = buffer)
-            {
-                written = b2Shape_GetContactData(this, p, buffer.Length);
-            }
-            return buffer.AsSpan(0, written);
+            fixed (ContactData* pointer = contacts) written = b2Shape_GetContactData(this, pointer, needed);
+            return contacts.AsSpan(0, written);
         }
     }
 
@@ -452,31 +513,36 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
             int written;
             fixed (Shape* p = buffer)
             {
-                written = b2Shape_GetSensorOverlaps(this, p, buffer.Length);
+                written = b2Shape_GetSensorData(this, p, buffer.Length);
             }
             return buffer.AsSpan(0, written);
         }
     }
 
     /// <summary>
-    /// Gets the current world AABB
+    /// Get this shape's current world <see cref="Box2D.AABB"/>
     /// </summary>
-    /// <returns>The current world AABB</returns>
-    /// <remarks>This is the axis-aligned bounding box in world coordinates</remarks>
-    public unsafe AABB AABB => Valid ? b2Shape_GetAABB(this) : throw new InvalidOperationException("Shape is not valid");
+    /// <remarks>
+    /// <para>This is the axis-aligned bounding box in world coordinates</para>
+    /// <para>Use <see cref="Bounds"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use Bounds instead.", false)]
+    public AABB AABB => Valid ? b2Shape_GetBounds(this) : throw new InvalidOperationException("Shape is not valid");
 
     /// <summary>
-    /// Gets the mass data for this shape
+    /// Compute the mass data for this shape
     /// </summary>
-    public unsafe MassData MassData => Valid ? b2Shape_GetMassData(this) : throw new InvalidOperationException("Shape is not valid");
+    public MassData MassData => Valid ? b2Shape_ComputeMassData(this) : throw new InvalidOperationException("Shape is not valid");
 
     /// <summary>
-    /// Gets the closest point on this shape to a target point
+    /// Get the closest point on this shape to a target point.
     /// </summary>
+    /// <remarks>
+    /// <para>Target and result are world positions.</para>
+    /// </remarks>
     /// <param name="target">The target point</param>
     /// <returns>The closest point on this shape to the target point</returns>
-    /// <remarks>Target and result are in world space</remarks>
-    public unsafe Vec2 GetClosestPoint(Vec2 target)
+    public Pos2 GetClosestPoint(Pos2 target)
     {
         return b2Shape_GetClosestPoint(this, target);
     }
@@ -512,9 +578,12 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
     }
 
     /// <summary>
-    /// Gets the world vertices of this shape
+    /// Copy this shape's local vertices into world coordinates.
     /// </summary>
-    public ReadOnlySpan<Vec2> WorldVertices
+    /// <remarks>
+    /// <para>The property allocates a managed array and transforms each vertex by the body's current world transform. The result is a snapshot, not a live native vertex buffer.</para>
+    /// </remarks>
+    public ReadOnlySpan<Pos2> WorldVertices
     {
         get
         {
@@ -523,7 +592,7 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
 
             var localVertices = LocalVertices;
 
-            Vec2[] worldVertices = new Vec2[localVertices.Length];
+            Pos2[] worldVertices = new Pos2[localVertices.Length];
 
             var body = Body;
 
@@ -533,6 +602,11 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
             return worldVertices;
         }
     }
+    /// <summary>
+    /// Compare this shape identifier with another using the binding's default ordering.
+    /// </summary>
+    /// <param name="other">Shape identifier to compare with this one.</param>
+    /// <returns>A negative value, zero, or a positive value when this identifier sorts before, equals, or sorts after the other.</returns>
 
     public int CompareTo(Shape other)
     {
@@ -544,4 +618,22 @@ public partial struct Shape : IEquatable<Shape>, IComparable<Shape>
             return world0Comparison;
         return generation.CompareTo(other.generation);
     }
+    /// <summary>
+    /// Get the user material identifier
+    /// </summary>
+    public ulong UserMaterial { get => b2Shape_GetUserMaterial(this); set => b2Shape_SetUserMaterial(this, value); }
+    /// <summary>
+    /// Ray cast this shape.
+    /// </summary>
+    /// <remarks>
+    /// <para>The ray starts at the origin and extends by the translation.</para>
+    /// <para>The output point is a world position.</para>
+    /// </remarks>
+    /// <param name="origin">World-space origin relative to which the query geometry is expressed.</param>
+    /// <param name="translation">Sweep translation, usually in meters; this vector also determines the maximum travel distance.</param>
+    public CastOutput CastRay(Pos2 origin, Vec2 translation) => b2Shape_CastRay(this, origin, translation);
+    /// <summary>
+    /// Get this shape's current world <see cref="Box2D.AABB"/>
+    /// </summary>
+    public AABB Bounds => Valid ? b2Shape_GetBounds(this) : throw new InvalidOperationException("Shape is not valid");
 }

@@ -1,5 +1,5 @@
 using JetBrains.Annotations;
-using System.Runtime.InteropServices;
+using System;
 
 namespace Box2D;
 
@@ -16,33 +16,33 @@ public sealed partial class RevoluteJoint : Joint
     { }
 
     /// <summary>
-    /// Enables/disables the revolute joint spring
+    /// Enable/disable this revolute joint's spring
     /// </summary>
     /// <param name="enableSpring">True to enable the spring, false to disable the spring</param>
-    public unsafe void EnableSpring(bool enableSpring) => b2RevoluteJoint_EnableSpring(id, enableSpring ? (byte)1 : (byte)0);
+    public void EnableSpring(bool enableSpring) => b2RevoluteJoint_EnableSpring(id, enableSpring ? (byte)1 : (byte)0);
 
     /// <summary>
-    /// The revolute joint spring enabled state
+    /// Is the revolute angular spring enabled?
     /// </summary>
-    public unsafe bool SpringEnabled
+    public bool SpringEnabled
     {
         get => b2RevoluteJoint_IsSpringEnabled(id) != 0;
         set => EnableSpring(value);
     }
 
     /// <summary>
-    /// The revolute joint spring stiffness in Hertz
+    /// This revolute joint's spring stiffness in Hertz
     /// </summary>
-    public unsafe float SpringHertz
+    public float SpringHertz
     {
         get => b2RevoluteJoint_GetSpringHertz(id);
         set => b2RevoluteJoint_SetSpringHertz(id, value);
     }
 
     /// <summary>
-    /// The revolute joint spring damping ratio
+    /// This revolute joint's spring damping ratio, non-dimensional
     /// </summary>
-    public unsafe float SpringDampingRatio
+    public float SpringDampingRatio
     {
         get => b2RevoluteJoint_GetSpringDampingRatio(id);
         set => b2RevoluteJoint_SetSpringDampingRatio(id, value);
@@ -50,75 +50,118 @@ public sealed partial class RevoluteJoint : Joint
     
     
     /// <summary>
-    /// The revolute joint spring target angle in radians
+    /// This revolute joint's spring target angle, radians
     /// </summary>
-    public unsafe float TargetAngle
+    public float TargetAngle
     {
         get => b2RevoluteJoint_GetTargetAngle(id);
         set => b2RevoluteJoint_SetTargetAngle(id, value);
     }
 
     /// <summary>
-    /// The current joint angle in radians
+    /// Get this revolute joint's current angle in radians.
     /// </summary>
-    public unsafe float Angle => b2RevoluteJoint_GetAngle(id);
+    /// <remarks>
+    /// <para>This is the relative rotation of the joint frames.</para>
+    /// <para>Use <see cref="CurrentAngle"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use CurrentAngle instead.", false)]
+    public float Angle => b2RevoluteJoint_GetCurrentAngle(id);
 
     /// <summary>
-    /// The revolute joint limit enabled state
+    /// Is this revolute joint's limit enabled?
     /// </summary>
-    public unsafe bool LimitEnabled
+    /// <remarks>
+    /// <para>Enable/disable the revolute joint limit</para>
+    /// </remarks>
+    public bool LimitEnabled
     {
         get => b2RevoluteJoint_IsLimitEnabled(id) != 0;
         set => b2RevoluteJoint_EnableLimit(id, value ? (byte)1 : (byte)0);
     }
 
     /// <summary>
-    /// Sets the revolute joint limits in radians. 
+    /// Set this revolute joint's limits in radians.
     /// </summary>
+    /// <remarks>
+    /// <para>The limits must satisfy lower &lt;= upper, with lower at least -0.99 times <see cref="Constants.PI"/> and upper at most 0.99 times <see cref="Constants.PI"/>.</para>
+    /// </remarks>
     /// <param name="lower">The lower limit in radians</param>
     /// <param name="upper">The upper limit in radians</param>
-    /// <remarks>It is expected that lower &lt;= upper and that -0.99 * <see cref="System.Math.PI"/> &lt;= lower &amp;&amp; upper &lt;= -0.99 * <see cref="System.Math.PI"/>.</remarks>
-    public unsafe void SetLimits(float lower, float upper) => b2RevoluteJoint_SetLimits(id, lower, upper);
+    public void SetLimits(float lower, float upper) => b2RevoluteJoint_SetLimits(id, lower, upper);
 
     /// <summary>
-    /// The lower joint limit of this revolute joint in radians
+    /// Get this revolute joint's lower limit in radians
     /// </summary>
-    public unsafe float LowerLimit => b2RevoluteJoint_GetLowerLimit(id);
+    public float LowerLimit => b2RevoluteJoint_GetLowerLimit(id);
 
     /// <summary>
-    /// The upper joint limit of this revolute joint in radians
+    /// Get this revolute joint's upper limit in radians
     /// </summary>
-    public unsafe float UpperLimit => b2RevoluteJoint_GetUpperLimit(id);
+    public float UpperLimit => b2RevoluteJoint_GetUpperLimit(id);
 
     /// <summary>
-    /// The revolute joint motor enabled state
+    /// Is this revolute joint's motor enabled?
     /// </summary>
-    public unsafe bool MotorEnabled
+    /// <remarks>
+    /// <para>Enable/disable a revolute joint motor</para>
+    /// </remarks>
+    public bool MotorEnabled
     {
         get => b2RevoluteJoint_IsMotorEnabled(id) != 0;
         set => b2RevoluteJoint_EnableMotor(id, value ? (byte)1 : (byte)0);
     }
 
     /// <summary>
-    /// The revolute joint motor speed in radians per second
+    /// Get this revolute joint's motor speed in radians per second
     /// </summary>
-    public unsafe float MotorSpeed
+    /// <remarks>
+    /// <para>Use <see cref="TargetMotorSpeed"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use TargetMotorSpeed instead.", false)]
+    public float MotorSpeed
     {
-        get => b2RevoluteJoint_GetMotorSpeed(id);
-        set => b2RevoluteJoint_SetMotorSpeed(id, value);
+        get => b2RevoluteJoint_GetTargetMotorSpeed(id);
+        set => b2RevoluteJoint_SetTargetMotorSpeed(id, value);
     }
 
     /// <summary>
-    /// The revolute joint current motor torque, usually in newton-meters
+    /// Get this revolute joint's current motor torque, usually in newton-meters
     /// </summary>
-    public unsafe float MotorTorque => b2RevoluteJoint_GetMotorTorque(id);
+    /// <remarks>
+    /// <para>Use <see cref="CurrentMotorTorque"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use CurrentMotorTorque instead.", false)]
+    public float MotorTorque => b2RevoluteJoint_GetCurrentMotorTorque(id);
 
     /// <summary>
-    /// The revolute joint maximum motor torque, usually in newton-meters
+    /// This revolute joint's maximum motor torque, usually in newton-meters
     /// </summary>
-    public unsafe float MaxMotorTorque
+    public float MaxMotorTorque
     {
         get => b2RevoluteJoint_GetMaxMotorTorque(id);
         set => b2RevoluteJoint_SetMaxMotorTorque(id, value);
     }
+
+    /// <summary>
+    /// Get this revolute joint's current angle in radians.
+    /// </summary>
+    /// <remarks>
+    /// <para>This is the relative rotation of the joint frames.</para>
+    /// </remarks>
+    public float CurrentAngle => b2RevoluteJoint_GetCurrentAngle(id);
+
+    /// <summary>
+    /// This revolute joint's motor speed in radians per second
+    /// </summary>
+    public float TargetMotorSpeed
+    {
+        get => b2RevoluteJoint_GetTargetMotorSpeed(id);
+        set => b2RevoluteJoint_SetTargetMotorSpeed(id, value);
+    }
+
+    /// <summary>
+    /// Get this revolute joint's current motor torque, usually in newton-meters
+    /// </summary>
+    public float CurrentMotorTorque => b2RevoluteJoint_GetCurrentMotorTorque(id);
 }

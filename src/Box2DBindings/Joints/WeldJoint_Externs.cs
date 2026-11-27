@@ -1,12 +1,11 @@
 using System.Runtime.InteropServices;
-
 namespace Box2D;
 public partial class WeldJoint
 {
 #if NET5_0_OR_GREATER
     private static unsafe void b2WeldJoint_SetLinearHertz(JointId jointId, float hertz) => b2WeldJoint_SetLinearHertzFunction.Pointer(jointId, hertz);
 
-    private static unsafe class b2WeldJoint_SetLinearHertzFunction
+    private static class b2WeldJoint_SetLinearHertzFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2WeldJoint_SetLinearHertz");
@@ -19,7 +18,7 @@ public partial class WeldJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2WeldJoint_GetLinearHertz(JointId jointId) => b2WeldJoint_GetLinearHertzFunction.Pointer(jointId);
 
-    private static unsafe class b2WeldJoint_GetLinearHertzFunction
+    private static class b2WeldJoint_GetLinearHertzFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WeldJoint_GetLinearHertz");
@@ -32,7 +31,7 @@ public partial class WeldJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2WeldJoint_SetLinearDampingRatio(JointId jointId, float dampingRatio) => b2WeldJoint_SetLinearDampingRatioFunction.Pointer(jointId, dampingRatio);
 
-    private static unsafe class b2WeldJoint_SetLinearDampingRatioFunction
+    private static class b2WeldJoint_SetLinearDampingRatioFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2WeldJoint_SetLinearDampingRatio");
@@ -45,7 +44,7 @@ public partial class WeldJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2WeldJoint_GetLinearDampingRatio(JointId jointId) => b2WeldJoint_GetLinearDampingRatioFunction.Pointer(jointId);
 
-    private static unsafe class b2WeldJoint_GetLinearDampingRatioFunction
+    private static class b2WeldJoint_GetLinearDampingRatioFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WeldJoint_GetLinearDampingRatio");
@@ -58,7 +57,7 @@ public partial class WeldJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2WeldJoint_SetAngularHertz(JointId jointId, float hertz) => b2WeldJoint_SetAngularHertzFunction.Pointer(jointId, hertz);
 
-    private static unsafe class b2WeldJoint_SetAngularHertzFunction
+    private static class b2WeldJoint_SetAngularHertzFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2WeldJoint_SetAngularHertz");
@@ -71,7 +70,7 @@ public partial class WeldJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2WeldJoint_GetAngularHertz(JointId jointId) => b2WeldJoint_GetAngularHertzFunction.Pointer(jointId);
 
-    private static unsafe class b2WeldJoint_GetAngularHertzFunction
+    private static class b2WeldJoint_GetAngularHertzFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WeldJoint_GetAngularHertz");
@@ -84,7 +83,7 @@ public partial class WeldJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2WeldJoint_SetAngularDampingRatio(JointId jointId, float dampingRatio) => b2WeldJoint_SetAngularDampingRatioFunction.Pointer(jointId, dampingRatio);
 
-    private static unsafe class b2WeldJoint_SetAngularDampingRatioFunction
+    private static class b2WeldJoint_SetAngularDampingRatioFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2WeldJoint_SetAngularDampingRatio");
@@ -97,7 +96,7 @@ public partial class WeldJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2WeldJoint_GetAngularDampingRatio(JointId jointId) => b2WeldJoint_GetAngularDampingRatioFunction.Pointer(jointId);
 
-    private static unsafe class b2WeldJoint_GetAngularDampingRatioFunction
+    private static class b2WeldJoint_GetAngularDampingRatioFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WeldJoint_GetAngularDampingRatio");

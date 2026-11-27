@@ -1,45 +1,88 @@
 using JetBrains.Annotations;
+using System;
 
 namespace Box2D;
 
 /// <summary>
-/// Wheel joint definition
-///
-/// This requires defining a line of motion using an axis and an anchor point.
-/// The definition uses local  anchor points and a local axis so that the initial
-/// configuration can violate the constraint slightly. The joint translation is zero
-/// when the local anchor points coincide in world space.
+/// Wheel joint definition This requires defining a line of motion using an axis and an anchor point.
 /// </summary>
+/// <remarks>
+/// <para>The definition uses local anchor points and a local axis so that the initial configuration can violate the constraint slightly.</para>
+/// <para>The joint translation is zero when the local anchor points coincide in world space.</para>
+/// </remarks>
 [PublicAPI]
 public sealed class WheelJointDef
 {
+    /// <summary>
+    /// Base joint definition
+    /// </summary>
+    public ref JointDef Base { get { SyncLegacyFrames(); return ref _internal.Base; } }
+    /// <summary>
+    /// The first local joint frame
+    /// </summary>
+    public ref Transform LocalFrameA { get { SyncLegacyFrames(); return ref _internal.Base.LocalFrameA; } }
+    /// <summary>
+    /// The second local joint frame
+    /// </summary>
+    public ref Transform LocalFrameB { get { SyncLegacyFrames(); return ref _internal.Base.LocalFrameB; } }
+
+    private Vec2 legacyAxis = Vec2.UnitX;
+    private bool hasLegacyAxis;
+    internal WheelJointDefInternal Native
+    {
+        get
+        {
+            var value = _internal;
+            if (hasLegacyAxis) value.Base.LocalFrameA.Rotation = new Rotation(MathF.Atan2(legacyAxis.Y, legacyAxis.X));
+            return value;
+        }
+    }
+
+    private void SyncLegacyFrames()
+    {
+        _internal = Native;
+        hasLegacyAxis = false;
+    }
+
     //! \internal
     internal WheelJointDefInternal _internal = new();
 
     /// <summary>
     /// The first attached body
     /// </summary>
-    public ref Body BodyA => ref _internal.BodyA;
+    public ref Body BodyA => ref _internal.Base.BodyA;
 
     /// <summary>
     /// The second attached body
     /// </summary>
-    public ref Body BodyB => ref _internal.BodyB;
+    public ref Body BodyB => ref _internal.Base.BodyB;
 
     /// <summary>
-    /// The local anchor point relative to bodyA's origin
+    /// The first local joint frame
     /// </summary>
-    public ref Vec2 LocalAnchorA => ref _internal.LocalAnchorA;
+    /// <remarks>
+    /// <para>Use <see cref="LocalFrameA"/>.<see cref="Transform.Position"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use LocalFrameA.Position instead.", false)]
+    public ref Vec2 LocalAnchorA => ref _internal.Base.LocalFrameA.Position;
 
     /// <summary>
-    /// The local anchor point relative to bodyB's origin
+    /// The second local joint frame
     /// </summary>
-    public ref Vec2 LocalAnchorB => ref _internal.LocalAnchorB;
+    /// <remarks>
+    /// <para>Use <see cref="LocalFrameB"/>.<see cref="Transform.Position"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use LocalFrameB.Position instead.", false)]
+    public ref Vec2 LocalAnchorB => ref _internal.Base.LocalFrameB.Position;
 
     /// <summary>
-    /// The local translation unit axis in bodyA
+    /// Legacy joint axis expressed in body A's local frame, converted into <see cref="LocalFrameA"/>.<see cref="Transform.Rotation"/>.
     /// </summary>
-    public ref Vec2 LocalAxisA => ref _internal.LocalAxisA;
+    /// <remarks>
+    /// <para>This compatibility view can cache reconstructed state. Conversion is applied when the joint is created or the native frame view is accessed. Do not retain a reference to this compatibility field while changing <see cref="Base"/>, <see cref="LocalFrameA"/>, or <see cref="LocalFrameB"/>. Prefer editing the local frames directly.</para>
+    /// </remarks>
+    [Obsolete("Use LocalFrameA.Rotation to define the joint axis.", false)]
+    public ref Vec2 LocalAxisA { get { if (!hasLegacyAxis) legacyAxis = Rotate(_internal.Base.LocalFrameA.Rotation, Vec2.UnitX); hasLegacyAxis = true; return ref legacyAxis; } }
 
     /// <summary>
     /// Enable a linear spring along the local axis
@@ -103,17 +146,20 @@ public sealed class WheelJointDef
     /// </summary>
     public bool CollideConnected
     {
-        get => _internal.CollideConnected != 0;
-        set => _internal.CollideConnected = value ? (byte)1 : (byte)0;
+        get => _internal.Base.collideConnected != 0;
+        set => _internal.Base.collideConnected = value ? (byte)1 : (byte)0;
     }
 
     /// <summary>
-    /// User data
+    /// Application-defined managed data associated with this joint.
     /// </summary>
+    /// <remarks>
+    /// <para>The binding stores a managed handle in native user data. Assign null to clear it. Do not replace that native pointer outside the binding or treat it as an ordinary unmanaged context.</para>
+    /// </remarks>
     public object? UserData
     {
-        get => GetObjectAtPointer(_internal.UserData);
-        set => SetObjectAtPointer(ref _internal.UserData, value);
+        get => GetObjectAtPointer(_internal.Base.UserData);
+        set => SetObjectAtPointer(ref _internal.Base.UserData, value);
     }
 
     /// <summary>
@@ -153,11 +199,11 @@ public sealed class WheelJointDef
         bool? collideConnected = null,
         object? userData = null)
     {
-        _internal.BodyA = bodyA;
-        _internal.BodyB = bodyB;
-        _internal.LocalAnchorA = anchorA;
-        _internal.LocalAnchorB = anchorB;
-        _internal.LocalAxisA = axisA;
+        _internal.Base.BodyA = bodyA;
+        _internal.Base.BodyB = bodyB;
+        _internal.Base.LocalFrameA.Position = anchorA;
+        _internal.Base.LocalFrameB.Position = anchorB;
+        LocalAxisA = axisA;
         EnableSpring = enableSpring ?? EnableSpring;
         Hertz = hertz ?? Hertz;
         DampingRatio = dampingRatio ?? DampingRatio;

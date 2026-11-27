@@ -13,7 +13,7 @@ public struct RayCastInput
 #if NET5_0_OR_GREATER
     private static unsafe byte b2IsValidRay(in RayCastInput input) => b2IsValidRayFunction.Pointer(input);
 
-    private static unsafe class b2IsValidRayFunction
+    private static class b2IsValidRayFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<in RayCastInput, byte> Pointer =
             (delegate* unmanaged[Cdecl]<in RayCastInput, byte>)NativeInterop.GetExport("b2IsValidRay");
@@ -39,12 +39,12 @@ public struct RayCastInput
     public float MaxFraction;
     
     /// <summary>
-    /// Validate this ray cast input data (NaN, etc)
+    /// Validate ray cast input data (NaN, etc)
     /// </summary>
-    public unsafe bool Valid => b2IsValidRay(this) != 0;
+    public bool Valid => b2IsValidRay(this) != 0;
     
     /// <summary>
-    /// Constructs a new RayCastInput object with the given parameters.
+    /// Constructs a new <see cref="RayCastInput"/> object with the given parameters.
     /// </summary>
     /// <param name="origin">Start point of the ray cast</param>
     /// <param name="translation">Translation of the ray cast</param>
@@ -57,7 +57,7 @@ public struct RayCastInput
     }
     
     /// <summary>
-    /// Constructs a new RayCastInput object with default values.
+    /// Constructs a new <see cref="RayCastInput"/> object with default values.
     /// </summary>
     public RayCastInput()
     {

@@ -2,36 +2,25 @@ using System.Runtime.InteropServices;
 
 namespace Box2D;
 
-//! \internal
+// ABI: Box2D v3.2.0, single precision.
 [StructLayout(LayoutKind.Sequential)]
 struct FilterJointDefInternal
 {
 #if NET5_0_OR_GREATER
-    private static unsafe FilterJointDefInternal b2DefaultNullJointDef() => b2DefaultNullJointDefFunction.Pointer();
+    private static unsafe FilterJointDefInternal b2DefaultFilterJointDef() => b2DefaultFilterJointDefFunction.Pointer();
 
-    private static unsafe class b2DefaultNullJointDefFunction
+    private static class b2DefaultFilterJointDefFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<FilterJointDefInternal> Pointer =
-            (delegate* unmanaged[Cdecl]<FilterJointDefInternal>)NativeInterop.GetExport("b2DefaultNullJointDef");
+            (delegate* unmanaged[Cdecl]<FilterJointDefInternal>)NativeInterop.GetExport("b2DefaultFilterJointDef");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultNullJointDef", ExactSpelling = true)]
-    private static extern FilterJointDefInternal b2DefaultNullJointDef();
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultFilterJointDef", ExactSpelling = true)]
+    private static extern FilterJointDefInternal b2DefaultFilterJointDef();
 #endif
-    
-    internal Body BodyA;
-    
-    internal Body BodyB;
 
-    internal nint UserData;
+    internal JointDef Base;
+    internal int InternalValue;
 
-    // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
-    private readonly int internalValue;
-
-    private static unsafe FilterJointDefInternal Default => b2DefaultNullJointDef();
-    
-    public FilterJointDefInternal()
-    {
-        this = Default;
-    }
+    public FilterJointDefInternal() { this = b2DefaultFilterJointDef(); }
 }

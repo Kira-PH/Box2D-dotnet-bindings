@@ -42,7 +42,7 @@ public unsafe struct ShapeProxy
     
     
     /// <summary>
-    /// Constructs a new ShapeProxy object with the given parameters.
+    /// Constructs a new <see cref="ShapeProxy"/> object with the given parameters.
     /// </summary>
     /// <param name="points">The points of the shape in local coordinates.</param>
     /// <param name="radius">The radius of the shape.</param>
@@ -61,7 +61,7 @@ public unsafe struct ShapeProxy
     }
     
     /// <summary>
-    /// Constructs a new ShapeProxy object with default values.
+    /// Constructs a new <see cref="ShapeProxy"/> object with default values.
     /// </summary>
     public ShapeProxy()
     {

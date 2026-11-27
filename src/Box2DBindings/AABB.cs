@@ -19,25 +19,29 @@ namespace Box2D;
 public partial struct AABB : IEquatable<AABB>
 {
     /// <summary>
-    /// The lower bound of the AABB
+    /// The lower bound of this <see cref="AABB"/>
     /// </summary>
     public Vec2 LowerBound;
     /// <summary>
-    /// The upper bound of the AABB
+    /// The upper bound of this <see cref="AABB"/>
     /// </summary>
     public Vec2 UpperBound;
 
     /// <summary>
-    /// Checks if this AABB is valid.
+    /// Is this a valid bounding box?
     /// </summary>
-    /// <remarks>Upper bound must be greater than or equal to lower bound and coordinates must not be NaN or infinity.</remarks>
-    public unsafe bool Valid => b2IsValidAABB(this) != 0;
+    /// <remarks>
+    /// <para>Not NaN or infinity.</para>
+    /// <para>Upper bound greater than or equal to lower bound.</para>
+    /// <para>Upper bound must be greater than or equal to lower bound and coordinates must not be NaN or infinity.</para>
+    /// </remarks>
+    public bool Valid => b2IsValidAABB(this) != 0;
 
     /// <summary>
-    /// Constructs an AABB with the given lower and upper bounds
+    /// Constructs an <see cref="AABB"/> with the given lower and upper bounds
     /// </summary>
-    /// <param name="lowerBound">The lower bound of the AABB</param>
-    /// <param name="upperBound">The upper bound of the AABB</param>
+    /// <param name="lowerBound">The lower bound of the <see cref="AABB"/></param>
+    /// <param name="upperBound">The upper bound of the <see cref="AABB"/></param>
     public AABB(Vec2 lowerBound, Vec2 upperBound)
     {
         LowerBound = lowerBound;
@@ -45,45 +49,45 @@ public partial struct AABB : IEquatable<AABB>
     }
     
     /// <summary>
-    /// The width of the AABB
+    /// The width of this <see cref="AABB"/>
     /// </summary>
     /// <remarks>This is not an editable property. You must modify the lower and upper bounds to change the width.</remarks>
     public float Width => UpperBound.X - LowerBound.X;
     
     /// <summary>
-    /// The height of the AABB
+    /// The height of this <see cref="AABB"/>
     /// </summary>
     /// <remarks>This is not an editable property. You must modify the lower and upper bounds to change the height.</remarks>
     public float Height => UpperBound.Y - LowerBound.Y;
     
     /// <summary>
-    /// Returns a string representation of the AABB
+    /// Returns a string representation of this <see cref="AABB"/>
     /// </summary>
-    /// <returns>A string representation of the AABB</returns>
+    /// <returns>A string representation of the <see cref="AABB"/></returns>
     public override string ToString()
     {
         return $"AABB(Lower: {LowerBound}, Upper: {UpperBound}, Width: {Width}, Height: {Height})";
     }
     
     /// <summary>
-    /// Checks if this AABB is equal to another AABB
+    /// Checks if this <see cref="AABB"/> is equal to another <see cref="AABB"/>
     /// </summary>
-    /// <param name="other">The other AABB to compare to</param>
+    /// <param name="other">The other <see cref="AABB"/> to compare to</param>
     /// <returns>True if the AABBs are equal, false otherwise</returns>
     public bool Equals(AABB other) =>
         LowerBound.Equals(other.LowerBound) && UpperBound.Equals(other.UpperBound);
         
     /// <summary>
-    /// Checks if this AABB is equal to another object
+    /// Checks if this <see cref="AABB"/> is equal to another object
     /// </summary>
     /// <param name="obj">The object to compare to</param>
-    /// <returns>True if the object is an AABB and is equal to this AABB, false otherwise</returns>
+    /// <returns>True if the object is an <see cref="AABB"/> and is equal to this <see cref="AABB"/>, false otherwise</returns>
     public override bool Equals(object? obj) => obj is AABB other && Equals(other);
         
     /// <summary>
-    /// Returns a hash code for this AABB
+    /// Returns a hash code for this <see cref="AABB"/>
     /// </summary>
-    /// <returns>A hash code for this AABB</returns>
+    /// <returns>A hash code for this <see cref="AABB"/></returns>
     public override int GetHashCode() =>
         HashCode.Combine(LowerBound, UpperBound);
     
@@ -115,9 +119,9 @@ public partial struct AABB : IEquatable<AABB>
     }
 
     /// <summary>
-    /// Checks if this AABB overlaps with another AABB
+    /// Checks if this <see cref="AABB"/> overlaps with another <see cref="AABB"/>
     /// </summary>
-    /// <param name="other">The other AABB to check for overlap with</param>
+    /// <param name="other">The other <see cref="AABB"/> to check for overlap with</param>
     /// <returns>True if the AABBs overlap, false otherwise</returns>
     public bool Overlaps(AABB other)
     {
@@ -127,8 +131,8 @@ public partial struct AABB : IEquatable<AABB>
     /// <summary>
     /// Checks if two AABBs overlap
     /// </summary>
-    /// <param name="a">The first AABB</param>
-    /// <param name="b">The second AABB</param>
+    /// <param name="a">The first <see cref="AABB"/></param>
+    /// <param name="b">The second <see cref="AABB"/></param>
     /// <returns>True if the AABBs overlap, false otherwise</returns>
     public static bool Overlaps(AABB a, AABB b) =>
         !( b.LowerBound.X > a.UpperBound.X || b.LowerBound.Y > a.UpperBound.Y ||

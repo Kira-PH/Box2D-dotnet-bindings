@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace Box2D.Character_Movement;
 
 /// <summary>
-/// These are the collision planes returned from b2World_CollideMover.
+/// These are the collision planes returned from <see cref="World.CollideMover(in Capsule, QueryFilter, PlaneResultCallback)"/>.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 [PublicAPI]
@@ -23,7 +23,10 @@ public readonly struct PlaneResult
     private readonly byte hit;
 
     /// <summary>
-    /// Did the collision register a hit? If not this plane should be ignored.
+    /// Did the collision register a hit?
     /// </summary>
+    /// <remarks>
+    /// <para>If not this plane should be ignored.</para>
+    /// </remarks>
     public bool Hit => hit != 0;
 }

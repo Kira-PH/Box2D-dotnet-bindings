@@ -46,7 +46,7 @@ namespace UnitTests
 
             for (int i = 0; i < 60; i++) 
             {
-                world.Step(TimeStep);
+                world.Step();
 
                 // Measure the distance between the two bodies
                 var distance = Vec2.Distance(body1.Position, body2.Position);
@@ -103,7 +103,7 @@ namespace UnitTests
 
             for (int i = 0; i < 120; i++) // Simulate 120 steps (2 seconds)
             {
-                world.Step(TimeStep);
+                world.Step();
 
                 // Compute the minimum distance between the two capsules
                 float minDistance = MinDistanceBetweenLineSegments(
@@ -239,7 +239,7 @@ namespace UnitTests
             // Act: Simulate 3 seconds
             for (int i = 0; i < 180; i++) // 180 steps = 3 seconds (at 60 FPS)
             {
-                world.Step(TimeStep);
+                world.Step();
 
                 // Check for collision using ShapeDistance
                 var input = new DistanceInput
@@ -293,7 +293,7 @@ namespace UnitTests
             // Act: Simulate for 2 seconds
             for (int i = 0; i < 120; i++) // 120 steps = 2 seconds at 60 FPS
             {
-                world.Step(TimeStep);
+                world.Step();
 
                 // Use Core.SegmentDistance to calculate the distance between the two segments
                 SegmentDistanceResult distanceResult = Core.SegmentDistance(
@@ -332,11 +332,13 @@ namespace UnitTests
             var chainShape = body1.CreateChain(new ChainDef(
                 new[]
                     {
-                        new Vec2(-3, 1), // Start point on the left
-                        new Vec2(0, 0),  // Middle point
-                        new Vec2(3, 1)   // End point on the right
-                    }
+                        new Vec2(3, 1),  // Wind right-to-left so the colliding side faces up
+                        new Vec2(0, 0),
+                        new Vec2(-3, 1)
+                    }, autoGenerateGhostVertices: true
                 ));
+            Assert.True(chainShape.Valid);
+            Assert.Equal(2, chainShape.Segments.Length);
 
             // Add a circle shape to body 2
             var circle = new Circle { Radius = 0.5f };
@@ -349,17 +351,15 @@ namespace UnitTests
             // Act: Simulate the world for 2 seconds
             for (int i = 0; i < 120; i++) // 120 steps == 2 seconds at 60 FPS
             {
-                world.Step(TimeStep);
+                world.Step();
             }
 
             // Assert: Check position of body 2 to ensure collision
             var body2Position = body2.Position;
 
-            // The topmost point on the chain is at Y=1, so body2 should not fall below Y=1
-            Assert.True(
-                body2Position.Y <= 1,
-                $"Body2 did not collide properly with the chain. Final Y position: {body2Position.Y}"
-                );
+            // The circle should settle in the valley rather than fall through the chain.
+            Assert.InRange(body2Position.Y, 0.45f, 1.1f);
+            world.Destroy();
         }
     }
 }

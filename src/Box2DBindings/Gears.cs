@@ -10,14 +10,14 @@ namespace Box2D;
 public class Gears
 {
     /// <summary>
-    /// Create the shapes that represent an approximate <a href="https://en.wikipedia.org/wiki/Involute_gear">Involute Gear</a> on the supplied Body, situated at the Body's origin.
+    /// Create the shapes that represent an approximate <a href="https://en.wikipedia.org/wiki/Involute_gear">Involute Gear</a> on the supplied <see cref="Body"/>, situated at the <see cref="Body"/>'s origin.
     /// </summary>
-    /// <param name="body">The Body to attach the shapes to.</param>
-    /// <param name="shapeDef">The ShapeDef to use for the shapes.</param>
+    /// <param name="body">The <see cref="Body"/> to attach the shapes to.</param>
+    /// <param name="shapeDef">The <see cref="ShapeDef"/> to use for the shapes.</param>
     /// <param name="pitchRadius">The pitch radius of the gear - that is, where the teeth engage.</param>
     /// <param name="teeth">The number of teeth that the gear should have.</param>
     /// <param name="toothLength">The length of the teeth - how far they stick out from the sprocket.</param>
-    /// <returns>A list of shapes that were added to the Body.</returns>
+    /// <returns>A list of shapes that were added to the <see cref="Body"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException">If teeth is less than 3.</exception>
     public ReadOnlySpan<Shape> CreateInvoluteGear(
         Body body, ShapeDef shapeDef,
@@ -104,9 +104,8 @@ public class Gears
     }
     
     /// <summary>
-    /// Calculate compatible gear metrics for a second gear with matching circular pitch,
-    /// based on a desired gear ratio and known tooth length of the first gear.
-    /// This version clamps the tooth length of the second gear to ensure meshing clearance.
+    /// Calculate compatible gear metrics for a second gear with matching circular pitch, based on a desired gear
+    /// ratio and known tooth length of the first gear.
     /// </summary>
     /// <param name="pitchRadius">The pitch radius of the first gear.</param>
     /// <param name="teeth">The number of teeth on the first gear.</param>
@@ -115,7 +114,10 @@ public class Gears
     /// <returns>
     /// The second gear's pitch radius, number of teeth, safe tooth length, and the distance between the gear centres.
     /// </returns>
-    /// <remarks>This method is intended to help find a size of gear and tooth length that will mesh with the first gear, without adjusting the ratio.</remarks>
+    /// <remarks>
+    /// <para>This version clamps the tooth length of the second gear to ensure meshing clearance.</para>
+    /// <para>This method is intended to help find a size of gear and tooth length that will mesh with the first gear, without adjusting the ratio.</para>
+    /// </remarks>
     public (float pitchRadius, int teeth, float toothLength, float centreDistance) GetGearMetrics(
         float pitchRadius, int teeth, float toothLength, float ratio)
     {

@@ -3,16 +3,18 @@ using System.Runtime.InteropServices;
 namespace Box2D;
 
 /// <summary>
-/// This is used to filter collision on shapes. It affects shape-vs-shape collision
-/// and shape-versus-query collision (such as World.CastRay).
+/// This is used to filter collision on shapes.
 /// </summary>
+/// <remarks>
+/// <para>It affects shape-vs-shape collision and shape-versus-query collision (such as <see cref="World.CastRay(Pos2, Vec2, QueryFilter, CastResultCallback)"/>).</para>
+/// </remarks>
 [StructLayout(LayoutKind.Sequential)]
 public struct Filter
 {
 #if NET5_0_OR_GREATER
     private static unsafe Filter b2DefaultFilter() => b2DefaultFilterFunction.Pointer();
 
-    private static unsafe class b2DefaultFilterFunction
+    private static class b2DefaultFilterFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<Filter> Pointer =
             (delegate* unmanaged[Cdecl]<Filter>)NativeInterop.GetExport("b2DefaultFilter");
@@ -50,19 +52,21 @@ public struct Filter
     public ulong MaskBits;
 
     /// <summary>
-    /// Collision groups allow a certain group of objects to never collide (negative)
-    /// or always collide (positive). A group index of zero has no effect. Non-zero group filtering
-    /// always wins against the mask bits.
-    /// For example, you may want ragdolls to collide with other ragdolls but you don't want
-    /// ragdoll self-collision. In this case you would give each ragdoll a unique negative group index
-    /// and apply that group index to all shapes on the ragdoll.
+    /// Collision groups allow a certain group of objects to never collide (negative) or always collide
+    /// (positive).
     /// </summary>
+    /// <remarks>
+    /// <para>A group index of zero has no effect.</para>
+    /// <para>Non-zero group filtering always wins against the mask bits.</para>
+    /// <para>For example, you may want ragdolls to collide with other ragdolls but you don't want ragdoll self-collision.</para>
+    /// <para>In this case you would give each ragdoll a unique negative group index and apply that group index to all shapes on the ragdoll.</para>
+    /// </remarks>
     public int GroupIndex;
     
     /// <summary>
-    /// Creates a filter with the default values.
+    /// Use this to initialize your filter
     /// </summary>
-    public unsafe Filter()
+    public Filter()
     {
         this = b2DefaultFilter();
     }

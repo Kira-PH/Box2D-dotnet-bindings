@@ -9,7 +9,7 @@ using System.Runtime.InteropServices;
 namespace Box2D;
 
 /// <summary>
-/// Core Box2D functions that don't fit into other categories.
+/// <see cref="Core"/> Box2D functions that don't fit into other categories.
 /// </summary>
 [PublicAPI]
 public static partial class Core
@@ -25,8 +25,11 @@ public static partial class Core
     }
     
     /// <summary>
-    /// Transform a point by a transform. The transform rotates the point about the origin.
+    /// Transform a point by a transform.
     /// </summary>
+    /// <remarks>
+    /// <para>The transform rotates the point about the origin.</para>
+    /// </remarks>
     public static Vec2 TransformPoint(Transform t, in Vec2 p)
     {
         float x = ( t.Rotation.Cos * p.X - t.Rotation.Sin * p.Y ) + t.Position.X;
@@ -36,21 +39,101 @@ public static partial class Core
     }
 
     /// <summary>
-    /// Compute the distance between two line segments, clamping at the end points if needed.
+    /// Compute the closest points between two finite line segments, clamping at their endpoints.
     /// </summary>
-    public static unsafe SegmentDistanceResult SegmentDistance(in Segment segmentA, in Segment segmentB) =>
+    /// <param name="segmentA">Endpoints of segment A in a common coordinate frame.</param>
+    /// <param name="segmentB">Endpoints of segment B in the same frame.</param>
+    /// <returns>The closest points, their segment fractions, and their squared distance.</returns>
+    public static SegmentDistanceResult SegmentDistance(in Segment segmentA, in Segment segmentB) =>
         SegmentDistance(segmentA.Point1, segmentA.Point2, segmentB.Point1, segmentB.Point2);
     
     /// <summary>
-    /// Compute the closest points between two shapes represented as point clouds.
-    /// SimplexCache cache is input/output. On the first call set SimplexCache.Count to zero.
+    /// Compute the closest points and separation of two shapes using GJK.
     /// </summary>
-    public static unsafe DistanceOutput ShapeDistance(in DistanceInput input, ref SimplexCache cache, ReadOnlySpan<Simplex> simplexes)
+    /// <remarks>
+    /// <para>The cache is input/output. Set its <see cref="SimplexCache.Count"/> to zero before the first call; reuse it only for the same shape pair.</para>
+    /// <para>The simplexes span is an optional diagnostic output buffer filled by native code despite its read-only managed type. Pass <see cref="ReadOnlySpan{Simplex}.Empty"/> to disable diagnostic output.</para>
+    /// <para>This compatibility overload accepts two world transforms and converts the output points and normal to world coordinates. Prefer <see cref="ComputeShapeDistance(in ShapeDistanceInput, ref SimplexCache, ReadOnlySpan{Simplex})"/> with an explicit relative transform.</para>
+    /// </remarks>
+    /// <param name="input">Shape proxies, transforms, and whether proxy radii should be included in the distance.</param>
+    /// <param name="cache">Warm-start cache initialized to zero on the first call.</param>
+    /// <param name="simplexes">Optional diagnostic output storage; the span length is the native simplex capacity.</param>
+    /// <returns>Closest points, separating normal, nonnegative distance, iteration count, and number of diagnostic simplexes written.</returns>
+    [Obsolete("Use ComputeShapeDistance with ShapeDistanceInput and a relative transform; its points are in frame A.", false)]
+    public static DistanceOutput ShapeDistance(in DistanceInput input, ref SimplexCache cache, ReadOnlySpan<Simplex> simplexes)
     {
-        fixed (Simplex* simplexPtr = simplexes)
-            return b2ShapeDistance(input, ref cache, simplexPtr, simplexes.Length);
+        ShapeDistanceInput local = new() { ProxyA = input.ProxyA, ProxyB = input.ProxyB, Transform = RelativeTransform(input.TransformA, input.TransformB), UseRadii = input.UseRadii };
+        var output = ComputeShapeDistance(local, ref cache, simplexes);
+        return new DistanceOutput(output, input.TransformA);
     }
-    
+
+    /// <summary>
+    /// Compute the closest points and separation of two shapes using GJK.
+    /// </summary>
+    /// <remarks>
+    /// <para>The cache is input/output. Set its <see cref="SimplexCache.Count"/> to zero before the first call; reuse it only for the same shape pair.</para>
+    /// <para>The simplexes span is an optional diagnostic output buffer filled by native code despite its read-only managed type. Pass <see cref="ReadOnlySpan{Simplex}.Empty"/> to disable diagnostic output.</para>
+    /// <para><see cref="ShapeDistanceInput.Transform"/> is the pose of B in frame A. Returned points and normal are expressed in frame A; transform them by A's world pose when world coordinates are needed.</para>
+    /// </remarks>
+    /// <param name="input">Shape proxies, transforms, and whether proxy radii should be included in the distance.</param>
+    /// <param name="cache">Warm-start cache initialized to zero on the first call.</param>
+    /// <param name="simplexes">Optional diagnostic output storage; the span length is the native simplex capacity.</param>
+    /// <returns>Closest points, separating normal, nonnegative distance, iteration count, and number of diagnostic simplexes written.</returns>
+    public static unsafe DistanceOutput ComputeShapeDistance(in ShapeDistanceInput input, ref SimplexCache cache, ReadOnlySpan<Simplex> simplexes)
+    {
+        fixed (Simplex* ptr = simplexes) return b2ComputeShapeDistance(input, ref cache, ptr, simplexes.Length);
+    }
+
+    /// <summary>
+    /// Compute the closest points between two finite line segments, clamping at their endpoints.
+    /// </summary>
+    /// <param name="p1">First endpoint of segment 1.</param>
+    /// <param name="q1">Second endpoint of segment 1.</param>
+    /// <param name="p2">First endpoint of segment 2.</param>
+    /// <param name="q2">Second endpoint of segment 2.</param>
+    /// <returns>The closest points, their segment fractions, and their squared distance.</returns>
+    public static SegmentDistanceResult ComputeSegmentDistance(Vec2 p1, Vec2 q1, Vec2 p2, Vec2 q2) => b2ComputeSegmentDistance(p1, q1, p2, q2);
+
+    /// <summary>
+    /// Compute the closest points between two finite line segments, clamping at their endpoints.
+    /// </summary>
+    /// <param name="p1">First endpoint of segment 1.</param>
+    /// <param name="q1">Second endpoint of segment 1.</param>
+    /// <param name="p2">First endpoint of segment 2.</param>
+    /// <param name="q2">Second endpoint of segment 2.</param>
+    /// <returns>The closest points, their segment fractions, and their squared distance.</returns>
+    [Obsolete("Use ComputeSegmentDistance instead.", false)]
+    public static SegmentDistanceResult SegmentDistance(in Vec2 p1, in Vec2 q1, in Vec2 p2, in Vec2 q2) => ComputeSegmentDistance(p1, q1, p2, q2);
+
+    /// <summary>
+    /// Linearly cast moving shape B against fixed shape A to find the hit point, normal, and translation
+    /// fraction.
+    /// </summary>
+    /// <remarks>
+    /// <para>Initially touching shapes return a zero fraction.</para>
+    /// <para>The query runs entirely in frame A: <see cref="RelativeShapeCastInput.Transform"/> is B's pose in A, <see cref="RelativeShapeCastInput.TranslationB"/> is in A, and the returned point and normal are in A.</para>
+    /// </remarks>
+    /// <param name="input">Shape proxies, relative pose or world transforms, translation, maximum fraction, and encroachment option.</param>
+    /// <returns>Hit state, point, normal, translation fraction, and iteration count.</returns>
+    public static CastOutput CastShape(in RelativeShapeCastInput input) => b2CastShape(input);
+
+    /// <summary>
+    /// Linearly cast moving shape B against fixed shape A to find the hit point, normal, and translation
+    /// fraction.
+    /// </summary>
+    /// <remarks>
+    /// <para>Initially touching shapes return a zero fraction.</para>
+    /// <para>This compatibility overload accepts two world transforms and converts the hit point and normal back to world coordinates. Prefer <see cref="CastShape(in RelativeShapeCastInput)"/> with <see cref="RelativeShapeCastInput"/>.</para>
+    /// </remarks>
+    /// <param name="input">Shape proxies, relative pose or world transforms, translation, maximum fraction, and encroachment option.</param>
+    /// <returns>Hit state, point, normal, translation fraction, and iteration count.</returns>
+    [Obsolete("Use CastShape with RelativeShapeCastInput; its result is in frame A.", false)]
+    public static CastOutput ShapeCast(in ShapeCastPairInput input)
+    {
+        RelativeShapeCastInput local = new() { ProxyA = input.ProxyA, ProxyB = input.ProxyB, Transform = RelativeTransform(input.TransformA, input.TransformB), TranslationB = InverseRotate(input.TransformA.Rotation, input.TranslationB), MaxFraction = input.MaxFraction, CanEncroach = input.CanEncroach };
+        return new CastOutput(CastShape(local), input.TransformA);
+    }
+
     /// <summary>
     /// Make a proxy for use in GJK and related functions.
     /// </summary>
@@ -125,17 +208,25 @@ public static partial class Core
     }
 
     /// <summary>
-    /// Length units per meter. By default 1.0 corresponds to 1 meter.
+    /// Get the current length units per meter.
     /// </summary>
-    public static unsafe float LengthUnitsPerMeter
+    /// <remarks>
+    /// <para>Box2D bases all length units on meters, but you may need different units for your game. You can set this value to use different units. This should be done at application startup and only modified once. Default value is 1. For example, if your game uses pixels for units you can use pixels for all length values sent to Box2D. There should be no extra cost. However, Box2D has some internal tolerances and thresholds that have been tuned for meters. By calling this function, Box2D is able to adjust those tolerances and thresholds to improve accuracy. A good rule of thumb is to pass the height of your player character to this function. So if your player character is 32 pixels high, then pass 32 to this function. Then you may confidently use pixels for all the length values sent to Box2D. All length values returned from Box2D will also be pixels because Box2D does not do any scaling internally. However, you are now on the hook for coming up with good values for gravity, density, and forces.</para>
+    /// <para>Warning: This must be modified before any calls to Box2D</para>
+    /// </remarks>
+    public static float LengthUnitsPerMeter
     {
         get => b2GetLengthUnitsPerMeter();
         set => b2SetLengthUnitsPerMeter(value);
     }
 
     /// <summary>
-    /// Assert function. This is called when an assertion fails.
+    /// Assert function.
     /// </summary>
+    /// <remarks>
+    /// <para>This is called when an assertion fails.</para>
+    /// </remarks>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int AssertFunction(string condition, string fileName, int lineNumber);
     
     internal static object? GetObjectAtPointer(nint ptr)
@@ -196,10 +287,10 @@ public static partial class Core
     private static GCHandle assertFunctionHandle;
         
     /// <summary>
-    /// Set assert function
+    /// Override the default assert function
     /// </summary>
     /// <param name="assertFcn">Pointer to the assert function</param>
-    public static unsafe void SetAssertFunction(AssertFunction assertFcn)
+    public static void SetAssertFunction(AssertFunction assertFcn)
     {
         if (assertFunctionHandle is { IsAllocated: true }) // free
         {
@@ -209,7 +300,7 @@ public static partial class Core
             
         assertFunctionHandle = GCHandle.Alloc(assertFcn);
         var ptr = Marshal.GetFunctionPointerForDelegate(assertFcn);
-        b2SetAssertFcn(ptr);
+        b2SetAssertCallback(ptr);
     }
     
     internal static int Assert(string condition, string fileName, int lineNumber)
@@ -217,6 +308,12 @@ public static partial class Core
         Console.Error.WriteLine($"Box2D Assertion failed: {condition} in {fileName} at line {lineNumber}");
         return 0;
     }
+    private static LogCallback? logRoot;
+    /// <summary>
+    /// Override the default log function
+    /// </summary>
+    /// <param name="callback">Callback invoked for each query result.</param>
+    public static void SetLogCallback(LogCallback callback) { logRoot = callback; b2SetLogCallback(callback); }
 }
 
  

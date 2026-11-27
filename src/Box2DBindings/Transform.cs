@@ -23,8 +23,11 @@ public struct Transform : IEquatable<Transform>
     public Rotation Rotation;
     
     /// <summary>
-    /// The identity transform. This transform has no translation or rotation.
+    /// The identity transform.
     /// </summary>
+    /// <remarks>
+    /// <para>This transform has no translation or rotation.</para>
+    /// </remarks>
     public static readonly Transform Identity = new()
         {
             Position = Vec2.Zero,
@@ -41,7 +44,7 @@ public struct Transform : IEquatable<Transform>
     }
     
     /// <summary>
-    /// Returns a string representation of the transform.
+    /// Returns a string representation of this transform.
     /// </summary>
     public override string ToString()
     {

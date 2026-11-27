@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Box2D;
 
 /// <summary>
@@ -7,7 +9,7 @@ namespace Box2D;
 /// The worker index must correctly identify each worker in the user thread pool, expected in [0, workerCount).<br/>
 /// A worker must only exist on only one thread at a time and is analogous to the thread index.<br/>
 /// The task context is the context pointer sent from Box2D when it is enqueued.<br/>
-/// The startIndex and endIndex are expected in the range [0, itemCount) where itemCount is the argument to EnqueueTaskCallback
+/// The startIndex and endIndex are expected in the range [0, itemCount) where itemCount is the argument to <see cref="EnqueueTaskCallback"/>
 /// below. Box2D expects startIndex &lt; endIndex and will execute a loop like this:
 /// <code>
 /// for (int i = startIndex; i &lt; endIndex; ++i)<br/>
@@ -20,4 +22,5 @@ namespace Box2D;
 /// <param name="endIndex">The end index of the task</param>
 /// <param name="workerIndex">The worker index</param>
 /// <param name="taskContext">The task context</param>
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 public delegate void TaskCallback(int startIndex, int endIndex, uint workerIndex, nint taskContext);

@@ -19,7 +19,7 @@ public struct SimplexVertex
     public Vec2 WB;
 
     /// <summary>
-    /// wB - wA
+    /// <see cref="WB"/> - <see cref="WA"/>
     /// </summary>
     public Vec2 W;
 
@@ -29,12 +29,12 @@ public struct SimplexVertex
     public float A;
 
     /// <summary>
-    /// wA index
+    /// Index of <see cref="WA"/> in proxy A.
     /// </summary>
     public int IndexA;
 
     /// <summary>
-    /// wB index
+    /// Index of <see cref="WB"/> in proxy B.
     /// </summary>
     public int IndexB;
 }

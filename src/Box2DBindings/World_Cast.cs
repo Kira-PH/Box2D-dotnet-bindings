@@ -6,13 +6,13 @@ namespace Box2D;
 public partial class World
 {
 #region CallbackThunks
-    private static float CastResultThunk(Shape shape, Vec2 point, Vec2 normal, float fraction, nint ctx)
+    private static float CastResultThunk(Shape shape, Pos2 point, Vec2 normal, float fraction, nint ctx)
     {
         var callback = (CastResultCallback)GCHandle.FromIntPtr(ctx).Target!;
         return callback(shape, point, normal, fraction);
     }
     
-    private static unsafe float CastResultThunk<TContext>(Shape shape, Vec2 point, Vec2 normal, float fraction, nint ctx) where TContext : class
+    private static unsafe float CastResultThunk<TContext>(Shape shape, Pos2 point, Vec2 normal, float fraction, nint ctx) where TContext : class
     {
         var contextBuffer = (nint*)ctx;
         TContext contextObj = (TContext)GCHandle.FromIntPtr(contextBuffer[0]).Target!;
@@ -20,7 +20,7 @@ public partial class World
         return callback(shape, point, normal, fraction, contextObj);
     }
 
-    private static unsafe float CastResultRefThunk<TContext>(Shape shape, Vec2 point, Vec2 normal, float fraction, nint ctx) where TContext : unmanaged
+    private static unsafe float CastResultRefThunk<TContext>(Shape shape, Pos2 point, Vec2 normal, float fraction, nint ctx) where TContext : unmanaged
     {
         var contextBuffer = (nint*)ctx;
         ref TContext contextObj = ref *(TContext*)contextBuffer[0];
@@ -77,21 +77,25 @@ public partial class World
 #region RayCastClosest
 
     /// <summary>
-    /// Cast a ray into the world to collect the closest hit. This is a convenience function. Ignores initial overlap.
+    /// Cast a ray into this world to collect the closest hit.
     /// </summary>
+    /// <remarks>
+    /// <para>This is a convenience function.</para>
+    /// <para>Ignores initial overlap.</para>
+    /// <para>This is less general than <see cref="CastRay(Pos2, Vec2, QueryFilter, CastResultCallback)"/> and does not allow for custom filtering.</para>
+    /// </remarks>
     /// <param name="origin">The start point of the ray</param>
     /// <param name="translation">The translation of the ray from the start point to the end point</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <returns>The ray result</returns>
-    /// <remarks>This is less general than b2World_CastRay() and does not allow for custom filtering</remarks>
-    public unsafe RayResult CastRayClosest(Vec2 origin, Vec2 translation, QueryFilter filter) => b2World_CastRayClosest(id, origin, translation, filter);
+    public RayResult CastRayClosest(Pos2 origin, Vec2 translation, QueryFilter filter) => b2World_CastRayClosest(id, origin, translation, filter);
 
 #endregion
 
 #region CastRay
 
     /// <summary>
-    /// Cast a ray into the world to collect shapes in the path of the ray.
+    /// Cast a ray into this world to collect shapes in the path of the ray.
     /// </summary>
     /// <param name="origin">The start point of the ray</param>
     /// <param name="translation">The translation of the ray from the start point to the end point</param>
@@ -100,7 +104,8 @@ public partial class World
     /// <param name="context">A user context that is passed along to the callback function</param>
     /// <returns>Traversal performance counters</returns>
     /// <remarks>Your callback function controls whether you get the closest point, any point, or n-points. The ray-cast ignores shapes that contain the starting point. The callback function may receive shapes in any order</remarks>
-    public unsafe TreeStats CastRay<TContext>(Vec2 origin, Vec2 translation, QueryFilter filter, CastResultCallback<TContext> callback, TContext context) where TContext : class
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
+    public unsafe TreeStats CastRay<TContext>(Pos2 origin, Vec2 translation, QueryFilter filter, CastResultCallback<TContext> callback, TContext context) where TContext : class
     {
         nint* contextBuffer = stackalloc nint[2];
         contextBuffer[0] = GCHandle.ToIntPtr(GCHandle.Alloc(context));
@@ -117,16 +122,21 @@ public partial class World
     }
 
     /// <summary>
-    /// Cast a ray into the world to collect shapes in the path of the ray.
+    /// Cast a ray into this world to collect shapes in the path of the ray.
     /// </summary>
+    /// <remarks>
+    /// <para>Your callback function controls whether you get the closest point, any point, or n-points.</para>
+    /// <para>Note: The callback function may receive shapes in any order</para>
+    /// <para>The ray-cast ignores shapes that contain the starting point.</para>
+    /// </remarks>
     /// <param name="origin">The start point of the ray</param>
     /// <param name="translation">The translation of the ray from the start point to the end point</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
     /// <param name="context">A user context that is passed along to the callback function</param>
-    /// <returns>Traversal performance counters</returns>
-    /// <remarks>Your callback function controls whether you get the closest point, any point, or n-points. The ray-cast ignores shapes that contain the starting point. The callback function may receive shapes in any order</remarks>
-    public unsafe TreeStats CastRay<TContext>(Vec2 origin, Vec2 translation, QueryFilter filter, CastResultRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
+    /// <returns>traversal performance counters</returns>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
+    public unsafe TreeStats CastRay<TContext>(Pos2 origin, Vec2 translation, QueryFilter filter, CastResultRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
     {
         fixed (TContext* contextPtr = &context)
         {
@@ -145,16 +155,19 @@ public partial class World
     }
     
     /// <summary>
-    /// Cast a ray into the world to collect shapes in the path of the ray.
+    /// Cast a ray into this world to collect shapes in the path of the ray.
     /// </summary>
+    /// <remarks>
+    /// <para>Your callback function controls whether you get the closest point, any point, or n-points.</para>
+    /// <para>Note: The callback function may receive shapes in any order</para>
+    /// <para>Your callback function controls whether you get the closest point, any point, or n-points.<br/> /// <i>Note: The callback function may receive shapes in any order</i></para>
+    /// </remarks>
     /// <param name="origin">The start point of the ray</param>
     /// <param name="translation">The translation of the ray from the start point to the end point</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
-    /// <returns>Traversal performance counters</returns>
-    /// <remarks>Your callback function controls whether you get the closest point, any point, or n-points.<br/>
-    /// <i>Note: The callback function may receive shapes in any order</i></remarks>
-    public TreeStats CastRay(Vec2 origin, Vec2 translation, QueryFilter filter, CastResultCallback callback)
+    /// <returns>traversal performance counters</returns>
+    public TreeStats CastRay(Pos2 origin, Vec2 translation, QueryFilter filter, CastResultCallback callback)
     {
         nint contextBuffer = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
         try
@@ -168,17 +181,20 @@ public partial class World
     }
 
     /// <summary>
-    /// Cast a ray into the world to collect shapes in the path of the ray.
+    /// Cast a ray into this world to collect shapes in the path of the ray.
     /// </summary>
+    /// <remarks>
+    /// <para>Your callback function controls whether you get the closest point, any point, or n-points.</para>
+    /// <para>Note: The callback function may receive shapes in any order</para>
+    /// <para>Your callback function controls whether you get the closest point, any point, or n-points.<br/> /// <i>Note: The callback function may receive shapes in any order</i></para>
+    /// </remarks>
     /// <param name="origin">The start point of the ray</param>
     /// <param name="translation">The translation of the ray from the start point to the end point</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
-    /// /// <param name="context">A user context that is passed along to the callback function</param>
-    /// <returns>Traversal performance counters</returns>
-    /// <remarks>Your callback function controls whether you get the closest point, any point, or n-points.<br/>
-    /// <i>Note: The callback function may receive shapes in any order</i></remarks>
-    public unsafe TreeStats CastRay(Vec2 origin, Vec2 translation, QueryFilter filter, CastResultNintCallback callback, nint context)
+    /// <param name="context">A user context that is passed along to the callback function</param>
+    /// <returns>traversal performance counters</returns>
+    public TreeStats CastRay(Pos2 origin, Vec2 translation, QueryFilter filter, CastResultNintCallback callback, nint context)
     {
         return b2World_CastRay(id, origin, translation, filter, callback, context);
     }
@@ -188,13 +204,18 @@ public partial class World
 #region CastShape
 
     /// <summary>
-    /// Cast a shape through the world. Similar to a cast ray except that a shape is cast instead of a point.
+    /// Cast a shape through this world.
     /// </summary>
+    /// <remarks>
+    /// <para>Similar to a cast ray except that a shape is cast instead of a point.</para>
+    /// </remarks>
     /// <param name="proxy">The shape proxy</param>
     /// <param name="translation">The translation of the shape from the start point to the end point</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
     /// <param name="context">A user context that is passed along to the callback function</param>
+    /// <returns>Broad-phase traversal statistics, including node and leaf visits.</returns>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public unsafe TreeStats CastShape<TContext>(in ShapeProxy proxy, Vec2 translation, QueryFilter filter, CastResultCallback<TContext> callback, TContext context) where TContext : class
     {
         nint* contextBuffer = stackalloc nint[2];
@@ -212,13 +233,18 @@ public partial class World
     }
 
     /// <summary>
-    /// Cast a shape through the world. Similar to a cast ray except that a shape is cast instead of a point.
+    /// Cast a shape through this world.
     /// </summary>
+    /// <remarks>
+    /// <para>Similar to a cast ray except that a shape is cast instead of a point.</para>
+    /// </remarks>
     /// <param name="proxy">The shape proxy</param>
     /// <param name="translation">The translation of the shape from the start point to the end point</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
     /// <param name="context">A user context that is passed along to the callback function</param>
+    /// <returns>Broad-phase traversal statistics, including node and leaf visits.</returns>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public unsafe TreeStats CastShape<TContext>(in ShapeProxy proxy, Vec2 translation, QueryFilter filter, CastResultRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
     {
         fixed (TContext* contextPtr = &context)
@@ -238,12 +264,16 @@ public partial class World
     }
     
     /// <summary>
-    /// Cast a shape through the world. Similar to a cast ray except that a shape is cast instead of a point.
+    /// Cast a shape through this world.
     /// </summary>
+    /// <remarks>
+    /// <para>Similar to a cast ray except that a shape is cast instead of a point.</para>
+    /// </remarks>
     /// <param name="proxy">The shape proxy</param>
     /// <param name="translation">The translation of the shape from the start point to the end point</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
+    /// <returns>Broad-phase traversal statistics, including node and leaf visits.</returns>
     public TreeStats CastShape(in ShapeProxy proxy, Vec2 translation, QueryFilter filter, CastResultCallback callback)
     {
         nint contextBuffer = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
@@ -258,13 +288,17 @@ public partial class World
     }
 
     /// <summary>
-    /// Cast a shape through the world. Similar to a cast ray except that a shape is cast instead of a point.
+    /// Cast a shape through this world.
     /// </summary>
+    /// <remarks>
+    /// <para>Similar to a cast ray except that a shape is cast instead of a point.</para>
+    /// </remarks>
     /// <param name="proxy">The shape proxy</param>
     /// <param name="translation">The translation of the shape from the start point to the end point</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
     /// <param name="context">A user context that is passed along to the callback function</param>
+    /// <returns>Broad-phase traversal statistics, including node and leaf visits.</returns>
     public TreeStats CastShape(in ShapeProxy proxy, Vec2 translation, QueryFilter filter, CastResultNintCallback callback, nint context)
     {
         return b2World_CastShape(id, in proxy, translation, filter, callback, context);
@@ -275,13 +309,19 @@ public partial class World
 #region CastMover
 
     /// <summary>
-    /// Cast a capsule mover through the world. This is a special shape cast that handles sliding along other shapes while reducing clipping.
+    /// Cast a capsule mover through this world.
     /// </summary>
+    /// <remarks>
+    /// <para>This is a special shape cast that handles sliding along other shapes while reducing clipping.</para>
+    /// <para>The mover capsule is relative to the origin.</para>
+    /// <para>Near the origin pass <see cref="Vec2.Zero"/> and a world capsule.</para>
+    /// <para>Returns the translation fraction at the first hit.</para>
+    /// </remarks>
     /// <param name="mover">The capsule mover</param>
     /// <param name="translation">The translation of the capsule from the start point to the end point</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <returns>The fraction of the translation that was completed before a collision occurred</returns>
-    public unsafe float CastMover(in Capsule mover, Vec2 translation, QueryFilter filter) =>
+    public float CastMover(in Capsule mover, Vec2 translation, QueryFilter filter) =>
         b2World_CastMover(id, in mover, translation, filter);
 
 #endregion
@@ -289,12 +329,16 @@ public partial class World
 #region CollideMover
 
     /// <summary>
-    /// Collide a capsule mover with the world, gathering collision planes that can be fed to b2SolvePlanes. Useful for kinematic character movement.
+    /// Collide a capsule mover with this world, gathering collision planes that can be fed to <see cref="Mover.SolvePlanes(in Vec2, CollisionPlane[])"/>.
     /// </summary>
+    /// <remarks>
+    /// <para>Useful for kinematic character movement.</para>
+    /// </remarks>
     /// <param name="mover">The capsule mover</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
     /// <param name="context">A user context that is passed along to the callback function</param>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public unsafe void CollideMover<TContext>(in Capsule mover, QueryFilter filter, PlaneResultCallback<TContext> callback, TContext context) where TContext : class
     {
         nint* contextBuffer = stackalloc nint[2];
@@ -313,12 +357,16 @@ public partial class World
     }
     
     /// <summary>
-    /// Collide a capsule mover with the world, gathering collision planes that can be fed to b2SolvePlanes. Useful for kinematic character movement.
+    /// Collide a capsule mover with this world, gathering collision planes that can be fed to <see cref="Mover.SolvePlanes(in Vec2, CollisionPlane[])"/>.
     /// </summary>
+    /// <remarks>
+    /// <para>Useful for kinematic character movement.</para>
+    /// </remarks>
     /// <param name="mover">The capsule mover</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
     /// <param name="context">A user context that is passed along to the callback function</param>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public unsafe void CollideMover<TContext>(in Capsule mover, QueryFilter filter, PlaneResultRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
     {
         fixed (TContext* contextPtr = &context)
@@ -338,8 +386,11 @@ public partial class World
     }
 
     /// <summary>
-    /// Collide a capsule mover with the world, gathering collision planes that can be fed to b2SolvePlanes. Useful for kinematic character movement.
+    /// Collide a capsule mover with this world, gathering collision planes that can be fed to <see cref="Mover.SolvePlanes(in Vec2, CollisionPlane[])"/>.
     /// </summary>
+    /// <remarks>
+    /// <para>Useful for kinematic character movement.</para>
+    /// </remarks>
     /// <param name="mover">The capsule mover</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
@@ -357,8 +408,11 @@ public partial class World
     }
 
     /// <summary>
-    /// Collide a capsule mover with the world, gathering collision planes that can be fed to b2SolvePlanes. Useful for kinematic character movement.
+    /// Collide a capsule mover with this world, gathering collision planes that can be fed to <see cref="Mover.SolvePlanes(in Vec2, CollisionPlane[])"/>.
     /// </summary>
+    /// <remarks>
+    /// <para>Useful for kinematic character movement.</para>
+    /// </remarks>
     /// <param name="mover">The capsule mover</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
@@ -371,12 +425,14 @@ public partial class World
 #region OverlapAABB
 
     /// <summary>
-    /// Overlap test for all shapes that *potentially* overlap the provided AABB
+    /// Overlap test for all shapes in this world that *potentially* overlap the provided <see cref="AABB"/>
     /// </summary>
-    /// <param name="aabb">The AABB</param>
+    /// <param name="aabb">The <see cref="AABB"/></param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
     /// <param name="context">The context</param>
+    /// <returns>Broad-phase traversal statistics, including node and leaf visits.</returns>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public unsafe TreeStats OverlapAABB<TContext>(AABB aabb, QueryFilter filter, OverlapResultCallback<TContext> callback, TContext context) where TContext : class
     {
         nint* contextBuffer = stackalloc nint[2];
@@ -395,12 +451,14 @@ public partial class World
     }
 
     /// <summary>
-    /// Overlap test for all shapes that *potentially* overlap the provided AABB
+    /// Overlap test for all shapes in this world that *potentially* overlap the provided <see cref="AABB"/>
     /// </summary>
-    /// <param name="aabb">The AABB</param>
+    /// <param name="aabb">The <see cref="AABB"/></param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
     /// <param name="context">The context</param>
+    /// <returns>Broad-phase traversal statistics, including node and leaf visits.</returns>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public unsafe TreeStats OverlapAABB<TContext>(AABB aabb, QueryFilter filter, OverlapResultRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
     {
         fixed (TContext* contextPtr = &context)
@@ -420,11 +478,12 @@ public partial class World
     }
     
     /// <summary>
-    /// Overlap test for all shapes that *potentially* overlap the provided AABB
+    /// Overlap test for all shapes in this world that *potentially* overlap the provided <see cref="AABB"/>
     /// </summary>
-    /// <param name="aabb">The AABB</param>
+    /// <param name="aabb">The <see cref="AABB"/></param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
+    /// <returns>Broad-phase traversal statistics, including node and leaf visits.</returns>
     public TreeStats OverlapAABB(AABB aabb, QueryFilter filter, ref OverlapResultCallback callback)
     {
         nint contextBuffer = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
@@ -440,12 +499,13 @@ public partial class World
     }
 
     /// <summary>
-    /// Overlap test for all shapes that *potentially* overlap the provided AABB
+    /// Overlap test for all shapes in this world that *potentially* overlap the provided <see cref="AABB"/>
     /// </summary>
-    /// <param name="aabb">The AABB</param>
+    /// <param name="aabb">The <see cref="AABB"/></param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
     /// <param name="context">The context</param>
+    /// <returns>Broad-phase traversal statistics, including node and leaf visits.</returns>
     public TreeStats OverlapAABB(AABB aabb, QueryFilter filter, OverlapResultNintCallback callback, nint context)
     {
         return b2World_OverlapAABB(id, aabb, filter, callback, context);
@@ -456,12 +516,14 @@ public partial class World
 #region OverlapShape
 
     /// <summary>
-    /// Overlap test for all shapes that overlap the provided shape proxy
+    /// Overlap test for all shapes in this world that overlap the provided shape proxy
     /// </summary>
     /// <param name="proxy">The shape proxy</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
     /// <param name="context">The context</param>
+    /// <returns>Broad-phase traversal statistics, including node and leaf visits.</returns>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public unsafe TreeStats OverlapShape<TContext>(in ShapeProxy proxy, QueryFilter filter, OverlapResultCallback<TContext> callback, TContext context) where TContext : class
     {
         nint* contextBuffer = stackalloc nint[2];
@@ -479,12 +541,14 @@ public partial class World
     }
     
     /// <summary>
-    /// Overlap test for all shapes that overlap the provided shape proxy
+    /// Overlap test for all shapes in this world that overlap the provided shape proxy
     /// </summary>
     /// <param name="proxy">The shape proxy</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
     /// <param name="context">The context</param>
+    /// <returns>Broad-phase traversal statistics, including node and leaf visits.</returns>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public unsafe TreeStats OverlapShape<TContext>(in ShapeProxy proxy, QueryFilter filter, OverlapResultRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
     {
         fixed (TContext* contextPtr = &context)
@@ -504,23 +568,26 @@ public partial class World
     }
 
     /// <summary>
-    /// Overlap test for all shapes that overlap the provided shape proxy
+    /// Overlap test for all shapes in this world that overlap the provided shape proxy
     /// </summary>
     /// <param name="proxy">The shape proxy</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
     /// <param name="context">The context</param>
+    /// <returns>Broad-phase traversal statistics, including node and leaf visits.</returns>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public TreeStats OverlapShape<TContext>(in ShapeProxy proxy, QueryFilter filter, OverlapResultNintCallback callback, nint context)
     {
         return b2World_OverlapShape(id, in proxy, filter, callback, context);
     }
 
     /// <summary>
-    /// Overlap test for all shapes that overlap the provided shape proxy
+    /// Overlap test for all shapes in this world that overlap the provided shape proxy
     /// </summary>
     /// <param name="proxy">The shape proxy</param>
     /// <param name="filter">Contains bit flags to filter unwanted shapes from the results</param>
     /// <param name="callback">A user implemented callback function</param>
+    /// <returns>Broad-phase traversal statistics, including node and leaf visits.</returns>
     public TreeStats OverlapShape(in ShapeProxy proxy, QueryFilter filter, OverlapResultCallback callback)
     {
         nint contextBuffer = GCHandle.ToIntPtr(GCHandle.Alloc(callback));

@@ -1,6 +1,5 @@
 using JetBrains.Annotations;
 using System;
-using System.Runtime.InteropServices;
 
 namespace Box2D;
 
@@ -17,17 +16,15 @@ public partial class Joint
         this.id = id;
     }
 
-    internal static unsafe Joint GetJoint(JointId id)
+    internal static Joint GetJoint(JointId id)
     {
-        JointType t = b2Joint_GetType(id);
+        JointType t = GetManagedJointType(id);
         switch (t)
         {
             case JointType.Distance:
                 return new DistanceJoint(id);
             case JointType.Motor:
                 return new MotorJoint(id);
-            case JointType.Mouse:
-                return new MouseJoint(id);
             case JointType.Prismatic:
                 return new PrismaticJoint(id);
             case JointType.Revolute:
@@ -38,6 +35,8 @@ public partial class Joint
                 return new WheelJoint(id);
             case JointType.Filter:
                 return new(id);
+            case JointType.Mover: return new MoverJoint(id);
+            case JointType.Pogo: return new PogoJoint(id);
             default:
                 throw new NotSupportedException($"Joint type {t} is not supported");
 
@@ -45,9 +44,9 @@ public partial class Joint
     }
     
     /// <summary>
-    /// Destroys this joint
+    /// <see cref="Destroy"/> this joint.
     /// </summary>
-    public unsafe void Destroy()
+    public void Destroy()
     {
         if (!Valid) return;
         nint userDataPtr = b2Joint_GetUserData(id);
@@ -58,39 +57,42 @@ public partial class Joint
     }
 
     /// <summary>
-    /// Checks if this joint is valid
+    /// Joint identifier validation.
     /// </summary>
-    /// <returns>true if this joint is valid</returns>
-    /// <remarks>Provides validation for up to 64K allocations</remarks>
-    public unsafe bool Valid => b2Joint_IsValid(id) != 0;
+    /// <remarks>
+    /// <para>Provides validation for up to 64K allocations.</para>
+    /// </remarks>
+    public bool Valid => b2Joint_IsValid(id) != 0;
 
     /// <summary>
-    /// Gets the joint type
+    /// Managed joint kind corresponding to this native joint.
     /// </summary>
-    /// <returns>The joint type</returns>
-    public unsafe JointType Type => Valid ? b2Joint_GetType(id) : throw new InvalidOperationException("Joint is not valid");
+    /// <remarks>
+    /// <para>Managed enum values preserve the earlier binding's numeric assignments; Box2D 3.2 native enum values are translated at the boundary. Do not pass these numeric values directly to native code.</para>
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The joint is invalid.</exception>
+    public JointType Type => Valid ? GetManagedJointType(id) : throw new InvalidOperationException("Joint is not valid");
 
     /// <summary>
-    /// Gets body A on this joint
+    /// Get body A id on this joint
     /// </summary>
-    /// <returns>The body A on this joint</returns>
-    public unsafe Body BodyA => Valid ? b2Joint_GetBodyA(id) : throw new InvalidOperationException("Joint is not valid");
+    public Body BodyA => Valid ? b2Joint_GetBodyA(id) : throw new InvalidOperationException("Joint is not valid");
 
     /// <summary>
-    /// Gets body B on this joint
+    /// Get body B id on this joint
     /// </summary>
-    /// <returns>The body B on this joint</returns>
-    public unsafe Body BodyB => Valid ? b2Joint_GetBodyB(id) : throw new InvalidOperationException("Joint is not valid");
+    public Body BodyB => Valid ? b2Joint_GetBodyB(id) : throw new InvalidOperationException("Joint is not valid");
 
     /// <summary>
-    /// Gets the world that owns this joint
+    /// Get the world that owns this joint
     /// </summary>
-    public unsafe World World => Valid ? World.GetWorld(b2Joint_GetWorld(id)) : throw new InvalidOperationException("Joint is not valid");
+    public World World => Valid ? World.GetWorld(b2Joint_GetWorld(id)) : throw new InvalidOperationException("Joint is not valid");
 
     /// <summary>
     /// The local anchor on body A
     /// </summary>
-    public unsafe Vec2 LocalAnchorA
+    [Obsolete("Use LocalFrameA.Position instead.", false)]
+    public Vec2 LocalAnchorA
     {
         get => Valid ? b2Joint_GetLocalAnchorA(id) : throw new InvalidOperationException("Joint is not valid");
         set
@@ -104,7 +106,8 @@ public partial class Joint
     /// <summary>
     /// The local anchor on body B
     /// </summary>
-    public unsafe Vec2 LocalAnchorB
+    [Obsolete("Use LocalFrameB.Position instead.", false)]
+    public Vec2 LocalAnchorB
     {
         get => Valid ? b2Joint_GetLocalAnchorB(id) : throw new InvalidOperationException("Joint is not valid");
         set
@@ -116,9 +119,9 @@ public partial class Joint
     }
 
     /// <summary>
-    /// Set this flag to true if the attached bodies should collide
+    /// Whether collision is allowed between the connected bodies.
     /// </summary>
-    public unsafe bool CollideConnected
+    public bool CollideConnected
     {
         get => Valid ? b2Joint_GetCollideConnected(id) != 0 : throw new InvalidOperationException("Joint is not valid");
         set
@@ -130,9 +133,12 @@ public partial class Joint
     }
 
     /// <summary>
-    /// The user data object for this joint.
+    /// Application-defined managed data associated with this joint.
     /// </summary>
-    public unsafe object? UserData
+    /// <remarks>
+    /// <para>The binding stores a managed handle in native user data. Assign null to clear it. Do not replace that native pointer outside the binding or treat it as an ordinary unmanaged context.</para>
+    /// </remarks>
+    public object? UserData
     {
         get => Valid ? GetObjectAtPointer(b2Joint_GetUserData, id) : throw new InvalidOperationException("Joint is not valid");
         set
@@ -144,40 +150,50 @@ public partial class Joint
     }
 
     /// <summary>
-    /// Wakes the bodies connected to this joint
+    /// Wake the bodies connected to this joint
     /// </summary>
-    public unsafe void WakeBodies() => b2Joint_WakeBodies(id);
+    public void WakeBodies() => b2Joint_WakeBodies(id);
 
     /// <summary>
-    /// Gets the current constraint force for this joint
+    /// Get the current constraint force for this joint.
     /// </summary>
-    /// <returns>The current constraint force for this joint</returns>
-    /// <remarks>Usually in Newtons</remarks>
-    public unsafe Vec2 ConstraintForce => Valid ? b2Joint_GetConstraintForce(id) : throw new InvalidOperationException("Joint is not valid");
+    /// <remarks>
+    /// <para>Usually in Newtons.</para>
+    /// </remarks>
+    public Vec2 ConstraintForce => Valid ? b2Joint_GetConstraintForce(id) : throw new InvalidOperationException("Joint is not valid");
 
     /// <summary>
-    /// Gets the current constraint torque for this joint
+    /// Get the current constraint torque for this joint.
     /// </summary>
-    /// <returns>The current constraint torque for this joint</returns>
-    /// <remarks>Usually in Newton * meters</remarks>
-    public unsafe float ConstraintTorque => Valid ? b2Joint_GetConstraintTorque(id) : throw new InvalidOperationException("Joint is not valid");
+    /// <remarks>
+    /// <para>Usually in Newton * meters.</para>
+    /// </remarks>
+    public float ConstraintTorque => Valid ? b2Joint_GetConstraintTorque(id) : throw new InvalidOperationException("Joint is not valid");
 
     /// <summary>
-    /// Gets the current linear separation error for this joint
+    /// Get the current linear separation error for this joint.
     /// </summary>
-    /// <remarks>Does not consider admissible movement. Usually in meters.</remarks>
-    public unsafe float LinearSeparation => Valid ? b2Joint_GetLinearSeparation(id) : throw new InvalidOperationException("Joint is not valid");
+    /// <remarks>
+    /// <para>Does not consider admissible movement.</para>
+    /// <para>Usually in meters.</para>
+    /// </remarks>
+    public float LinearSeparation => Valid ? b2Joint_GetLinearSeparation(id) : throw new InvalidOperationException("Joint is not valid");
 
     /// <summary>
-    /// Gets the current angular separation error for this joint
+    /// Get the current angular separation error for this joint.
     /// </summary>
-    /// <remarks>Does not consider admissible movement. Usually in meters.</remarks>
-    public unsafe float AngularSeparation => Valid ? b2Joint_GetAngularSeparation(id) : throw new InvalidOperationException("Joint is not valid");
+    /// <remarks>
+    /// <para>Does not consider admissible movement.</para>
+    /// <para>Radians.</para>
+    /// <para>Usually in meters.</para>
+    /// </remarks>
+    public float AngularSeparation => Valid ? b2Joint_GetAngularSeparation(id) : throw new InvalidOperationException("Joint is not valid");
 
     /// <summary>
     /// The reference angle in radians for joints that support it.
     /// </summary>
-    public unsafe float ReferenceAngle
+    [Obsolete("Use LocalFrameA.Rotation and LocalFrameB.Rotation instead.", false)]
+    public float ReferenceAngle
     {
         get => Valid ? b2Joint_GetReferenceAngle(id) : throw new InvalidOperationException("Joint is not valid");
         set
@@ -192,7 +208,8 @@ public partial class Joint
     /// <summary>
     /// The local axis on body A for joints that support it.
     /// </summary>
-    public unsafe Vec2 LocalAxisA
+    [Obsolete("Use LocalFrameA.Rotation instead.", false)]
+    public Vec2 LocalAxisA
     {
         get => Valid ? b2Joint_GetLocalAxisA(id) : throw new InvalidOperationException("Joint is not valid");
         set
@@ -204,10 +221,12 @@ public partial class Joint
     }
 
     /// <summary>
-    /// Gets or sets the joint constraint tuning in Hertz and damping ratio. Advanced feature.
+    /// Advanced tuning for this joint's constraints: frequency in cycles per second and a non-dimensional damping ratio.
     /// </summary>
-    /// <exception cref="InvalidOperationException">If the joint is not valid</exception>
-    public unsafe (float hertz, float dampingRatio) ConstraintTuning
+    /// <remarks>
+    /// <para>This controls the native joint constraint solver. Set the pair together when changing solver tuning.</para>
+    /// </remarks>
+    public (float hertz, float dampingRatio) ConstraintTuning
     {
         get 
         {
@@ -224,4 +243,20 @@ public partial class Joint
         }
     }
     
+    /// <summary>
+    /// Get the local frame on bodyA
+    /// </summary>
+    public Transform LocalFrameA { get => b2Joint_GetLocalFrameA(id); set => b2Joint_SetLocalFrameA(id, value); }
+    /// <summary>
+    /// Get the local frame on bodyB
+    /// </summary>
+    public Transform LocalFrameB { get => b2Joint_GetLocalFrameB(id); set => b2Joint_SetLocalFrameB(id, value); }
+    /// <summary>
+    /// Get the force threshold for joint events (Newtons)
+    /// </summary>
+    public float ForceThreshold { get => b2Joint_GetForceThreshold(id); set => b2Joint_SetForceThreshold(id, value); }
+    /// <summary>
+    /// Get the torque threshold for joint events (N-m)
+    /// </summary>
+    public float TorqueThreshold { get => b2Joint_GetTorqueThreshold(id); set => b2Joint_SetTorqueThreshold(id, value); }
 }

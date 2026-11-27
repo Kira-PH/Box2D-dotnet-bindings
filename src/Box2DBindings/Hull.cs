@@ -5,10 +5,11 @@ using System.Runtime.InteropServices;
 namespace Box2D;
 
 /// <summary>
-/// A convex hull. Used to create convex polygons.
+/// A convex hull.
 /// </summary>
 /// <remarks>
-/// <b>Warning: Do not modify these values directly, instead use <see cref="M:Box2D.Hull.Compute(System.ReadOnlySpan{Box2D.Vec2})"/></b>
+/// <para>Used to create convex polygons.</para>
+/// <para><b>Warning: Do not modify these values directly, instead use <see cref="Hull.Compute"/></b></para>
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
 [PublicAPI]
@@ -17,20 +18,20 @@ public ref struct Hull
 #if NET5_0_OR_GREATER
     private static unsafe Hull b2ComputeHull(Vec2* points, int count) => b2ComputeHullFunction.Pointer(points, count);
 
-    private static unsafe class b2ComputeHullFunction
+    private static class b2ComputeHullFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<Vec2*, int, Hull> Pointer =
             (delegate* unmanaged[Cdecl]<Vec2*, int, Hull>)NativeInterop.GetExport("b2ComputeHull");
     }
 #else
     [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeHull", ExactSpelling = true)]
-    private static extern unsafe Hull b2ComputeHull(Vec2* points, int count);
+    private static extern Hull b2ComputeHull(Vec2* points, int count);
 #endif
 
 #if NET5_0_OR_GREATER
     private static unsafe byte b2ValidateHull(in Hull hull) => b2ValidateHullFunction.Pointer(hull);
 
-    private static unsafe class b2ValidateHullFunction
+    private static class b2ValidateHullFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<in Hull, byte> Pointer =
             (delegate* unmanaged[Cdecl]<in Hull, byte>)NativeInterop.GetExport("b2ValidateHull");
@@ -40,18 +41,19 @@ public ref struct Hull
     private static extern byte b2ValidateHull(in Hull hull);
 #endif
     
-    private unsafe fixed float points[MAX_POLYGON_VERTICES * 2];
+    private fixed float points[MAX_POLYGON_VERTICES * 2];
 
     private int count;
     
     /// <summary>
-    /// Computes a hull from a set of points. This is a copy constructor.
+    /// Computes a hull from a set of points.
     /// </summary>
     /// <param name="points">
     /// The points to compute the hull from
     /// </param>
     /// <remarks>
-    /// This is a copy constructor. The hull will be computed and stored in this instance.
+    /// <para>This is a copy constructor.</para>
+    /// <para>The hull will be computed and stored in this instance.</para>
     /// </remarks>
     public Hull(Span<Vec2> points)
     {
@@ -59,7 +61,7 @@ public ref struct Hull
     }
     
     /// <summary>
-    /// The final points of the hull
+    /// The final points of this hull
     /// </summary>
     public unsafe ReadOnlySpan<Vec2> Points
     {
@@ -99,13 +101,12 @@ public ref struct Hull
     }
     
     /// <summary>
-    /// Determines if this hull is valid. Checks for:
-    /// <ul>
-    /// <li>convexity</li>
-    /// <li>collinear points</li>
-    /// </ul>
-    /// This is expensive and should not be called at runtime.
+    /// This determines if this hull is valid.
     /// </summary>
+    /// <remarks>
+    /// <para>Checks for: - convexity - collinear points This is expensive and should not be called at runtime.</para>
+    /// <para>This is not obsolete, but is expensive and should not be called at runtime</para>
+    /// </remarks>
     [Obsolete("This is not obsolete, but is expensive and should not be called at runtime")]
-    public unsafe bool Valid => b2ValidateHull(in this) != 0;
+    public bool Valid => b2ValidateHull(in this) != 0;
 }

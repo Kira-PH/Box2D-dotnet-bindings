@@ -16,7 +16,7 @@ public sealed class DebugDrawGeneric<TContext> : DebugDraw where TContext : clas
     internal override ref DebugDrawInternal Internal => ref @internal;
 
     /// <summary>
-    /// Constructor for DebugDrawGeneric.
+    /// Constructor for <see cref="DebugDrawGeneric{TContext}"/>.
     /// </summary>
     /// <param name="context">The context object to be passed to the callback functions.</param>
     public DebugDrawGeneric(TContext context)
@@ -116,8 +116,11 @@ public sealed class DebugDrawGeneric<TContext> : DebugDraw where TContext : clas
     }
 
     /// <summary>
-    /// Callback function to draw a transform. Choose your own length scale.
+    /// Callback function to draw a transform.
     /// </summary>
+    /// <remarks>
+    /// <para>Choose your own length scale.</para>
+    /// </remarks>
     public DrawTransformDelegate<TContext> DrawTransform
     {
         set

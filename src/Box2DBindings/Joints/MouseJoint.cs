@@ -1,5 +1,5 @@
 using JetBrains.Annotations;
-using System.Runtime.InteropServices;
+using System;
 
 namespace Box2D;
 
@@ -8,6 +8,7 @@ namespace Box2D;
 /// the user moves a rigid body with a cursor.
 /// </summary>
 [PublicAPI]
+[Obsolete("Mouse joints were removed in Box2D 3.2. Use MotorJointDef.Create() with linear spring settings and local frames.", true)]
 public sealed partial class MouseJoint:Joint
 {
 
@@ -17,7 +18,7 @@ public sealed partial class MouseJoint:Joint
     /// <summary>
     /// The target point on this mouse joint
     /// </summary>
-    public unsafe Vec2 Target
+    public Vec2 Target
     {
         get => b2MouseJoint_GetTarget(id);
         set => b2MouseJoint_SetTarget(id, value);
@@ -26,7 +27,7 @@ public sealed partial class MouseJoint:Joint
     /// <summary>
     /// The spring frequency on this mouse joint
     /// </summary>
-    public unsafe float SpringHertz
+    public float SpringHertz
     {
         get => b2MouseJoint_GetSpringHertz(id);
         set => b2MouseJoint_SetSpringHertz(id, value);
@@ -34,7 +35,7 @@ public sealed partial class MouseJoint:Joint
     /// <summary>
     /// The spring damping ratio on this mouse joint
     /// </summary>
-    public unsafe float SpringDampingRatio
+    public float SpringDampingRatio
     {
         get => b2MouseJoint_GetSpringDampingRatio(id);
         set => b2MouseJoint_SetSpringDampingRatio(id, value);
@@ -43,7 +44,7 @@ public sealed partial class MouseJoint:Joint
     /// <summary>
     /// The maximum force on this mouse joint
     /// </summary>
-    public unsafe float MaxForce
+    public float MaxForce
     {
         get => b2MouseJoint_GetMaxForce(id);
         set => b2MouseJoint_SetMaxForce(id, value);

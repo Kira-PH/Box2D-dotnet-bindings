@@ -14,43 +14,101 @@ namespace Box2D;
 [PublicAPI]
 public sealed class PrismaticJointDef
 {
+    /// <summary>
+    /// Base joint definition
+    /// </summary>
+    public ref JointDef Base { get { SyncLegacyFrames(); return ref _internal.Base; } }
+    /// <summary>
+    /// The first local joint frame
+    /// </summary>
+    public ref Transform LocalFrameA { get { SyncLegacyFrames(); return ref _internal.Base.LocalFrameA; } }
+    /// <summary>
+    /// The second local joint frame
+    /// </summary>
+    public ref Transform LocalFrameB { get { SyncLegacyFrames(); return ref _internal.Base.LocalFrameB; } }
+
+    private float legacyReferenceAngle;
+    private bool hasLegacyReferenceAngle;
+    private Vec2 legacyAxis = Vec2.UnitX;
+    private bool hasLegacyAxis;
+    internal PrismaticJointDefInternal Native
+    {
+        get
+        {
+            var value = _internal;
+            if (hasLegacyAxis)
+            {
+                float delta = MathF.Atan2(legacyAxis.Y, legacyAxis.X) - value.Base.LocalFrameA.Rotation.GetAngle();
+                value.Base.LocalFrameA.Rotation = new Rotation(value.Base.LocalFrameA.Rotation.GetAngle() + delta);
+                value.Base.LocalFrameB.Rotation = new Rotation(value.Base.LocalFrameB.Rotation.GetAngle() + delta);
+            }
+            if (hasLegacyReferenceAngle) value.Base.LocalFrameB.Rotation = new Rotation(value.Base.LocalFrameA.Rotation.GetAngle() - legacyReferenceAngle);
+            return value;
+        }
+    }
+
+    private void SyncLegacyFrames()
+    {
+        _internal = Native;
+        hasLegacyAxis = false;
+        hasLegacyReferenceAngle = false;
+    }
+
     //! \internal
     internal PrismaticJointDefInternal _internal = new();
 
     /// <summary>
     /// The first attached body
     /// </summary>
-    public ref Body BodyA => ref _internal.BodyA;
+    public ref Body BodyA => ref _internal.Base.BodyA;
 
     /// <summary>
     /// The second attached body
     /// </summary>
-    public ref Body BodyB => ref _internal.BodyB;
+    public ref Body BodyB => ref _internal.Base.BodyB;
 
     /// <summary>
-    /// The local anchor point relative to bodyA's origin
+    /// The first local joint frame
     /// </summary>
-    public ref Vec2 LocalAnchorA => ref _internal.LocalAnchorA;
+    /// <remarks>
+    /// <para>Use <see cref="LocalFrameA"/>.<see cref="Transform.Position"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use LocalFrameA.Position instead.", false)]
+    public ref Vec2 LocalAnchorA => ref _internal.Base.LocalFrameA.Position;
 
     /// <summary>
-    /// The local anchor point relative to bodyB's origin
+    /// The second local joint frame
     /// </summary>
-    public ref Vec2 LocalAnchorB => ref _internal.LocalAnchorB;
+    /// <remarks>
+    /// <para>Use <see cref="LocalFrameB"/>.<see cref="Transform.Position"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use LocalFrameB.Position instead.", false)]
+    public ref Vec2 LocalAnchorB => ref _internal.Base.LocalFrameB.Position;
 
     /// <summary>
-    /// The local translation unit axis in bodyA
+    /// Legacy joint axis expressed in body A's local frame, converted into <see cref="LocalFrameA"/>.<see cref="Transform.Rotation"/>.
     /// </summary>
-    public ref Vec2 LocalAxisA => ref _internal.LocalAxisA;
+    /// <remarks>
+    /// <para>This compatibility view can cache reconstructed state. Conversion is applied when the joint is created or the native frame view is accessed. Do not retain a reference to this compatibility field while changing <see cref="Base"/>, <see cref="LocalFrameA"/>, or <see cref="LocalFrameB"/>. Prefer editing the local frames directly.</para>
+    /// </remarks>
+    [Obsolete("Use LocalFrameA.Rotation to define the joint axis.", false)]
+    public ref Vec2 LocalAxisA { get { if (!hasLegacyAxis) legacyAxis = Rotate(_internal.Base.LocalFrameA.Rotation, Vec2.UnitX); hasLegacyAxis = true; return ref legacyAxis; } }
 
     /// <summary>
-    /// The constrained angle between the bodies: bodyB_angle - bodyA_angle
+    /// Legacy relative-angle setting, in radians, converted into the two local joint frames.
     /// </summary>
-    public ref float ReferenceAngle => ref _internal.ReferenceAngle;
+    /// <remarks>
+    /// <para>This compatibility view can cache reconstructed state. Conversion is applied when the joint is created or the native frame view is accessed. Do not retain a reference to this compatibility field while changing <see cref="Base"/>, <see cref="LocalFrameA"/>, or <see cref="LocalFrameB"/>. Prefer editing the local frames directly.</para>
+    /// </remarks>
+    [Obsolete("Use LocalFrameA.Rotation and LocalFrameB.Rotation instead.", false)]
+    public ref float ReferenceAngle { get { if (!hasLegacyReferenceAngle) legacyReferenceAngle = _internal.Base.LocalFrameA.Rotation.GetAngle() - _internal.Base.LocalFrameB.Rotation.GetAngle(); hasLegacyReferenceAngle = true; return ref legacyReferenceAngle; } }
 
     /// <summary>
-    /// The target translation for the joint in meters. The spring-damper will drive
-    /// to this translation.
+    /// The target translation for the joint in meters.
     /// </summary>
+    /// <remarks>
+    /// <para>The spring-damper will drive to this translation.</para>
+    /// </remarks>
     public ref float TargetTranslation => ref _internal.TargetTranslation;
 
     /// <summary>
@@ -115,17 +173,20 @@ public sealed class PrismaticJointDef
     /// </summary>
     public bool CollideConnected
     {
-        get => _internal.CollideConnected != 0;
-        set => _internal.CollideConnected = (byte)(value ? 1 : 0);
+        get => _internal.Base.collideConnected != 0;
+        set => _internal.Base.collideConnected = (byte)(value ? 1 : 0);
     }
 
     /// <summary>
-    /// User data
+    /// Application-defined managed data associated with this joint.
     /// </summary>
+    /// <remarks>
+    /// <para>The binding stores a managed handle in native user data. Assign null to clear it. Do not replace that native pointer outside the binding or treat it as an ordinary unmanaged context.</para>
+    /// </remarks>
     public object? UserData
     {
-        get => GetObjectAtPointer(_internal.UserData);
-        set => SetObjectAtPointer(ref _internal.UserData, value);
+        get => GetObjectAtPointer(_internal.Base.UserData);
+        set => SetObjectAtPointer(ref _internal.Base.UserData, value);
     }
 
     /// <summary>

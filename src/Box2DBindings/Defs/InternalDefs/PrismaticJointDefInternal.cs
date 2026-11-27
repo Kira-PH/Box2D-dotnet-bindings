@@ -2,14 +2,14 @@ using System.Runtime.InteropServices;
 
 namespace Box2D;
 
-//! \internal
+// ABI: Box2D v3.2.0, single precision.
 [StructLayout(LayoutKind.Sequential)]
 struct PrismaticJointDefInternal
 {
 #if NET5_0_OR_GREATER
     private static unsafe PrismaticJointDefInternal b2DefaultPrismaticJointDef() => b2DefaultPrismaticJointDefFunction.Pointer();
 
-    private static unsafe class b2DefaultPrismaticJointDefFunction
+    private static class b2DefaultPrismaticJointDefFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<PrismaticJointDefInternal> Pointer =
             (delegate* unmanaged[Cdecl]<PrismaticJointDefInternal>)NativeInterop.GetExport("b2DefaultPrismaticJointDef");
@@ -18,50 +18,19 @@ struct PrismaticJointDefInternal
     [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultPrismaticJointDef", ExactSpelling = true)]
     private static extern PrismaticJointDefInternal b2DefaultPrismaticJointDef();
 #endif
-    
-    internal Body BodyA;
 
-    internal Body BodyB;
-
-    internal Vec2 LocalAnchorA;
-
-    internal Vec2 LocalAnchorB;
-
-    internal Vec2 LocalAxisA;
-
-    internal float ReferenceAngle;
-    
-    internal float TargetTranslation;
-
+    internal JointDef Base;
     internal byte EnableSpring;
-
     internal float Hertz;
-
     internal float DampingRatio;
-
+    internal float TargetTranslation;
     internal byte EnableLimit;
-
     internal float LowerTranslation;
-
     internal float UpperTranslation;
-
     internal byte EnableMotor;
-
     internal float MaxMotorForce;
-
     internal float MotorSpeed;
+    internal int InternalValue;
 
-    internal byte CollideConnected;
-
-    internal nint UserData;
-
-    // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
-    private readonly int internalValue;
-    
-    private static unsafe PrismaticJointDefInternal Default => b2DefaultPrismaticJointDef();
-    
-    public PrismaticJointDefInternal()
-    {
-        this = Default;
-    }
+    public PrismaticJointDefInternal() { this = b2DefaultPrismaticJointDef(); }
 }

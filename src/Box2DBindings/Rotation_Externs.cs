@@ -1,19 +1,18 @@
 using System.Runtime.InteropServices;
-
 namespace Box2D;
 
 partial struct Rotation
 {
 #if NET5_0_OR_GREATER
-    private static unsafe byte b2IsValidRotation(Rotation q) => b2IsValidRotationFunction.Pointer(q);
+    private static unsafe byte b2IsValidRot(Rotation q) => b2IsValidRotFunction.Pointer(q);
 
-    private static unsafe class b2IsValidRotationFunction
+    private static class b2IsValidRotFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<Rotation, byte> Pointer =
-            (delegate* unmanaged[Cdecl]<Rotation, byte>)NativeInterop.GetExport("b2IsValidRotation");
+            (delegate* unmanaged[Cdecl]<Rotation, byte>)NativeInterop.GetExport("b2IsValidRot");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2IsValidRotation", ExactSpelling = true)]
-    private static extern byte b2IsValidRotation(Rotation q);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2IsValidRot", ExactSpelling = true)]
+    private static extern byte b2IsValidRot(Rotation q);
 #endif
 }

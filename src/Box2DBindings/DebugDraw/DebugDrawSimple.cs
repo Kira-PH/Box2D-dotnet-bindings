@@ -97,8 +97,11 @@ public sealed class DebugDrawSimple : DebugDraw
     }
 
     /// <summary>
-    /// Callback function to draw a transform. Choose your own length scale.
+    /// Callback function to draw a transform.
     /// </summary>
+    /// <remarks>
+    /// <para>Choose your own length scale.</para>
+    /// </remarks>
     public DrawTransformDelegateSafe DrawTransform
     {
         set

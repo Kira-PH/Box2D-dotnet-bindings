@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace Box2D;
 
 /// <summary>
-/// Input parameters for TimeOfImpact
+/// Input parameters for <see cref="Core.TimeOfImpact(in TOIInput)"/>
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 public struct TOIInput
@@ -34,7 +34,7 @@ public struct TOIInput
     public float MaxFraction;
     
     /// <summary>
-    /// Constructs a new TOIInput object with the given parameters.
+    /// Constructs a new <see cref="TOIInput"/> object with the given parameters.
     /// </summary>
     /// <param name="proxyA">The proxy for shape A</param>
     /// <param name="proxyB">The proxy for shape B</param>
@@ -51,7 +51,7 @@ public struct TOIInput
     }
     
     /// <summary>
-    /// Constructs a new TOIInput object with default values.
+    /// Constructs a new <see cref="TOIInput"/> object with default values.
     /// </summary>
     public TOIInput()
     {

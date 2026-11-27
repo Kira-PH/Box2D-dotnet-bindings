@@ -11,78 +11,120 @@ namespace Box2D;
 [PublicAPI]
 public unsafe partial struct DynamicTree
 {
-    private TreeNode* nodes;
-
-    private int root;
-    private int nodeCount;
-    private int nodeCapacity;
-    private int freeList;
-    private int proxyCount;
-    private int* leafIndices;
-    private AABB* leafBoxes;
-    private Vec2* leafCenters;
-    private int* binIndices;
-    private int rebuildCapacity;
+    private nint handle;
 
     /// <summary>
-    /// The nodes in the tree. This is a read-only span of the nodes.
+    /// Constructing the tree initializes the node pool.
     /// </summary>
-    public ReadOnlySpan<TreeNode> Nodes => new(nodes, nodeCapacity);
+    /// <param name="proxyCapacity">The initial proxy capacity. Defaults to zero, which selects the native minimum capacity.
+    /// The node pool grows as proxies are added.</param>
+    /// <returns>The new tree. Call <see cref="Destroy"/> when it is no longer needed.</returns>
+    public static DynamicTree Create(int proxyCapacity = 0) => new() { handle = b2CreateDynamicTree(proxyCapacity) };
 
     /// <summary>
-    /// The indices of the leaves in the tree. This is a read-only span of the leaf indices.
+    /// Removed access to native tree nodes.
     /// </summary>
-    public ReadOnlySpan<int> LeafIndices => new(leafIndices, rebuildCapacity);
+    /// <remarks>
+    /// <para>Box2D 3.2 dynamic trees are opaque. Use proxy bounds and query APIs instead.</para>
+    /// </remarks>
+    /// <exception cref="NotSupportedException">The original native operation is unavailable.</exception>
+    [Obsolete("Box2D 3.2 dynamic trees are opaque. Use proxy bounds and query APIs instead.", true)]
+    public ReadOnlySpan<TreeNode> Nodes => throw new NotSupportedException("Native tree nodes are internal.");
+    /// <summary>
+    /// Removed access to native leaf indices.
+    /// </summary>
+    /// <remarks>
+    /// <para>Box2D 3.2 dynamic trees are opaque. Use proxy query APIs instead.</para>
+    /// </remarks>
+    /// <exception cref="NotSupportedException">The original native operation is unavailable.</exception>
+    [Obsolete("Box2D 3.2 dynamic trees are opaque. Use proxy query APIs instead.", true)]
+    public ReadOnlySpan<int> LeafIndices => throw new NotSupportedException("Native tree leaves are internal.");
+    /// <summary>
+    /// Removed access to native leaf bounds.
+    /// </summary>
+    /// <remarks>
+    /// <para>Use <see cref="GetProxyBounds"/> instead.</para>
+    /// </remarks>
+    /// <exception cref="NotSupportedException">The original native operation is unavailable.</exception>
+    [Obsolete("Use GetProxyBounds instead.", true)]
+    public ReadOnlySpan<AABB> LeafBoxes => throw new NotSupportedException("Native tree leaves are internal.");
+    /// <summary>
+    /// Removed access to native leaf centers.
+    /// </summary>
+    /// <remarks>
+    /// <para>Use <see cref="GetProxyBounds"/> instead.</para>
+    /// </remarks>
+    /// <exception cref="NotSupportedException">The original native operation is unavailable.</exception>
+    [Obsolete("Use GetProxyBounds instead.", true)]
+    public ReadOnlySpan<Vec2> LeafCenters => throw new NotSupportedException("Native tree leaves are internal.");
+    /// <summary>
+    /// Removed access to native rebuild bins.
+    /// </summary>
+    /// <remarks>
+    /// <para>Box2D 3.2 does not expose tree bins. Use query APIs instead.</para>
+    /// </remarks>
+    /// <exception cref="NotSupportedException">The original native operation is unavailable.</exception>
+    [Obsolete("Box2D 3.2 does not expose tree bins. Use query APIs instead.", true)]
+    public ReadOnlySpan<int> BinIndices => throw new NotSupportedException("Native tree bins are internal.");
 
     /// <summary>
-    /// The bounding boxes of the leaves in the tree. This is a read-only span of the leaf boxes.
+    /// <see cref="Destroy"/> this tree, freeing the node pool.
     /// </summary>
-    public ReadOnlySpan<AABB> LeafBoxes => new(leafBoxes, rebuildCapacity);
+    public void Destroy()
+    {
+        if (handle == 0) return;
+        b2DestroyDynamicTree(handle); handle = 0;
+    }
 
     /// <summary>
-    /// The centers of the leaves in the tree. This is a read-only span of the leaf centers.
+    /// Create a proxy.
     /// </summary>
-    public ReadOnlySpan<Vec2> LeafCenters => new(leafCenters, rebuildCapacity);
+    /// <remarks>
+    /// <para>Provide an <see cref="AABB"/> and a userData value.</para>
+    /// </remarks>
+    /// <param name="aabb">Axis-aligned query bounds.</param>
+    /// <param name="categoryBits">The category bits.</param>
+    /// <param name="userData">The user data.</param>
+    public int CreateProxy(AABB aabb, uint64_t categoryBits, uint64_t userData) => b2CreateTreeProxy(handle, aabb, categoryBits, userData);
 
     /// <summary>
-    /// The bin indices of the leaves in the tree. This is a read-only span of the bin indices.
+    /// <see cref="Destroy"/> a proxy.
     /// </summary>
-    public ReadOnlySpan<int> BinIndices => new(binIndices, rebuildCapacity);
+    /// <remarks>
+    /// <para>This asserts if the id is invalid.</para>
+    /// </remarks>
+    /// <param name="proxyId">The proxy id.</param>
+    public void DestroyProxy(int proxyId) => b2DestroyTreeProxy(handle, proxyId);
 
     /// <summary>
-    /// Destroy the tree, freeing the node pool.
+    /// Move a proxy to a new <see cref="AABB"/> by removing and reinserting into this tree.
     /// </summary>
-    public void Destroy() => b2DynamicTree_Destroy(ref this);
-
-    /// <summary>
-    /// Create a proxy. Provide an AABB and a userData value.
-    /// </summary>
-    public int CreateProxy(AABB aabb, uint64_t categoryBits, uint64_t userData) => b2DynamicTree_CreateProxy(ref this, aabb, categoryBits, userData);
-
-    /// <summary>
-    /// Destroy a proxy. This asserts if the id is invalid.
-    /// </summary>
-    public void DestroyProxy(int proxyId) => b2DynamicTree_DestroyProxy(ref this, proxyId);
-
-    /// <summary>
-    /// Move a proxy to a new AABB by removing and reinserting into the tree.
-    /// </summary>
-    public void MoveProxy(int proxyId, AABB aabb) => b2DynamicTree_MoveProxy(ref this, proxyId, aabb);
+    /// <param name="proxyId">The proxy id.</param>
+    /// <param name="aabb">Axis-aligned query bounds.</param>
+    public void MoveProxy(int proxyId, AABB aabb) => b2DynamicTree_MoveProxy(handle, proxyId, aabb);
 
     /// <summary>
     /// Enlarge a proxy and enlarge ancestors as necessary.
     /// </summary>
-    public void EnlargeProxy(int proxyId, AABB aabb) => b2DynamicTree_EnlargeProxy(ref this, proxyId, aabb);
+    [Obsolete("Use MoveProxy with the desired bounds instead.", false)]
+    public void EnlargeProxy(int proxyId, AABB aabb)
+    {
+        AABB old = GetProxyBounds(proxyId);
+        MoveProxy(proxyId, new AABB(Vec2.Min(old.LowerBound, aabb.LowerBound), Vec2.Max(old.UpperBound, aabb.UpperBound)));
+    }
 
     /// <summary>
-    /// Modify the category bits on a proxy. This is an expensive operation.
+    /// Modify the category bits on a proxy.
     /// </summary>
-    public void SetCategoryBits(int proxyId, uint64_t categoryBits) => b2DynamicTree_SetCategoryBits(ref this, proxyId, categoryBits);
+    /// <param name="proxyId">The proxy id.</param>
+    /// <param name="categoryBits">The category bits.</param>
+    public void SetCategoryBits(int proxyId, uint64_t categoryBits) => b2DynamicTree_SetCategoryBits(handle, proxyId, categoryBits);
 
     /// <summary>
     /// Get the category bits on a proxy.
     /// </summary>
-    public uint64_t GetCategoryBits(int proxyId) => b2DynamicTree_GetCategoryBits(ref this, proxyId);
+    /// <param name="proxyId">The proxy id.</param>
+    public uint64_t GetCategoryBits(int proxyId) => b2DynamicTree_GetCategoryBits(handle, proxyId);
 
     private static bool TreeQueryCallbackThunk<TContext>(int proxyId, uint64_t userData, nint context) where TContext : class
     {
@@ -101,9 +143,13 @@ public unsafe partial struct DynamicTree
     }
 
     /// <summary>
-    /// Query an AABB for overlapping proxies. The callback class is called for each proxy that overlaps the supplied AABB.
+    /// Query this tree for proxies overlapping an <see cref="AABB"/>.
     /// </summary>
+    /// <remarks>
+    /// <para>The callback class is called for each proxy that overlaps the supplied <see cref="AABB"/>.</para>
+    /// </remarks>
     /// <returns>Performance data</returns>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public TreeStats Query<TContext>(AABB aabb, uint64_t maskBits, TreeQueryCallback<TContext> callback, TContext context) where TContext : class
     {
         var contextBuffer = stackalloc nint[2];
@@ -111,7 +157,7 @@ public unsafe partial struct DynamicTree
         contextBuffer[1] = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
         try
         {
-            return b2DynamicTree_Query(this, aabb, maskBits, TreeQueryCallbackThunk<TContext>, (nint)contextBuffer);
+            return b2DynamicTree_OverlapAABB(handle, aabb, maskBits, TreeQueryCallbackThunk<TContext>, (nint)contextBuffer);
         }
         finally
         {
@@ -121,9 +167,17 @@ public unsafe partial struct DynamicTree
     }
 
     /// <summary>
-    /// Query an AABB for overlapping proxies. The callback class is called for each proxy that overlaps the supplied AABB.
+    /// Query this tree for proxies overlapping an <see cref="AABB"/>.
     /// </summary>
-    /// <returns>Performance data</returns>
+    /// <remarks>
+    /// <para>The callback is called for each proxy that overlaps the supplied <see cref="AABB"/>.</para>
+    /// </remarks>
+    /// <param name="aabb">Axis-aligned query bounds.</param>
+    /// <param name="maskBits">The mask bits.</param>
+    /// <param name="callback">Callback invoked for each query result.</param>
+    /// <param name="context">Application context passed to each callback.</param>
+    /// <returns>performance data</returns>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public TreeStats Query<TContext>(AABB aabb, uint64_t maskBits, TreeQueryRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
     {
         fixed (TContext* contextPtr = &context)
@@ -133,7 +187,7 @@ public unsafe partial struct DynamicTree
             contextBuffer[1] = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
             try
             {
-                return b2DynamicTree_Query(this, aabb, maskBits, TreeQueryCallbackRefThunk<TContext>, (nint)contextBuffer);
+                return b2DynamicTree_OverlapAABB(handle, aabb, maskBits, TreeQueryCallbackRefThunk<TContext>, (nint)contextBuffer);
             }
             finally
             {
@@ -149,15 +203,21 @@ public unsafe partial struct DynamicTree
     }
 
     /// <summary>
-    /// Query an AABB for overlapping proxies. The callback class is called for each proxy that overlaps the supplied AABB.
+    /// Query this tree for proxies overlapping an <see cref="AABB"/>.
     /// </summary>
-    /// <returns>Performance data</returns>
+    /// <remarks>
+    /// <para>The callback is called for each proxy that overlaps the supplied <see cref="AABB"/>.</para>
+    /// </remarks>
+    /// <param name="aabb">Axis-aligned query bounds.</param>
+    /// <param name="maskBits">The mask bits.</param>
+    /// <param name="callback">Callback invoked for each query result.</param>
+    /// <returns>performance data</returns>
     public TreeStats Query(AABB aabb, uint64_t maskBits, TreeQueryCallback callback)
     {
         nint context = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
         try
         {
-            return b2DynamicTree_Query(this, aabb, maskBits, TreeQueryCallbackThunk, context);
+            return b2DynamicTree_OverlapAABB(handle, aabb, maskBits, TreeQueryCallbackThunk, context);
         }
         finally
         {
@@ -166,11 +226,18 @@ public unsafe partial struct DynamicTree
     }
 
     /// <summary>
-    /// Query an AABB for overlapping proxies. The callback class is called for each proxy that overlaps the supplied AABB.
+    /// Query this tree for proxies overlapping an <see cref="AABB"/>.
     /// </summary>
-    /// <returns>Performance data</returns>
+    /// <remarks>
+    /// <para>The callback is called for each proxy that overlaps the supplied <see cref="AABB"/>.</para>
+    /// </remarks>
+    /// <param name="aabb">Axis-aligned query bounds.</param>
+    /// <param name="maskBits">The mask bits.</param>
+    /// <param name="callback">Callback invoked for each query result.</param>
+    /// <param name="context">Application context passed to each callback.</param>
+    /// <returns>performance data</returns>
     public TreeStats Query(AABB aabb, uint64_t maskBits, TreeQueryNintCallback callback, nint context) =>
-        b2DynamicTree_Query(this, aabb, maskBits, callback, context);
+        b2DynamicTree_OverlapAABB(handle, aabb, maskBits, callback, context);
 
     private static float TreeRayCastCallbackThunk<TContext>(in RayCastInput input, int proxyId, uint64_t userData, nint context) where TContext : class
     {
@@ -189,17 +256,19 @@ public unsafe partial struct DynamicTree
     }
 
     /// <summary>
-    /// Ray cast against the proxies in the tree. This relies on the callback
-    /// to perform a exact ray cast in the case were the proxy contains a shape.
-    /// The callback also performs the any collision filtering. This has performance
-    /// roughly equal to k * log(n), where k is the number of collisions and n is the
-    /// number of proxies in the tree.
+    /// Ray cast against the proxies in this tree.
     /// </summary>
+    /// <remarks>
+    /// <para>This relies on the callback to perform a exact ray cast in the case were the proxy contains a shape.</para>
+    /// <para>The callback also performs the any collision filtering.</para>
+    /// <para>This has performance roughly equal to k * log(n), where k is the number of collisions and n is the number of proxies in the tree.</para>
+    /// </remarks>
     /// <param name="input">The ray cast input data. The ray extends from p1 to p1 + maxFraction * (p2 - p1)</param>
     /// <param name="maskBits">Mask bit hint: `bool accept = (maskBits &amp; node-&gt;categoryBits) != 0;`</param>
     /// <param name="callback">A callback class that is called for each proxy that is hit by the ray</param>
     /// <param name="context">User context that is passed to the callback</param>
     /// <returns>Performance data</returns>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public TreeStats RayCast<TContext>(in RayCastInput input, uint64_t maskBits, TreeRayCastCallback<TContext> callback, TContext context) where TContext : class
     {
         nint* contextBuffer = stackalloc nint[2];
@@ -207,7 +276,7 @@ public unsafe partial struct DynamicTree
         contextBuffer[1] = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
         try
         {
-            return b2DynamicTree_RayCast(this, input, maskBits, TreeRayCastCallbackThunk<TContext>, (nint)contextBuffer);
+            return b2DynamicTree_CastRay(handle, input, maskBits, TreeRayCastCallbackThunk<TContext>, (nint)contextBuffer);
         }
         finally
         {
@@ -217,17 +286,21 @@ public unsafe partial struct DynamicTree
     }
 
     /// <summary>
-    /// Ray cast against the proxies in the tree. This relies on the callback
-    /// to perform a exact ray cast in the case were the proxy contains a shape.
-    /// The callback also performs the any collision filtering. This has performance
-    /// roughly equal to k * log(n), where k is the number of collisions and n is the
-    /// number of proxies in the tree.
+    /// Ray cast against the proxies in this tree.
     /// </summary>
+    /// <remarks>
+    /// <para>This relies on the callback to perform an exact ray cast in the case where the proxy contains a shape.</para>
+    /// <para>The callback also performs any collision filtering.</para>
+    /// <para>This has performance roughly equal to k * log(n), where k is the number of collisions and n is the number of proxies in the tree.</para>
+    /// <para>Bit-wise filtering using mask bits can improve performance in some scenarios.</para>
+    /// <para>However, this filtering may be approximate, so the user should still apply filtering to results.</para>
+    /// </remarks>
     /// <param name="input">The ray cast input data. The ray extends from p1 to p1 + maxFraction * (p2 - p1)</param>
     /// <param name="maskBits">Mask bit hint: `bool accept = (maskBits &amp; node-&gt;categoryBits) != 0;`</param>
     /// <param name="callback">A callback class that is called for each proxy that is hit by the ray</param>
     /// <param name="context">User context that is passed to the callback</param>
-    /// <returns>Performance data</returns>
+    /// <returns>performance data</returns>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
     public TreeStats RayCast<TContext>(in RayCastInput input, uint64_t maskBits, TreeRayCastRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
     {
         fixed (TContext* contextPtr = &context)
@@ -237,7 +310,7 @@ public unsafe partial struct DynamicTree
             contextBuffer[1] = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
             try
             {
-                return b2DynamicTree_RayCast(this, input, maskBits, TreeRayCastCallbackRefThunk<TContext>, (nint)contextBuffer);
+                return b2DynamicTree_CastRay(handle, input, maskBits, TreeRayCastCallbackRefThunk<TContext>, (nint)contextBuffer);
             }
             finally
             {
@@ -253,22 +326,25 @@ public unsafe partial struct DynamicTree
     }
 
     /// <summary>
-    /// Ray cast against the proxies in the tree. This relies on the callback
-    /// to perform a exact ray cast in the case were the proxy contains a shape.
-    /// The callback also performs the any collision filtering. This has performance
-    /// roughly equal to k * log(n), where k is the number of collisions and n is the
-    /// number of proxies in the tree.
+    /// Ray cast against the proxies in this tree.
     /// </summary>
+    /// <remarks>
+    /// <para>This relies on the callback to perform an exact ray cast in the case where the proxy contains a shape.</para>
+    /// <para>The callback also performs any collision filtering.</para>
+    /// <para>This has performance roughly equal to k * log(n), where k is the number of collisions and n is the number of proxies in the tree.</para>
+    /// <para>Bit-wise filtering using mask bits can improve performance in some scenarios.</para>
+    /// <para>However, this filtering may be approximate, so the user should still apply filtering to results.</para>
+    /// </remarks>
     /// <param name="input">The ray cast input data. The ray extends from p1 to p1 + maxFraction * (p2 - p1)</param>
     /// <param name="maskBits">Mask bit hint: `bool accept = (maskBits &amp; node-&gt;categoryBits) != 0;`</param>
     /// <param name="callback">A callback class that is called for each proxy that is hit by the ray</param>
-    /// <returns>Performance data</returns>
+    /// <returns>performance data</returns>
     public TreeStats RayCast(in RayCastInput input, uint64_t maskBits, TreeRayCastCallback callback)
     {
         nint context = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
         try
         {
-            return b2DynamicTree_RayCast(this, input, maskBits, TreeRayCastCallbackThunk, context);
+            return b2DynamicTree_CastRay(handle, input, maskBits, TreeRayCastCallbackThunk, context);
         }
         finally
         {
@@ -277,20 +353,23 @@ public unsafe partial struct DynamicTree
     }
 
     /// <summary>
-    /// Ray cast against the proxies in the tree. This relies on the callback
-    /// to perform a exact ray cast in the case were the proxy contains a shape.
-    /// The callback also performs the any collision filtering. This has performance
-    /// roughly equal to k * log(n), where k is the number of collisions and n is the
-    /// number of proxies in the tree.
+    /// Ray cast against the proxies in this tree.
     /// </summary>
+    /// <remarks>
+    /// <para>This relies on the callback to perform an exact ray cast in the case where the proxy contains a shape.</para>
+    /// <para>The callback also performs any collision filtering.</para>
+    /// <para>This has performance roughly equal to k * log(n), where k is the number of collisions and n is the number of proxies in the tree.</para>
+    /// <para>Bit-wise filtering using mask bits can improve performance in some scenarios.</para>
+    /// <para>However, this filtering may be approximate, so the user should still apply filtering to results.</para>
+    /// </remarks>
     /// <param name="input">The ray cast input data. The ray extends from p1 to p1 + maxFraction * (p2 - p1)</param>
     /// <param name="maskBits">Mask bit hint: `bool accept = (maskBits &amp; node-&gt;categoryBits) != 0;`</param>
     /// <param name="callback">A callback class that is called for each proxy that is hit by the ray</param>
     /// <param name="context">User context that is passed to the callback</param>
-    /// <returns>Performance data</returns>
+    /// <returns>performance data</returns>
     public TreeStats RayCast(in RayCastInput input, uint64_t maskBits, TreeRayCastNintCallback callback, nint context)
     {
-        return b2DynamicTree_RayCast(this, input, maskBits, callback, context);
+        return b2DynamicTree_CastRay(handle, input, maskBits, callback, context);
     }
 
     private static float TreeShapeCastCallbackThunk<TContext>(in ShapeCastInput input, int proxyId, uint64_t userData, nint context) where TContext : class
@@ -310,17 +389,19 @@ public unsafe partial struct DynamicTree
     }
 
     /// <summary>
-    /// Ray cast against the proxies in the tree. This relies on the callback
-    /// to perform a exact ray cast in the case were the proxy contains a shape.
-    /// The callback also performs the any collision filtering. This has performance
-    /// roughly equal to k * log(n), where k is the number of collisions and n is the
-    /// number of proxies in the tree.
+    /// Ray cast against the proxies in this tree.
     /// </summary>
+    /// <remarks>
+    /// <para>This relies on the callback to perform a exact ray cast in the case were the proxy contains a shape.</para>
+    /// <para>The callback also performs the any collision filtering.</para>
+    /// <para>This has performance roughly equal to k * log(n), where k is the number of collisions and n is the number of proxies in the tree.</para>
+    /// </remarks>
     /// <param name="input">The ray cast input data. The ray extends from p1 to p1 + maxFraction * (p2 - p1).</param>
     /// <param name="maskBits">Filter bits: `bool accept = (maskBits &amp; node-&gt;categoryBits) != 0;`</param>
     /// <param name="callback">A callback class that is called for each proxy that is hit by the shape</param>
     /// <param name="context">User context that is passed to the callback</param>
     /// <returns>Performance data</returns>
+    [Obsolete("Native tree shape casts were replaced by CastBox. Use CastBox for broad-phase traversal and perform an exact shape test in the callback.", true)]
     public TreeStats ShapeCast<TContext>(in ShapeCastInput input, uint64_t maskBits, TreeShapeCastCallback<TContext> callback, TContext context) where TContext : class
     {
         nint* contextBuffer = stackalloc nint[2];
@@ -328,7 +409,7 @@ public unsafe partial struct DynamicTree
         contextBuffer[1] = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
         try
         {
-            return b2DynamicTree_ShapeCast(this, input, maskBits, TreeShapeCastCallbackThunk<TContext>, (nint)contextBuffer);
+            return b2DynamicTree_ShapeCast(handle, input, maskBits, TreeShapeCastCallbackThunk<TContext>, (nint)contextBuffer);
         }
         finally
         {
@@ -338,17 +419,19 @@ public unsafe partial struct DynamicTree
     }
 
     /// <summary>
-    /// Ray cast against the proxies in the tree. This relies on the callback
-    /// to perform a exact ray cast in the case were the proxy contains a shape.
-    /// The callback also performs the any collision filtering. This has performance
-    /// roughly equal to k * log(n), where k is the number of collisions and n is the
-    /// number of proxies in the tree.
+    /// Ray cast against the proxies in this tree.
     /// </summary>
+    /// <remarks>
+    /// <para>This relies on the callback to perform a exact ray cast in the case were the proxy contains a shape.</para>
+    /// <para>The callback also performs the any collision filtering.</para>
+    /// <para>This has performance roughly equal to k * log(n), where k is the number of collisions and n is the number of proxies in the tree.</para>
+    /// </remarks>
     /// <param name="input">The ray cast input data. The ray extends from p1 to p1 + maxFraction * (p2 - p1).</param>
     /// <param name="maskBits">Filter bits: `bool accept = (maskBits &amp; node-&gt;categoryBits) != 0;`</param>
     /// <param name="callback">A callback class that is called for each proxy that is hit by the shape</param>
     /// <param name="context">User context that is passed to the callback</param>
     /// <returns>Performance data</returns>
+    [Obsolete("Native tree shape casts were replaced by CastBox. Use CastBox for broad-phase traversal and perform an exact shape test in the callback.", true)]
     public TreeStats ShapeCast<TContext>(in ShapeCastInput input, uint64_t maskBits, TreeShapeCastRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
     {
         fixed (TContext* contextPtr = &context)
@@ -358,7 +441,7 @@ public unsafe partial struct DynamicTree
             contextBuffer[1] = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
             try
             {
-                return b2DynamicTree_ShapeCast(this, input, maskBits, TreeShapeCastCallbackRefThunk<TContext>, (nint)contextBuffer);
+                return b2DynamicTree_ShapeCast(handle, input, maskBits, TreeShapeCastCallbackRefThunk<TContext>, (nint)contextBuffer);
             }
             finally
             {
@@ -374,22 +457,24 @@ public unsafe partial struct DynamicTree
     }
 
     /// <summary>
-    /// Ray cast against the proxies in the tree. This relies on the callback
-    /// to perform a exact ray cast in the case were the proxy contains a shape.
-    /// The callback also performs the any collision filtering. This has performance
-    /// roughly equal to k * log(n), where k is the number of collisions and n is the
-    /// number of proxies in the tree.
+    /// Ray cast against the proxies in this tree.
     /// </summary>
+    /// <remarks>
+    /// <para>This relies on the callback to perform a exact ray cast in the case were the proxy contains a shape.</para>
+    /// <para>The callback also performs the any collision filtering.</para>
+    /// <para>This has performance roughly equal to k * log(n), where k is the number of collisions and n is the number of proxies in the tree.</para>
+    /// </remarks>
     /// <param name="input">The ray cast input data. The ray extends from p1 to p1 + maxFraction * (p2 - p1).</param>
     /// <param name="maskBits">Filter bits: `bool accept = (maskBits &amp; node-&gt;categoryBits) != 0;`</param>
     /// <param name="callback">A callback class that is called for each proxy that is hit by the shape</param>
     /// <returns>Performance data</returns>
+    [Obsolete("Native tree shape casts were replaced by CastBox. Use CastBox for broad-phase traversal and perform an exact shape test in the callback.", true)]
     public TreeStats ShapeCast(in ShapeCastInput input, uint64_t maskBits, TreeShapeCastCallback callback)
     {
         nint context = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
         try
         {
-            return b2DynamicTree_ShapeCast(this, input, maskBits, TreeShapeCastCallbackThunk, context);
+            return b2DynamicTree_ShapeCast(handle, input, maskBits, TreeShapeCastCallbackThunk, context);
         }
         finally
         {
@@ -398,71 +483,110 @@ public unsafe partial struct DynamicTree
     }
 
     /// <summary>
-    /// Ray cast against the proxies in the tree. This relies on the callback
-    /// to perform a exact ray cast in the case were the proxy contains a shape.
-    /// The callback also performs the any collision filtering. This has performance
-    /// roughly equal to k * log(n), where k is the number of collisions and n is the
-    /// number of proxies in the tree.
+    /// Ray cast against the proxies in this tree.
     /// </summary>
+    /// <remarks>
+    /// <para>This relies on the callback to perform a exact ray cast in the case were the proxy contains a shape.</para>
+    /// <para>The callback also performs the any collision filtering.</para>
+    /// <para>This has performance roughly equal to k * log(n), where k is the number of collisions and n is the number of proxies in the tree.</para>
+    /// </remarks>
     /// <param name="input">The ray cast input data. The ray extends from p1 to p1 + maxFraction * (p2 - p1).</param>
     /// <param name="maskBits">Filter bits: `bool accept = (maskBits &amp; node-&gt;categoryBits) != 0;`</param>
     /// <param name="callback">A callback class that is called for each proxy that is hit by the shape</param>
     /// <param name="context">User context that is passed to the callback</param>
     /// <returns>Performance data</returns>
+    [Obsolete("Native tree shape casts were replaced by CastBox. Use CastBox for broad-phase traversal and perform an exact shape test in the callback.", true)]
     public TreeStats ShapeCast(in ShapeCastInput input, uint64_t maskBits, TreeShapeCastNintCallback callback, nint context)
     {
-        return b2DynamicTree_ShapeCast(this, input, maskBits, callback, context);
+        return b2DynamicTree_ShapeCast(handle, input, maskBits, callback, context);
     }
 
     /// <summary>
-    /// Get the height of the binary tree.
+    /// Get the height of this binary tree.
     /// </summary>
-    public int Height => b2DynamicTree_GetHeight(in this);
+    public int Height => b2DynamicTree_GetHeight(handle);
 
     /// <summary>
-    /// Get the ratio of the sum of the node areas to the root area.
+    /// Get the ratio of the sum of the internal node areas to the root area.
     /// </summary>
-    public float AreaRatio => b2DynamicTree_GetAreaRatio(in this);
+    public float AreaRatio => b2DynamicTree_GetAreaRatio(handle);
 
     /// <summary>
-    /// Get the bounding box that contains the entire tree
+    /// Get the bounding box that contains this entire tree
     /// </summary>
-    public AABB RootBounds => b2DynamicTree_GetRootBounds(in this);
+    public AABB RootBounds => b2DynamicTree_GetRootBounds(handle);
 
     /// <summary>
     /// Get the number of proxies created
     /// </summary>
-    public int ProxyCount => b2DynamicTree_GetProxyCount(in this);
+    public int ProxyCount => b2DynamicTree_GetProxyCount(handle);
 
     /// <summary>
-    /// Rebuild the tree while retaining subtrees that haven't changed. Returns the number of boxes sorted.
+    /// Legacy explicit tree-rebuilding operation, unavailable in Box2D 3.2.
     /// </summary>
+    /// <remarks>
+    /// <para>Explicit tree rebuilding was removed. The native tree maintains itself through proxy updates.</para>
+    /// </remarks>
     /// <param name="fullBuild">If true, the tree is fully rebuilt. If false, only the boxes that have changed are rebuilt.</param>
-    /// <returns>The number of boxes sorted.</returns>
-    public int Rebuild(bool fullBuild) => b2DynamicTree_Rebuild(ref this, fullBuild ? (byte)1 : (byte)0);
+    /// <exception cref="NotSupportedException">The original native operation is unavailable.</exception>
+    [Obsolete("Explicit tree rebuilding was removed. The native tree maintains itself through proxy updates.", true)]
+    public int Rebuild(bool fullBuild) => throw new NotSupportedException("Update proxies with MoveProxy; rebuilding is internal.");
 
     /// <summary>
     /// Get the number of bytes used by this tree
     /// </summary>
-    public int ByteCount => b2DynamicTree_GetByteCount(in this);
+    [Obsolete("Use AllocatedByteCount for a pointer-sized count.", false)]
+    public int ByteCount => unchecked((int)AllocatedByteCount);
+    /// <summary>
+    /// Get the number of bytes used by this tree
+    /// </summary>
+    public nuint AllocatedByteCount => b2DynamicTree_GetByteCount(handle);
 
     /// <summary>
     /// Get proxy user data
     /// </summary>
-    public uint64_t GetUserData(int proxyId) => b2DynamicTree_GetUserData(in this, proxyId);
+    /// <param name="proxyId">The proxy id.</param>
+    public uint64_t GetUserData(int proxyId) => b2DynamicTree_GetUserData(handle, proxyId);
 
     /// <summary>
-    /// Get the AABB of a proxy
+    /// Get the <see cref="AABB"/> of a proxy in this tree
     /// </summary>
-    public AABB GetAABB(int proxyId) => b2DynamicTree_GetAABB(in this, proxyId);
+    /// <remarks>
+    /// <para>Use <see cref="GetProxyBounds"/> instead.</para>
+    /// </remarks>
+    /// <param name="proxyId">The proxy id.</param>
+    [Obsolete("Use GetProxyBounds instead.", false)]
+    public AABB GetAABB(int proxyId) => b2DynamicTree_GetProxyBounds(handle, proxyId);
 
     /// <summary>
-    /// Validate this tree. For testing.
+    /// Validate this tree.
     /// </summary>
-    public void Validate() => b2DynamicTree_Validate(in this);
+    public void Validate() => b2DynamicTree_Validate(handle);
 
     /// <summary>
-    /// Validate this tree. For testing.
+    /// Validate this tree.
     /// </summary>
-    public void ValidateNoEnlarged() => b2DynamicTree_ValidateNoEnlarged(in this);
+    /// <remarks>
+    /// <para>For testing.</para>
+    /// </remarks>
+    [Obsolete("Use Validate; enlarged-node state is no longer exposed.", false)]
+    public void ValidateNoEnlarged() => Validate();
+    private static TreeStats b2DynamicTree_ShapeCast(nint tree, in ShapeCastInput input, ulong mask, TreeShapeCastNintCallback callback, nint context) => throw new NotSupportedException("Use CastBox.");
+    /// <summary>
+    /// Get the <see cref="AABB"/> of a proxy in this tree
+    /// </summary>
+    /// <param name="proxyId">The proxy id.</param>
+    public AABB GetProxyBounds(int proxyId) => b2DynamicTree_GetProxyBounds(handle, proxyId);
+    /// <summary>
+    /// Cast a swept <see cref="AABB"/> through this tree.
+    /// </summary>
+    /// <remarks>
+    /// <para>This has performance roughly equal to k * log(n), where k is the number of collisions and n is the number of proxies in the tree.</para>
+    /// </remarks>
+    /// <param name="input">the <see cref="AABB"/> cast input. The box sweeps from its origin to origin + maxFraction * translation.</param>
+    /// <param name="maskBits">filter bits: `bool accept = (maskBits &amp; proxy-&gt;categoryBits) != 0;`</param>
+    /// <param name="callback">a callback that is called for each proxy the swept box may hit</param>
+    /// <param name="context">user context that is passed to the callback</param>
+    /// <returns>performance data</returns>
+    public TreeStats CastBox(in BoxCastInput input, ulong maskBits, TreeBoxCastCallback callback, nint context) => b2DynamicTree_CastBox(handle, input, maskBits, callback, context);
 }

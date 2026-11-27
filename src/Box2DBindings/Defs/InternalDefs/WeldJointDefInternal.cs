@@ -2,14 +2,14 @@ using System.Runtime.InteropServices;
 
 namespace Box2D;
 
-//! \internal
-[StructLayout(LayoutKind.Explicit)]
+// ABI: Box2D v3.2.0, single precision.
+[StructLayout(LayoutKind.Sequential)]
 struct WeldJointDefInternal
 {
 #if NET5_0_OR_GREATER
     private static unsafe WeldJointDefInternal b2DefaultWeldJointDef() => b2DefaultWeldJointDefFunction.Pointer();
 
-    private static unsafe class b2DefaultWeldJointDefFunction
+    private static class b2DefaultWeldJointDefFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<WeldJointDefInternal> Pointer =
             (delegate* unmanaged[Cdecl]<WeldJointDefInternal>)NativeInterop.GetExport("b2DefaultWeldJointDef");
@@ -19,46 +19,12 @@ struct WeldJointDefInternal
     private static extern WeldJointDefInternal b2DefaultWeldJointDef();
 #endif
 
-    [FieldOffset(0)]
-    internal Body BodyA;
-
-    [FieldOffset(8)]
-    internal Body BodyB;
-
-    [FieldOffset(16)]
-    internal Vec2 LocalAnchorA;
-
-    [FieldOffset(24)]
-    internal Vec2 LocalAnchorB;
-
-    [FieldOffset(32)]
-    internal float ReferenceAngle;
-
-    [FieldOffset(36)]
+    internal JointDef Base;
     internal float LinearHertz;
-
-    [FieldOffset(40)]
     internal float AngularHertz;
-
-    [FieldOffset(44)]
     internal float LinearDampingRatio;
-
-    [FieldOffset(48)]
     internal float AngularDampingRatio;
+    internal int InternalValue;
 
-    [FieldOffset(52)]
-    internal byte CollideConnected;
-
-    [FieldOffset(56)]
-    internal nint UserData;
-
-    [FieldOffset(64)]
-    private readonly int internalValue;
-    
-    private static unsafe WeldJointDefInternal Default => b2DefaultWeldJointDef();
-    
-    public WeldJointDefInternal()
-    {
-        this = Default;
-    }
+    public WeldJointDefInternal() { this = b2DefaultWeldJointDef(); }
 }

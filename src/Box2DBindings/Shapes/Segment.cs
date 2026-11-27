@@ -36,25 +36,36 @@ public partial struct Segment : IEquatable<Segment>
     public static implicit operator Vec2[](Segment segment) => [segment.Point1, segment.Point2];
     
     /// <summary>
-    /// Compute the bounding box of this transformed line segment
+    /// Compute the bounding box of a transformed line segment
     /// </summary>
-    public unsafe AABB ComputeAABB(in Transform transform) => b2ComputeSegmentAABB(in this, transform);
+    /// <remarks>
+    /// <para>Use <see cref="ComputeBounds"/> instead.</para>
+    /// </remarks>
+    /// <param name="transform">The transform.</param>
+    [Obsolete("Use ComputeBounds instead.", false)]
+    public AABB ComputeAABB(in Transform transform) => b2ComputeSegmentBounds(in this, transform);
     
     /// <summary>
-    /// Ray cast versus this segment shape in local space. Optionally treat the segment as one-sided with hits from
-    /// the left side being treated as a miss.
+    /// Ray cast versus segment shape in local space.
     /// </summary>
-    public unsafe CastOutput RayCast(in RayCastInput input, bool oneSided) => b2RayCastSegment(in input, in this, oneSided ? (byte)1 : (byte)0);
+    /// <remarks>
+    /// <para>Optionally treat the segment as one-sided with hits from the left side being treated as a miss.</para>
+    /// </remarks>
+    /// <param name="input">Cast geometry, origin or relative transform, translation, and maximum translation fraction in the query's coordinate frame.</param>
+    /// <param name="oneSided">The one sided.</param>
+    public CastOutput RayCast(in RayCastInput input, bool oneSided) => b2CastRaySegment(in this, in input, oneSided ? (byte)1 : (byte)0);
 
     /// <summary>
-    /// Shape cast versus this line segment. Initial overlap is treated as a miss.
+    /// <see cref="Shape"/> cast versus a line segment.
     /// </summary>
-    public unsafe CastOutput ShapeCast(in ShapeCastInput input) => b2ShapeCastSegment(in input, in this);
+    /// <param name="input">Cast geometry, origin or relative transform, translation, and maximum translation fraction in the query's coordinate frame.</param>
+    public CastOutput ShapeCast(in ShapeCastInput input) => b2CastShapeSegment(in this, in input);
  
     /// <summary>
-    /// Compute the distance between this line segment and another line segment, clamping at the end points if needed.
+    /// Compute the distance between two line segments, clamping at the end points if needed.
     /// </summary>
-    public unsafe SegmentDistanceResult SegmentDistance(in Segment segmentB) => b2SegmentDistance(Point1, Point2, segmentB.Point1, segmentB.Point2);
+    /// <param name="segmentB">The segment b.</param>
+    public SegmentDistanceResult SegmentDistance(in Segment segmentB) => b2ComputeSegmentDistance(Point1, Point2, segmentB.Point1, segmentB.Point2);
     
     // Equals:
     /// <summary>
@@ -71,4 +82,6 @@ public partial struct Segment : IEquatable<Segment>
     /// Returns a hash code for this segment.
     /// </summary>
     public override int GetHashCode() => HashCode.Combine(Point1, Point2);
+    /// <summary>Compute transformed world bounds.</summary>
+    public AABB ComputeBounds(in Transform transform) => ComputeAABB(transform);
 }

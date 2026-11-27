@@ -1,12 +1,11 @@
 using System.Runtime.InteropServices;
-
 namespace Box2D;
 public partial class WheelJoint
 {
 #if NET5_0_OR_GREATER
     private static unsafe void b2WheelJoint_EnableSpring(JointId jointId, byte enableSpring) => b2WheelJoint_EnableSpringFunction.Pointer(jointId, enableSpring);
 
-    private static unsafe class b2WheelJoint_EnableSpringFunction
+    private static class b2WheelJoint_EnableSpringFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2WheelJoint_EnableSpring");
@@ -19,7 +18,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe byte b2WheelJoint_IsSpringEnabled(JointId jointId) => b2WheelJoint_IsSpringEnabledFunction.Pointer(jointId);
 
-    private static unsafe class b2WheelJoint_IsSpringEnabledFunction
+    private static class b2WheelJoint_IsSpringEnabledFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2WheelJoint_IsSpringEnabled");
@@ -32,7 +31,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2WheelJoint_SetSpringHertz(JointId jointId, float hertz) => b2WheelJoint_SetSpringHertzFunction.Pointer(jointId, hertz);
 
-    private static unsafe class b2WheelJoint_SetSpringHertzFunction
+    private static class b2WheelJoint_SetSpringHertzFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2WheelJoint_SetSpringHertz");
@@ -45,7 +44,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2WheelJoint_GetSpringHertz(JointId jointId) => b2WheelJoint_GetSpringHertzFunction.Pointer(jointId);
 
-    private static unsafe class b2WheelJoint_GetSpringHertzFunction
+    private static class b2WheelJoint_GetSpringHertzFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WheelJoint_GetSpringHertz");
@@ -58,7 +57,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2WheelJoint_SetSpringDampingRatio(JointId jointId, float dampingRatio) => b2WheelJoint_SetSpringDampingRatioFunction.Pointer(jointId, dampingRatio);
 
-    private static unsafe class b2WheelJoint_SetSpringDampingRatioFunction
+    private static class b2WheelJoint_SetSpringDampingRatioFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2WheelJoint_SetSpringDampingRatio");
@@ -71,7 +70,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2WheelJoint_GetSpringDampingRatio(JointId jointId) => b2WheelJoint_GetSpringDampingRatioFunction.Pointer(jointId);
 
-    private static unsafe class b2WheelJoint_GetSpringDampingRatioFunction
+    private static class b2WheelJoint_GetSpringDampingRatioFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WheelJoint_GetSpringDampingRatio");
@@ -84,7 +83,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2WheelJoint_EnableLimit(JointId jointId, byte enableLimit) => b2WheelJoint_EnableLimitFunction.Pointer(jointId, enableLimit);
 
-    private static unsafe class b2WheelJoint_EnableLimitFunction
+    private static class b2WheelJoint_EnableLimitFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2WheelJoint_EnableLimit");
@@ -97,7 +96,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe byte b2WheelJoint_IsLimitEnabled(JointId jointId) => b2WheelJoint_IsLimitEnabledFunction.Pointer(jointId);
 
-    private static unsafe class b2WheelJoint_IsLimitEnabledFunction
+    private static class b2WheelJoint_IsLimitEnabledFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2WheelJoint_IsLimitEnabled");
@@ -110,7 +109,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2WheelJoint_SetLimits(JointId jointId, float lower, float upper) => b2WheelJoint_SetLimitsFunction.Pointer(jointId, lower, upper);
 
-    private static unsafe class b2WheelJoint_SetLimitsFunction
+    private static class b2WheelJoint_SetLimitsFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, float, void>)NativeInterop.GetExport("b2WheelJoint_SetLimits");
@@ -123,7 +122,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2WheelJoint_GetLowerLimit(JointId jointId) => b2WheelJoint_GetLowerLimitFunction.Pointer(jointId);
 
-    private static unsafe class b2WheelJoint_GetLowerLimitFunction
+    private static class b2WheelJoint_GetLowerLimitFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WheelJoint_GetLowerLimit");
@@ -136,7 +135,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2WheelJoint_GetUpperLimit(JointId jointId) => b2WheelJoint_GetUpperLimitFunction.Pointer(jointId);
 
-    private static unsafe class b2WheelJoint_GetUpperLimitFunction
+    private static class b2WheelJoint_GetUpperLimitFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WheelJoint_GetUpperLimit");
@@ -149,7 +148,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2WheelJoint_EnableMotor(JointId jointId, byte enableMotor) => b2WheelJoint_EnableMotorFunction.Pointer(jointId, enableMotor);
 
-    private static unsafe class b2WheelJoint_EnableMotorFunction
+    private static class b2WheelJoint_EnableMotorFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2WheelJoint_EnableMotor");
@@ -162,7 +161,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe byte b2WheelJoint_IsMotorEnabled(JointId jointId) => b2WheelJoint_IsMotorEnabledFunction.Pointer(jointId);
 
-    private static unsafe class b2WheelJoint_IsMotorEnabledFunction
+    private static class b2WheelJoint_IsMotorEnabledFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2WheelJoint_IsMotorEnabled");
@@ -173,35 +172,35 @@ public partial class WheelJoint
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe void b2WheelJoint_SetMotorSpeed(JointId jointId, float motorSpeed) => b2WheelJoint_SetMotorSpeedFunction.Pointer(jointId, motorSpeed);
+    private static unsafe void b2WheelJoint_SetTargetMotorSpeed(JointId jointId, float motorSpeed) => b2WheelJoint_SetTargetMotorSpeedFunction.Pointer(jointId, motorSpeed);
 
-    private static unsafe class b2WheelJoint_SetMotorSpeedFunction
+    private static class b2WheelJoint_SetTargetMotorSpeedFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2WheelJoint_SetMotorSpeed");
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2WheelJoint_SetTargetMotorSpeed");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2WheelJoint_SetMotorSpeed", ExactSpelling = true)]
-    private static extern void b2WheelJoint_SetMotorSpeed(JointId jointId, float motorSpeed);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2WheelJoint_SetTargetMotorSpeed", ExactSpelling = true)]
+    private static extern void b2WheelJoint_SetTargetMotorSpeed(JointId jointId, float motorSpeed);
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe float b2WheelJoint_GetMotorSpeed(JointId jointId) => b2WheelJoint_GetMotorSpeedFunction.Pointer(jointId);
+    private static unsafe float b2WheelJoint_GetTargetMotorSpeed(JointId jointId) => b2WheelJoint_GetTargetMotorSpeedFunction.Pointer(jointId);
 
-    private static unsafe class b2WheelJoint_GetMotorSpeedFunction
+    private static class b2WheelJoint_GetTargetMotorSpeedFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WheelJoint_GetMotorSpeed");
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WheelJoint_GetTargetMotorSpeed");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2WheelJoint_GetMotorSpeed", ExactSpelling = true)]
-    private static extern float b2WheelJoint_GetMotorSpeed(JointId jointId);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2WheelJoint_GetTargetMotorSpeed", ExactSpelling = true)]
+    private static extern float b2WheelJoint_GetTargetMotorSpeed(JointId jointId);
 #endif
 
 #if NET5_0_OR_GREATER
     private static unsafe void b2WheelJoint_SetMaxMotorTorque(JointId jointId, float torque) => b2WheelJoint_SetMaxMotorTorqueFunction.Pointer(jointId, torque);
 
-    private static unsafe class b2WheelJoint_SetMaxMotorTorqueFunction
+    private static class b2WheelJoint_SetMaxMotorTorqueFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2WheelJoint_SetMaxMotorTorque");
@@ -214,7 +213,7 @@ public partial class WheelJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2WheelJoint_GetMaxMotorTorque(JointId jointId) => b2WheelJoint_GetMaxMotorTorqueFunction.Pointer(jointId);
 
-    private static unsafe class b2WheelJoint_GetMaxMotorTorqueFunction
+    private static class b2WheelJoint_GetMaxMotorTorqueFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WheelJoint_GetMaxMotorTorque");
@@ -225,16 +224,16 @@ public partial class WheelJoint
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe float b2WheelJoint_GetMotorTorque(JointId jointId) => b2WheelJoint_GetMotorTorqueFunction.Pointer(jointId);
+    private static unsafe float b2WheelJoint_GetCurrentMotorTorque(JointId jointId) => b2WheelJoint_GetCurrentMotorTorqueFunction.Pointer(jointId);
 
-    private static unsafe class b2WheelJoint_GetMotorTorqueFunction
+    private static class b2WheelJoint_GetCurrentMotorTorqueFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WheelJoint_GetMotorTorque");
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2WheelJoint_GetCurrentMotorTorque");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2WheelJoint_GetMotorTorque", ExactSpelling = true)]
-    private static extern float b2WheelJoint_GetMotorTorque(JointId jointId);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2WheelJoint_GetCurrentMotorTorque", ExactSpelling = true)]
+    private static extern float b2WheelJoint_GetCurrentMotorTorque(JointId jointId);
 #endif
 
 

@@ -1,3 +1,4 @@
+using System;
 using System.Runtime.InteropServices;
 
 namespace Box2D;
@@ -6,18 +7,7 @@ namespace Box2D;
 [StructLayout(LayoutKind.Sequential)]
 struct MouseJointDefInternal
 {
-#if NET5_0_OR_GREATER
-    private static unsafe MouseJointDefInternal b2DefaultMouseJointDef() => b2DefaultMouseJointDefFunction.Pointer();
-
-    private static unsafe class b2DefaultMouseJointDefFunction
-    {
-        internal static readonly delegate* unmanaged[Cdecl]<MouseJointDefInternal> Pointer =
-            (delegate* unmanaged[Cdecl]<MouseJointDefInternal>)NativeInterop.GetExport("b2DefaultMouseJointDef");
-    }
-#else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2DefaultMouseJointDef", ExactSpelling = true)]
-    private static extern MouseJointDefInternal b2DefaultMouseJointDef();
-#endif
+    private static MouseJointDefInternal b2DefaultMouseJointDef() => throw new NotSupportedException("Mouse joints were removed; use a linear spring motor joint.");
     
     internal Body BodyA;
     
@@ -38,7 +28,7 @@ struct MouseJointDefInternal
     // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
     private readonly int internalValue;
     
-    private static unsafe MouseJointDefInternal Default => b2DefaultMouseJointDef();
+    private static MouseJointDefInternal Default => b2DefaultMouseJointDef();
     
     public MouseJointDefInternal()
     {

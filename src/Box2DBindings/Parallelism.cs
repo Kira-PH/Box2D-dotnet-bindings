@@ -1,14 +1,14 @@
+using JetBrains.Annotations;
 using System;
 using System.Collections.Concurrent;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Threading;
-using JetBrains.Annotations;
 
 namespace Box2D;
 
 /// <summary>
-/// Parallelism class, manages worker threads for parallel task execution.
+/// <see cref="Parallelism"/> class, manages worker threads for parallel task execution.
 /// </summary>
 /// <remarks>
 /// The only public member is <see cref="MaxWorkerCount"/>. This is the maximum number of worker threads that can be used, which defaults to Environment.ProcessorCount / 2. It will be clamped to the number of logical processors available on the system. It cannot be changed while worlds exist.

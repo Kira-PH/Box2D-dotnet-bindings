@@ -1,20 +1,23 @@
+using Box2D;
+
 namespace UnitTests;
 
+[Collection("Sequential")]
 public class Box2DVersionTest
 {
     [Fact]
-    public unsafe void CheckVersion()
+    public void CheckVersion()
     {
         string? error = null;
-        Box2D.Core.SetAssertFunction((condition, name, number) =>
+        Core.SetAssertFunction((condition, name, number) =>
         {
             error = condition;
             return 0;
         });
         
-        var version = Box2D.Core.GetVersion();
+        var version = Core.GetVersion();
         string versionString = $"v{version.Major}.{version.Minor}.{version.Revision}";
-        Assert.Equal("v3.1.1", versionString);
+        Assert.Equal("v3.2.0", versionString);
         
         if (error is not null) Assert.Fail(error);
     }

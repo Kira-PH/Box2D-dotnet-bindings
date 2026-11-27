@@ -54,7 +54,7 @@ public class NativeInteropTests
     {
         Assert.NotNull(typeof(Core).GetMethod(nameof(Core.GetVersion)));
         Assert.NotNull(typeof(Core).GetMethod(nameof(Core.Hash)));
-        Assert.Equal(12, typeof(Collision).GetMethods().Count(method => method.Name == nameof(Collision.Collide)));
+        Assert.Equal(24, typeof(Collision).GetMethods().Count(method => method.Name == nameof(Collision.Collide)));
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public class NativeInteropTests
             first.CreateShape(shape, circle);
             second.CreateShape(shape, circle);
 
-            world.Step(1f / 60, 4);
+            world.Step();
 
             Assert.True(frictionCalls > 0);
             Assert.True(restitutionCalls > 0);

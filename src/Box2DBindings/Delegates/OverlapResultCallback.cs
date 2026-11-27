@@ -7,7 +7,7 @@ namespace Box2D;
 /// Called for each shape found in the query.<br/>
 /// Return false to terminate the query.<br/>
 /// </summary>
-/// <param name="shape">The Shape</param>
+/// <param name="shape">The <see cref="Shape"/></param>
 /// <param name="context">The context</param>
 /// <returns>true to continue the query, false to terminate</returns>
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)] [return:MarshalAs(UnmanagedType.I1)]
@@ -18,7 +18,7 @@ public delegate bool OverlapResultNintCallback(Shape shape, nint context);
 /// Called for each shape found in the query.<br/>
 /// Return false to terminate the query.<br/>
 /// </summary>
-/// <param name="shape">The Shape</param>
+/// <param name="shape">The <see cref="Shape"/></param>
 /// <param name="context">The context</param>
 /// <returns>true to continue the query, false to terminate</returns>
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)] [return:MarshalAs(UnmanagedType.I1)]
@@ -29,7 +29,7 @@ public delegate bool OverlapResultCallback<in TContext>(Shape shape, TContext co
 /// Called for each shape found in the query.<br/>
 /// Return false to terminate the query.<br/>
 /// </summary>
-/// <param name="shape">The Shape</param>
+/// <param name="shape">The <see cref="Shape"/></param>
 /// <param name="context">The context</param>
 /// <returns>true to continue the query, false to terminate</returns>
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)] [return:MarshalAs(UnmanagedType.I1)]
@@ -40,7 +40,7 @@ public delegate bool OverlapResultRefCallback<TContext>(Shape shape, ref TContex
 /// Called for each shape found in the query.<br/>
 /// Return false to terminate the query.<br/>
 /// </summary>
-/// <param name="shape">The Shape</param>
+/// <param name="shape">The <see cref="Shape"/></param>
 /// <returns>true to continue the query, false to terminate</returns>
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)] [return:MarshalAs(UnmanagedType.I1)]
 public delegate bool OverlapResultCallback(Shape shape);

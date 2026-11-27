@@ -11,7 +11,7 @@ public enum TOIState
     Unknown,
 
     /// <summary>
-    /// Failed state
+    /// <see cref="Failed"/> state
     /// </summary>
     Failed,
 

@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 namespace Box2D;
 
 /// <summary>
-/// Base class for DebugDrawGeneric implementations - i.e. those that receive a managed type context.
+/// Base class for <see cref="DebugDrawGeneric{TContext}"/> implementations - i.e. those that receive a managed type context.
 /// </summary>
 [PublicAPI]
 public abstract class DebugDrawGenericBase<TContext> : DebugDraw where TContext : class
@@ -15,7 +15,7 @@ public abstract class DebugDrawGenericBase<TContext> : DebugDraw where TContext 
     private bool initialized;
     
     /// <summary>
-    /// Constructor for DebugDrawGenericBase.
+    /// Constructor for <see cref="DebugDrawGenericBase{TContext}"/>.
     /// </summary>
     /// <param name="context">The context object to be passed to the callback functions.</param>
     protected DebugDrawGenericBase(TContext context)
@@ -46,7 +46,7 @@ public abstract class DebugDrawGenericBase<TContext> : DebugDraw where TContext 
                 initialized = true;
                 @internal.DrawPolygon = (vertexPtr, vertexCount, color, _) =>
                 {
-                    var vertices = new ReadOnlySpan<Vec2>(vertexPtr, vertexCount);
+                    var vertices = new ReadOnlySpan<Pos2>(vertexPtr, vertexCount);
                     DrawPolygon(vertices, color, context);
                 };
                 @internal.DrawSolidPolygon = (transform, vertexPtr, vertexCount, radius, color, _) =>
@@ -72,47 +72,109 @@ public abstract class DebugDrawGenericBase<TContext> : DebugDraw where TContext 
     }
 
     /// <summary>
-    /// Callback function to draw a closed polygon provided in CCW order.
+    /// Draw a closed, counter-clockwise polygon in world coordinates.
     /// </summary>
-    protected abstract void DrawPolygon(ReadOnlySpan<Vec2> vertices, HexColor color, TContext context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="vertices">Counter-clockwise vertices; world-space for <see cref="DrawPolygon"/>, local-space for <see cref="DrawSolidPolygon"/>.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawPolygon(ReadOnlySpan<Pos2> vertices, HexColor color, TContext context);
     
     /// <summary>
-    /// Callback function to draw a solid closed polygon provided in CCW order.
+    /// Draw a solid polygon using the supplied world transform and local vertices.
     /// </summary>
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="transform"><see cref="World"/> transform for the local geometry.</param>
+    /// <param name="vertices">Counter-clockwise vertices; world-space for <see cref="DrawPolygon"/>, local-space for <see cref="DrawSolidPolygon"/>.</param>
+    /// <param name="radius">Shape radius, usually in meters.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
     protected abstract void DrawSolidPolygon(Transform transform, ReadOnlySpan<Vec2> vertices, float radius, HexColor color, TContext context);
     
     /// <summary>
-    /// Callback function to draw a circle.
+    /// Draw a circle at its world-space center.
     /// </summary>
-    protected abstract void DrawCircle(Vec2 center, float radius, HexColor color, TContext context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="center">World-space center of the circle.</param>
+    /// <param name="radius">Shape radius, usually in meters.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawCircle(Pos2 center, float radius, HexColor color, TContext context);
     
     /// <summary>
-    /// Callback function to draw a solid circle.
+    /// Draw a solid circle using its world transform.
     /// </summary>
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="transform"><see cref="World"/> transform for the local geometry.</param>
+    /// <param name="radius">Shape radius, usually in meters.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
     protected abstract void DrawSolidCircle(Transform transform, float radius, HexColor color, TContext context);
     
     /// <summary>
-    /// Callback function to draw a solid capsule.
+    /// Draw a solid capsule between two world-space endpoint centers.
     /// </summary>
-    protected abstract void DrawSolidCapsule(Vec2 center1, Vec2 center2, float radius, HexColor color, TContext context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="center1">World-space endpoint or position at which to draw.</param>
+    /// <param name="center2">World-space endpoint or position at which to draw.</param>
+    /// <param name="radius">Shape radius, usually in meters.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawSolidCapsule(Pos2 center1, Pos2 center2, float radius, HexColor color, TContext context);
     
     /// <summary>
-    /// Callback function to draw a line segment.
+    /// Draw a line segment between world-space endpoints.
     /// </summary>
-    protected abstract void DrawSegment(Vec2 p1, Vec2 p2, HexColor color, TContext context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="p1">World-space endpoint or position at which to draw.</param>
+    /// <param name="p2">World-space endpoint or position at which to draw.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawSegment(Pos2 p1, Pos2 p2, HexColor color, TContext context);
     
     /// <summary>
-    /// Callback function to draw a transform. Choose your own length scale.
+    /// Draw a world transform using the implementation's chosen axis length.
     /// </summary>
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="transform"><see cref="World"/> transform for the local geometry.</param>
+    /// <param name="context">Application drawing context.</param>
     protected abstract void DrawTransform(Transform transform, TContext context);
     
     /// <summary>
-    /// Callback function to draw a point.
+    /// Draw a point at a world-space position.
     /// </summary>
-    protected abstract void DrawPoint(Vec2 p, float size, HexColor color, TContext context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="p">World-space endpoint or position at which to draw.</param>
+    /// <param name="size">Display size of the point.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawPoint(Pos2 p, float size, HexColor color, TContext context);
     
     /// <summary>
-    /// Callback function to draw a string in world space
+    /// Draw a string at a world-space position.
     /// </summary>
-    protected abstract void DrawString(Vec2 p, string? s, HexColor color, TContext context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="p">World-space endpoint or position at which to draw.</param>
+    /// <param name="s">String to draw. Native pointer overloads use a UTF-8 null-terminated string.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawString(Pos2 p, string? s, HexColor color, TContext context);
 }

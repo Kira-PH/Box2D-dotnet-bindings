@@ -1,7 +1,9 @@
+using System;
+
 namespace Box2D;
 
 /// <summary>
-/// Debug Draw base class. You cannot set DebugDraw delegates with this class. Use an instance of one of these implementations:
+/// Debug Draw base class. You cannot set <see cref="DebugDraw"/> delegates with this class. Use an instance of one of these implementations:
 /// <ul>
 /// <li><see cref="DebugDrawSimple" /></li>
 /// <li><see cref="DebugDrawGeneric{TContext}" /></li>
@@ -15,10 +17,10 @@ namespace Box2D;
 /// </ul>
 /// </summary>
 /// <remarks>
-/// Pass your DebugDraw to <see cref="World"/>.<see cref="World.Draw" /> to draw the world.
+/// Pass your <see cref="DebugDraw"/> to <see cref="World"/>.<see cref="World.Draw" /> to draw the world.
 /// Abstract base classes default to all drawing options enabled.
 /// </remarks>
-public abstract class DebugDraw
+public abstract partial class DebugDraw
 {
     //! \internal
     internal DebugDrawInternal @internal = new();
@@ -32,8 +34,12 @@ public abstract class DebugDraw
     public ref AABB DrawingBounds => ref @internal.DrawingBounds;
 
     /// <summary>
-    /// Option to restrict drawing to a rectangular region. May suffer from unstable depth sorting.
+    /// Option to restrict drawing to a rectangular region.
     /// </summary>
+    /// <remarks>
+    /// <para>May suffer from unstable depth sorting.</para>
+    /// </remarks>
+    [Obsolete("Set DrawingBounds directly; use unbounded bounds to draw the whole world.", false)]
     public bool UseDrawingBounds
     {
         get => @internal.UseDrawingBounds != 0;
@@ -124,6 +130,7 @@ public abstract class DebugDraw
     /// <summary>
     /// Option to draw contact normal impulses
     /// </summary>
+    [Obsolete("Use DrawContactForces and ForceScale. Legacy impulse drawing reads contact data and retains the original impulse scaling.", false)]
     public bool DrawContactImpulses
     {
         get => @internal.DrawContactImpulses != 0;
@@ -133,6 +140,7 @@ public abstract class DebugDraw
     /// <summary>
     /// Option to draw contact friction impulses
     /// </summary>
+    [Obsolete("Use DrawFrictionForces and ForceScale. Legacy impulse drawing reads contact data and retains the original impulse scaling.", false)]
     public bool DrawFrictionImpulses
     {
         get => @internal.DrawFrictionImpulses != 0;

@@ -10,7 +10,7 @@ partial class Core
 #if NET5_0_OR_GREATER
     public static unsafe Box2DVersion GetVersion() => b2GetVersionFunction.Pointer();
 
-    private static unsafe class b2GetVersionFunction
+    private static class b2GetVersionFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<Box2DVersion> Pointer =
             (delegate* unmanaged[Cdecl]<Box2DVersion>)NativeInterop.GetExport("b2GetVersion");
@@ -21,12 +21,15 @@ partial class Core
 #endif
 
     /// <summary>
-    /// Get the absolute number of system ticks. The value is platform specific.
+    /// Get the absolute number of system ticks.
     /// </summary>
+    /// <remarks>
+    /// <para>The value is platform specific.</para>
+    /// </remarks>
 #if NET5_0_OR_GREATER
     public static unsafe ulong GetTicks() => b2GetTicksFunction.Pointer();
 
-    private static unsafe class b2GetTicksFunction
+    private static class b2GetTicksFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<ulong> Pointer =
             (delegate* unmanaged[Cdecl]<ulong>)NativeInterop.GetExport("b2GetTicks");
@@ -42,7 +45,7 @@ partial class Core
 #if NET5_0_OR_GREATER
     public static unsafe float GetMilliseconds(ulong ticks) => b2GetMillisecondsFunction.Pointer(ticks);
 
-    private static unsafe class b2GetMillisecondsFunction
+    private static class b2GetMillisecondsFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<ulong, float> Pointer =
             (delegate* unmanaged[Cdecl]<ulong, float>)NativeInterop.GetExport("b2GetMilliseconds");
@@ -53,13 +56,15 @@ partial class Core
 #endif
 
     /// <summary>
-    /// Get the milliseconds passed from an initial tick value. Resets the passed in
-    /// value to the current tick value.
+    /// Get the milliseconds passed from an initial tick value.
     /// </summary>
+    /// <remarks>
+    /// <para>Resets the passed in value to the current tick value.</para>
+    /// </remarks>
 #if NET5_0_OR_GREATER
     public static unsafe float GetMillisecondsAndReset(ref ulong ticks) => b2GetMillisecondsAndResetFunction.Pointer(ref ticks);
 
-    private static unsafe class b2GetMillisecondsAndResetFunction
+    private static class b2GetMillisecondsAndResetFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<ref ulong, float> Pointer =
             (delegate* unmanaged[Cdecl]<ref ulong, float>)NativeInterop.GetExport("b2GetMillisecondsAndReset");
@@ -75,7 +80,7 @@ partial class Core
 #if NET5_0_OR_GREATER
     public static unsafe void Yield() => b2YieldFunction.Pointer();
 
-    private static unsafe class b2YieldFunction
+    private static class b2YieldFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<void> Pointer =
             (delegate* unmanaged[Cdecl]<void>)NativeInterop.GetExport("b2Yield");
@@ -95,86 +100,89 @@ partial class Core
     /// Compute the distance between two line segments, clamping at the end points if needed.
     /// </summary>
 #if NET5_0_OR_GREATER
-    public static unsafe SegmentDistanceResult SegmentDistance(in Vec2 p1, in Vec2 q1, in Vec2 p2, in Vec2 q2) => b2SegmentDistanceFunction.Pointer(p1, q1, p2, q2);
+    private static unsafe SegmentDistanceResult b2ComputeSegmentDistance(Vec2 p1, Vec2 q1, Vec2 p2, Vec2 q2) => b2ComputeSegmentDistanceFunction.Pointer(p1, q1, p2, q2);
 
-    private static unsafe class b2SegmentDistanceFunction
+    private static class b2ComputeSegmentDistanceFunction
     {
-        internal static readonly delegate* unmanaged[Cdecl]<in Vec2, in Vec2, in Vec2, in Vec2, SegmentDistanceResult> Pointer =
-            (delegate* unmanaged[Cdecl]<in Vec2, in Vec2, in Vec2, in Vec2, SegmentDistanceResult>)NativeInterop.GetExport("b2SegmentDistance");
+        internal static readonly delegate* unmanaged[Cdecl]<Vec2, Vec2, Vec2, Vec2, SegmentDistanceResult> Pointer =
+            (delegate* unmanaged[Cdecl]<Vec2, Vec2, Vec2, Vec2, SegmentDistanceResult>)NativeInterop.GetExport("b2ComputeSegmentDistance");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2SegmentDistance", ExactSpelling = true)]
-    public static extern SegmentDistanceResult SegmentDistance(in Vec2 p1, in Vec2 q1, in Vec2 p2, in Vec2 q2);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeSegmentDistance", ExactSpelling = true)]
+    private static extern SegmentDistanceResult b2ComputeSegmentDistance(Vec2 p1, Vec2 q1, Vec2 p2, Vec2 q2);
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe DistanceOutput b2ShapeDistance(in DistanceInput input, ref SimplexCache cache, Simplex* simplexes, int simplexCapacity) => b2ShapeDistanceFunction.Pointer(input, ref cache, simplexes, simplexCapacity);
+    private static unsafe DistanceOutput b2ComputeShapeDistance(in ShapeDistanceInput input, ref SimplexCache cache, Simplex* simplexes, int simplexCapacity) => b2ComputeShapeDistanceFunction.Pointer(input, ref cache, simplexes, simplexCapacity);
 
-    private static unsafe class b2ShapeDistanceFunction
+    private static class b2ComputeShapeDistanceFunction
     {
-        internal static readonly delegate* unmanaged[Cdecl]<in DistanceInput, ref SimplexCache, Simplex*, int, DistanceOutput> Pointer =
-            (delegate* unmanaged[Cdecl]<in DistanceInput, ref SimplexCache, Simplex*, int, DistanceOutput>)NativeInterop.GetExport("b2ShapeDistance");
+        internal static readonly delegate* unmanaged[Cdecl]<in ShapeDistanceInput, ref SimplexCache, Simplex*, int, DistanceOutput> Pointer =
+            (delegate* unmanaged[Cdecl]<in ShapeDistanceInput, ref SimplexCache, Simplex*, int, DistanceOutput>)NativeInterop.GetExport("b2ComputeShapeDistance");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ShapeDistance", ExactSpelling = true)]
-    private static extern unsafe DistanceOutput b2ShapeDistance(in DistanceInput input, ref SimplexCache cache, Simplex* simplexes, int simplexCapacity);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeShapeDistance", ExactSpelling = true)]
+    private static extern DistanceOutput b2ComputeShapeDistance(in ShapeDistanceInput input, ref SimplexCache cache, Simplex* simplexes, int simplexCapacity);
 #endif
 
     /// <summary>
-    /// Perform a linear shape cast of shape B moving and shape A fixed. Determines the hit point, normal, and translation fraction.
+    /// Perform a linear shape cast of shape B moving and shape A fixed.
     /// </summary>
     /// <remarks>
-    /// Initially touching shapes are treated as a miss.
+    /// <para>Determines the hit point, normal, and translation fraction.</para>
+    /// <para>Initially touching shapes are treated as a miss.</para>
     /// </remarks>
 #if NET5_0_OR_GREATER
-    public static unsafe CastOutput ShapeCast(in ShapeCastPairInput input) => b2ShapeCastFunction.Pointer(input);
+    private static unsafe CastOutput b2CastShape(in RelativeShapeCastInput input) => b2CastShapeFunction.Pointer(input);
 
-    private static unsafe class b2ShapeCastFunction
+    private static class b2CastShapeFunction
     {
-        internal static readonly delegate* unmanaged[Cdecl]<in ShapeCastPairInput, CastOutput> Pointer =
-            (delegate* unmanaged[Cdecl]<in ShapeCastPairInput, CastOutput>)NativeInterop.GetExport("b2ShapeCast");
+        internal static readonly delegate* unmanaged[Cdecl]<in RelativeShapeCastInput, CastOutput> Pointer =
+            (delegate* unmanaged[Cdecl]<in RelativeShapeCastInput, CastOutput>)NativeInterop.GetExport("b2CastShape");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ShapeCast", ExactSpelling = true)]
-    public static extern CastOutput ShapeCast(in ShapeCastPairInput input);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2CastShape", ExactSpelling = true)]
+    private static extern CastOutput b2CastShape(in RelativeShapeCastInput input);
 #endif
 
 #if NET5_0_OR_GREATER
     private static unsafe ShapeProxy b2MakeProxy(Vec2* points, int count, float radius) => b2MakeProxyFunction.Pointer(points, count, radius);
 
-    private static unsafe class b2MakeProxyFunction
+    private static class b2MakeProxyFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<Vec2*, int, float, ShapeProxy> Pointer =
             (delegate* unmanaged[Cdecl]<Vec2*, int, float, ShapeProxy>)NativeInterop.GetExport("b2MakeProxy");
     }
 #else
     [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2MakeProxy", ExactSpelling = true)]
-    private static extern unsafe ShapeProxy b2MakeProxy(Vec2* points, int count, float radius);
+    private static extern ShapeProxy b2MakeProxy(Vec2* points, int count, float radius);
 #endif
 
     /// <summary>
-    /// Compute the upper bound on time before two shapes penetrate. Time is represented as
-    /// a fraction between [0,tMax]. This uses a swept separating axis and may miss some intermediate,
-    /// non-tunneling collisions. If you change the time interval, you should call this function
-    /// again.
+    /// Compute the upper bound on time before two shapes penetrate.
     /// </summary>
+    /// <remarks>
+    /// <para>Time is represented as a fraction between [0,tMax].</para>
+    /// <para>This uses a swept separating axis and may miss some intermediate, non-tunneling collisions.</para>
+    /// <para>If you change the time interval, you should call this function again.</para>
+    /// </remarks>
 #if NET5_0_OR_GREATER
-    public static unsafe TOIOutput TimeOfImpact(in TOIInput input) => b2TimeOfImpactFunction.Pointer(input);
+    public static unsafe TOIOutput TimeOfImpact(in TOIInput input) => b2ComputeTimeOfImpactFunction.Pointer(input);
 
-    private static unsafe class b2TimeOfImpactFunction
+    private static class b2ComputeTimeOfImpactFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<in TOIInput, TOIOutput> Pointer =
-            (delegate* unmanaged[Cdecl]<in TOIInput, TOIOutput>)NativeInterop.GetExport("b2TimeOfImpact");
+            (delegate* unmanaged[Cdecl]<in TOIInput, TOIOutput>)NativeInterop.GetExport("b2ComputeTimeOfImpact");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2TimeOfImpact", ExactSpelling = true)]
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2ComputeTimeOfImpact", ExactSpelling = true)]
     public static extern TOIOutput TimeOfImpact(in TOIInput input);
 #endif
 
 #if NET5_0_OR_GREATER
     private static unsafe void b2SetLengthUnitsPerMeter(float lengthUnitsPerMeter) => b2SetLengthUnitsPerMeterFunction.Pointer(lengthUnitsPerMeter);
 
-    private static unsafe class b2SetLengthUnitsPerMeterFunction
+    private static class b2SetLengthUnitsPerMeterFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<float, void> Pointer =
             (delegate* unmanaged[Cdecl]<float, void>)NativeInterop.GetExport("b2SetLengthUnitsPerMeter");
@@ -187,7 +195,7 @@ partial class Core
 #if NET5_0_OR_GREATER
     private static unsafe float b2GetLengthUnitsPerMeter() => b2GetLengthUnitsPerMeterFunction.Pointer();
 
-    private static unsafe class b2GetLengthUnitsPerMeterFunction
+    private static class b2GetLengthUnitsPerMeterFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<float> Pointer =
             (delegate* unmanaged[Cdecl]<float>)NativeInterop.GetExport("b2GetLengthUnitsPerMeter");
@@ -198,15 +206,18 @@ partial class Core
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe void b2SetAssertFcn(nint assertFcn) => b2SetAssertFcnFunction.Pointer(assertFcn);
+    private static unsafe void b2SetAssertCallback(nint assertFcn) => b2SetAssertCallbackFunction.Pointer(assertFcn);
 
-    private static unsafe class b2SetAssertFcnFunction
+    private static class b2SetAssertCallbackFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<nint, void> Pointer =
-            (delegate* unmanaged[Cdecl]<nint, void>)NativeInterop.GetExport("b2SetAssertFcn");
+            (delegate* unmanaged[Cdecl]<nint, void>)NativeInterop.GetExport("b2SetAssertCallback");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2SetAssertFcn", ExactSpelling = true)]
-    private static extern void b2SetAssertFcn(nint assertFcn);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2SetAssertCallback", ExactSpelling = true)]
+    private static extern void b2SetAssertCallback(nint assertFcn);
 #endif
+
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2SetLogCallback", ExactSpelling = true)]
+    private static extern void b2SetLogCallback(LogCallback callback);
 }

@@ -11,7 +11,7 @@ using System.Threading;
 namespace Box2D;
 
 /// <summary>
-/// A Box2D World, the container for all bodies, shapes, and constraints.
+/// A Box2D <see cref="World"/>, the container for all bodies, shapes, and constraints.
 /// </summary>
 [PublicAPI]
 public sealed partial class World
@@ -19,39 +19,55 @@ public sealed partial class World
     internal readonly WorldId id;
 
     /// <summary>
-    /// Default comparer for World instances. This is used for hashing and equality checks.
+    /// Default comparer for <see cref="World"/> instances.
     /// </summary>
+    /// <remarks>
+    /// <para>This is used for hashing and equality checks.</para>
+    /// </remarks>
     public static IComparer<World> DefaultComparer { get; } = WorldComparer.Instance;
 
     /// <summary>
-    /// Default equality comparer for World instances. This is used for hashing and equality checks.
+    /// Default equality comparer for <see cref="World"/> instances.
     /// </summary>
+    /// <remarks>
+    /// <para>This is used for hashing and equality checks.</para>
+    /// </remarks>
     public static IEqualityComparer<World> DefaultEqualityComparer { get; } = WorldComparer.Instance;
 
     /// <summary>
-    /// Checks if this World and another World refer to the same World
+    /// Checks if this <see cref="World"/> and another <see cref="World"/> refer to the same <see cref="World"/>
     /// </summary>
     public bool Equals(World other) => id.Equals(other.id);
 
     /// <summary>
-    /// Checks if this World and another World refer to the same World
+    /// Checks if this <see cref="World"/> and another <see cref="World"/> refer to the same <see cref="World"/>
     /// </summary>
     public override bool Equals(object? obj) => obj is World other && Equals(other);
 
     /// <summary>
-    /// Returns the hash code for this World
+    /// Returns the hash code for this <see cref="World"/>
     /// </summary>
     public override int GetHashCode() => HashCode.Combine(id.index1, id.generation);
 
     internal readonly ConcurrentHashSet<Body> bodies = new();
 
     private static bool initialized;
+    private readonly WorldDef definition;
+    private readonly WorldDefInternal nativeDefinition;
+    private float lastTimeStep = 1f / 60;
+    private FrictionMixingCallback? frictionMixingRoot;
+    private RestitutionMixingCallback? restitutionMixingRoot;
 
-    private bool parallelEvents = false;
+    private bool parallelEvents;
 
     /// <summary>
-    /// Create a world for rigid body simulation. A world contains bodies, shapes, and constraints. You may create up to 128 worlds. Each world is completely independent and may be simulated in parallel.
+    /// Create a world for rigid body simulation.
     /// </summary>
+    /// <remarks>
+    /// <para>A world contains bodies, shapes, and constraints.</para>
+    /// <para>You may create up to 128 worlds.</para>
+    /// <para>Each world is completely independent and may be simulated in parallel.</para>
+    /// </remarks>
     /// <param name="def">The world definition</param>
     /// <returns>The world</returns>
     public static World CreateWorld(WorldDef def)
@@ -60,10 +76,16 @@ public sealed partial class World
     }
 
     /// <summary>
-    /// Create a world for rigid body simulation. A world contains bodies, shapes, and constraints. You may create up to 128 worlds. Each world is completely independent and may be simulated in parallel.
+    /// Create a world for rigid body simulation.
     /// </summary>
+    /// <remarks>
+    /// <para>A world contains bodies, shapes, and constraints.</para>
+    /// <para>You may create up to B2_MAX_WORLDS worlds.</para>
+    /// <para>Each world is completely independent and may be simulated in parallel.</para>
+    /// </remarks>
     /// <param name="def">The world definition</param>
-    public unsafe World(WorldDef def)
+    /// <returns>the world id.</returns>
+    public World(WorldDef def)
     {
         if (!initialized)
         {
@@ -71,13 +93,9 @@ public sealed partial class World
             SetAssertFunction(Assert);
         }
 
-        if (def is { WorkerCount: > 0, EnqueueTask: null, FinishTask: null })
-        {
-            def.EnqueueTask = Parallelism.DefaultEnqueue;
-            def.FinishTask = Parallelism.DefaultFinish;
-        }
-
-        id = b2CreateWorld(def._internal);
+        definition = def;
+        nativeDefinition = def.Native;
+        id = b2CreateWorld(nativeDefinition);
         worlds.TryAdd(id, this);
 
         if (bodyMoveTaskCallbackPointer == 0)
@@ -115,9 +133,9 @@ public sealed partial class World
     }
 
     /// <summary>
-    /// Destroy this world
+    /// <see cref="Destroy"/> this world
     /// </summary>
-    public unsafe void Destroy()
+    public void Destroy()
     {
         if (!Valid) return;
 
@@ -137,15 +155,19 @@ public sealed partial class World
     }
 
     /// <summary>
-    /// World id validation. Provides validation for up to 64K allocations.
+    /// <see cref="World"/> id validation.
     /// </summary>
-    /// <returns>True if the world id is valid</returns>
-    public unsafe bool Valid => b2World_IsValid(id) != 0;
+    /// <remarks>
+    /// <para>Provides validation for up to 64K allocations.</para>
+    /// </remarks>
+    public bool Valid => b2World_IsValid(id) != 0;
 
     /// <summary>
-    /// A lock object for the world. This is used to synchronize access to the world from multiple threads.
+    /// A lock object for this world.
     /// </summary>
-    /// <remarks>If you wish to mutate the world, you should use your own Lock object, or use a `lock` statement with this lock object, e.g.<br/>
+    /// <remarks>
+    /// <para>This is used to synchronize access to the world from multiple threads.</para>
+    /// <para>If you wish to mutate the world, you should use your own synchronization object, or use a `lock` statement with this lock object, e.g.<br/>
     /// Thread 1:
     /// <code>
     /// world.Step();
@@ -157,8 +179,8 @@ public sealed partial class World
     ///     // update world, e.g. add bodies, remove bodies, etc.
     /// }
     /// </code>
-    /// <i>Note: It is your responsibility to ensure that the object is unlocked within the time required for another Step.<br/>
-    /// Event handlers run within a world lock. Do not lock the world lock in a world event handler. This will cause a deadlock.</i>
+    /// <i>Note: It is your responsibility to ensure that the object is unlocked within the time required for another <see cref="Step"/>.<br/>
+    /// Event handlers run within a world lock. Do not lock the world lock in a world event handler. This will cause a deadlock.</i></para>
     /// </remarks>
 #if NET9_0_OR_GREATER
     public Lock WorldLock = new();
@@ -180,11 +202,14 @@ public sealed partial class World
     private readonly nint contactHitTaskCallbackPointer;
 
     /// <summary>
-    /// Simulate a world for one time step. This performs collision detection, integration, and constraint solution.
+    /// Simulate this world for one time step.
     /// </summary>
+    /// <remarks>
+    /// <para>This performs collision detection, integration, and constraint solution.</para>
+    /// </remarks>
     /// <param name="timeStep">The amount of time to simulate, this should be a fixed number. Usually 1/60.</param>
     /// <param name="subStepCount">The number of sub-steps, increasing the sub-step count can increase accuracy. Usually 4.</param>
-    public unsafe void Step(float timeStep = 0.016666668f, int subStepCount = 4)
+    public unsafe void Step(float timeStep = 0.016666667f, int subStepCount = 4)
     {
         if (!Valid)
             throw new InvalidOperationException("World is not valid");
@@ -194,6 +219,7 @@ public sealed partial class World
         lock (WorldLock)
         {
             b2World_Step(id, timeStep, subStepCount);
+            if (timeStep > 0) lastTimeStep = timeStep;
             if (BodyMove is not null)
             {
                 var events = BodyEvents;
@@ -237,7 +263,7 @@ public sealed partial class World
 
         if (ContactBeginTouch is not null || ContactEndTouch is not null || ContactHit is not null)
         {
-            ContactEvents contactEvents = ContactEvents;
+            ContactEvents contactEvents = b2World_GetContactEvents(id);
             if (ContactBeginTouch is not null)
                 if (parallelEvents)
                 {
@@ -246,8 +272,9 @@ public sealed partial class World
                 }
                 else
                     foreach (ContactBeginTouchEvent e in contactEvents.BeginEvents)
-                        if (e.ShapeA.Valid && e.ShapeB.Valid)
-                            ContactBeginTouch.Invoke(in e);
+                    {
+                        if (e.ShapeA.Valid && e.ShapeB.Valid) ContactBeginTouch.Invoke(in e);
+                    }
             if (ContactEndTouch is not null)
                 if (parallelEvents)
                 {
@@ -281,31 +308,47 @@ public sealed partial class World
     /// <param name="draw">The debug draw implementation</param>
     public void Draw(DebugDraw draw)
     {
-        b2World_Draw(id, ref draw.Internal);
+        var native = draw.BuildNative(lastTimeStep);
+        b2World_Draw(id, ref native);
+        draw.DrawLegacyImpulses(this);
+        GC.KeepAlive(draw);
     }
 
     /// <summary>
-    /// Get the body events for the current time step. The event data is transient. Do not store a reference to this data.
+    /// Get this world's body events for the current time step.
     /// </summary>
-    /// <returns>The body events</returns>
-    public unsafe BodyEvents BodyEvents => Valid ? b2World_GetBodyEvents(id) : throw new InvalidOperationException("World is not valid");
+    /// <remarks>
+    /// <para>The event data is transient.</para>
+    /// <para>Do not store a reference to this data.</para>
+    /// </remarks>
+    public BodyEvents BodyEvents => Valid ? b2World_GetBodyEvents(id) : throw new InvalidOperationException("World is not valid");
 
     /// <summary>
-    /// Get sensor events for the current time step. The event data is transient. Do not store a reference to this data.
+    /// Get sensor events for the current time step.
     /// </summary>
-    /// <returns>The sensor events</returns>
-    public unsafe SensorEvents SensorEvents => Valid ? b2World_GetSensorEvents(id) : throw new InvalidOperationException("World is not valid");
+    /// <remarks>
+    /// <para>The event data is transient.</para>
+    /// <para>Do not store a reference to this data.</para>
+    /// </remarks>
+    public SensorEvents SensorEvents => Valid ? b2World_GetSensorEvents(id) : throw new InvalidOperationException("World is not valid");
 
     /// <summary>
-    /// Get the contact events for the current time step. The event data is transient. Do not store a reference to this data.
+    /// Get contact events for the current time step.
     /// </summary>
-    /// <returns>The contact events</returns>
-    public unsafe ContactEvents ContactEvents => Valid ? b2World_GetContactEvents(id) : throw new InvalidOperationException("World is not valid");
+    /// <remarks>
+    /// <para>The event data is transient.</para>
+    /// <para>Do not store a reference to this data.</para>
+    /// </remarks>
+    public ContactEvents ContactEvents => Valid ? b2World_GetContactEvents(id) : throw new InvalidOperationException("World is not valid");
 
     /// <summary>
-    /// Gets or sets the sleeping enabled status of the world. If your application does not need sleeping, you can gain some performance by disabling sleep completely at the world level.
+    /// Is body sleeping enabled?
     /// </summary>
-    public unsafe bool SleepingEnabled
+    /// <remarks>
+    /// <para>Enable/disable sleep. If your application does not need sleeping, you can gain some performance by disabling sleep completely at the world level.</para>
+    /// <para>See: <see cref="WorldDef"/></para>
+    /// </remarks>
+    public bool SleepingEnabled
     {
         get => Valid ? b2World_IsSleepingEnabled(id) != 0 : throw new InvalidOperationException("World is not valid");
         set
@@ -317,10 +360,13 @@ public sealed partial class World
     }
 
     /// <summary>
-    /// Gets or sets the continuous collision enabled state of the world.
+    /// Is continuous collision enabled?
     /// </summary>
-    /// <remarks>Generally you should keep continuous collision enabled to prevent fast moving objects from going through static objects. The performance gain from disabling continuous collision is minor</remarks>
-    public unsafe bool ContinuousEnabled
+    /// <remarks>
+    /// <para>Enable/disable continuous collision between dynamic and static bodies. Generally you should keep continuous collision enabled to prevent fast moving objects from going through static objects. The performance gain from disabling continuous collision is minor.</para>
+    /// <para>See: <see cref="WorldDef"/></para>
+    /// </remarks>
+    public bool ContinuousEnabled
     {
         get => Valid ? b2World_IsContinuousEnabled(id) != 0 : throw new InvalidOperationException("World is not valid");
         set
@@ -334,7 +380,12 @@ public sealed partial class World
     /// <summary>
     /// The restitution speed threshold.
     /// </summary>
-    public unsafe float RestitutionThreshold
+    /// <remarks>
+    /// <para>Usually in meters per second.</para>
+    /// <para>Adjust the restitution threshold. It is recommended not to make this value very small because it will prevent bodies from sleeping.</para>
+    /// <para>See: <see cref="WorldDef"/></para>
+    /// </remarks>
+    public float RestitutionThreshold
     {
         get => Valid ? b2World_GetRestitutionThreshold(id) : throw new InvalidOperationException("World is not valid");
         set
@@ -346,9 +397,14 @@ public sealed partial class World
     }
 
     /// <summary>
-    /// The hit event threshold in meters per second.
+    /// The hit event speed threshold.
     /// </summary>
-    public unsafe float HitEventThreshold
+    /// <remarks>
+    /// <para>Usually in meters per second.</para>
+    /// <para>Adjust the hit event threshold. This controls the collision speed needed to generate a <see cref="ContactHitEvent"/>.</para>
+    /// <para>See: <see cref="WorldDef.HitEventThreshold"/></para>
+    /// </remarks>
+    public float HitEventThreshold
     {
         get => Valid ? b2World_GetHitEventThreshold(id) : throw new InvalidOperationException("World is not valid");
         set
@@ -361,7 +417,7 @@ public sealed partial class World
 
     internal static ConcurrentDictionary<WorldId, World> worlds = new(WorldId.DefaultEqualityComparer);
 
-    internal static unsafe World GetWorld(WorldId world)
+    internal static World GetWorld(WorldId world)
     {
         if (b2World_IsValid(world) == 0) throw new InvalidOperationException("World is not valid");
         if (!worlds.TryGetValue(world, out var w))
@@ -386,57 +442,50 @@ public sealed partial class World
     }
 
     /// <summary>
-    /// Register the custom filter callback. This is optional.
+    /// Register the custom filter callback.
     /// </summary>
+    /// <remarks>
+    /// <para>This is optional.</para>
+    /// </remarks>
     /// <param name="callback">The custom filter callback function</param>
     /// <param name="context">The context to be passed to the callback</param>
-    public unsafe void SetCustomFilterCallback<TContext>(CustomFilterCallback<TContext> callback, TContext context) where TContext : class
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
+    [Obsolete("Use SetCustomFilter and set ShapeDef.EnableCustomFiltering before creating participating shapes. Box2D 3.2 no longer filters every shape globally.", true)]
+    public void SetCustomFilterCallback<TContext>(CustomFilterCallback<TContext> callback, TContext context) where TContext : class
     {
-        nint* contextBuffer = stackalloc nint[2];
-        contextBuffer[0] = GCHandle.ToIntPtr(GCHandle.Alloc(context));
-        contextBuffer[1] = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
-        try
-        {
-            b2World_SetCustomFilterCallback(id, CustomFilterThunk<TContext>, (nint)contextBuffer);
-        }
-        finally
-        {
-            GCHandle.FromIntPtr(contextBuffer[0]).Free();
-            GCHandle.FromIntPtr(contextBuffer[1]).Free();
-        }
+        throw new NotSupportedException("Use SetCustomFilter and set ShapeDef.EnableCustomFiltering before creating participating shapes. Box2D 3.2 no longer filters every shape globally.");
     }
 
     /// <summary>
-    /// Register the custom filter callback. This is optional.
+    /// Register the custom filter callback.
     /// </summary>
+    /// <remarks>
+    /// <para>This is optional.</para>
+    /// <para>The custom filter callback function The context to be passed to the callback</para>
+    /// <para>Use <see cref="SetCustomFilter(CustomFilterCallback)"/> and set <see cref="ShapeDef.EnableCustomFiltering"/> before creating participating shapes. Box2D 3.2 no longer filters every shape globally.</para>
+    /// </remarks>
     /// <param name="callback">The custom filter callback function</param>
     /// <param name="context">The context to be passed to the callback</param>
-    public unsafe void SetCustomFilterCallback<TContext>(CustomFilterRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
+    /// <exception cref="NotSupportedException">The original native operation is unavailable.</exception>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
+    [Obsolete("Use SetCustomFilter and set ShapeDef.EnableCustomFiltering before creating participating shapes. Box2D 3.2 no longer filters every shape globally.", true)]
+    public void SetCustomFilterCallback<TContext>(CustomFilterRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
     {
-        fixed (TContext* contextPtr = &context)
-        {
-            nint* contextBuffer = stackalloc nint[2];
-            contextBuffer[0] = (nint)contextPtr;
-            contextBuffer[1] = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
-            try
-            {
-                b2World_SetCustomFilterCallback(id, CustomFilterRefThunk<TContext>, (nint)contextBuffer);
-            }
-            finally
-            {
-                GCHandle.FromIntPtr(contextBuffer[1]).Free();
-            }
-        }
+        throw new NotSupportedException("Use SetCustomFilter and set ShapeDef.EnableCustomFiltering before creating participating shapes. Box2D 3.2 no longer filters every shape globally.");
     }
 
     /// <summary>
-    /// Register the custom filter callback. This is optional.
+    /// Register the custom filter callback.
     /// </summary>
+    /// <remarks>
+    /// <para>This is optional.</para>
+    /// </remarks>
     /// <param name="callback">The custom filter callback function</param>
     /// <param name="context">The context to be passed to the callback</param>
+    [Obsolete("Use SetCustomFilter and set ShapeDef.EnableCustomFiltering before creating participating shapes. Box2D 3.2 no longer filters every shape globally.", true)]
     public void SetCustomFilterCallback(CustomFilterNintCallback callback, nint context)
     {
-        b2World_SetCustomFilterCallback(id, callback, context);
+        throw new NotSupportedException("Use SetCustomFilter and set ShapeDef.EnableCustomFiltering before creating participating shapes. Box2D 3.2 no longer filters every shape globally.");
     }
 
     private static bool CustomFilterThunk(Shape shapeA, Shape shapeB, nint context)
@@ -446,20 +495,16 @@ public sealed partial class World
     }
 
     /// <summary>
-    /// Register the custom filter callback. This is optional.
+    /// Register the custom filter callback.
     /// </summary>
+    /// <remarks>
+    /// <para>This is optional.</para>
+    /// </remarks>
     /// <param name="nintCallback">The custom filter callback function</param>
+    [Obsolete("Use SetCustomFilter and set ShapeDef.EnableCustomFiltering before creating participating shapes. Box2D 3.2 no longer filters every shape globally.", true)]
     public void SetCustomFilterCallback(CustomFilterCallback nintCallback)
     {
-        nint context = GCHandle.ToIntPtr(GCHandle.Alloc(nintCallback));
-        try
-        {
-            b2World_SetCustomFilterCallback(id, CustomFilterThunk, context);
-        }
-        finally
-        {
-            GCHandle.FromIntPtr(context).Free();
-        }
+        throw new NotSupportedException("Use SetCustomFilter and set ShapeDef.EnableCustomFiltering before creating participating shapes. Box2D 3.2 no longer filters every shape globally.");
     }
 
     private static unsafe bool PreSolveCallbackThunk<TContext>(Shape shapeA, Shape shapeB, nint manifold, nint context) where TContext : class
@@ -479,47 +524,36 @@ public sealed partial class World
     }
 
     /// <summary>
-    /// Register the pre-solve callback. This is optional.
+    /// Register the pre-solve callback.
     /// </summary>
+    /// <remarks>
+    /// <para>This is optional.</para>
+    /// </remarks>
     /// <param name="callback">The pre-solve callback function</param>
     /// <param name="context">The context</param>
-    public unsafe void SetPreSolveCallback<TContext>(PreSolveCallback<TContext> callback, TContext context) where TContext : class
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
+    [Obsolete("Use SetPreSolveCallbacks. Box2D 3.2 separates writable pre-solve manifolds from continuous-collision filtering.", true)]
+    public void SetPreSolveCallback<TContext>(PreSolveCallback<TContext> callback, TContext context) where TContext : class
     {
-        nint* contextBuffer = stackalloc nint[2];
-        contextBuffer[0] = GCHandle.ToIntPtr(GCHandle.Alloc(context));
-        contextBuffer[1] = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
-        try
-        {
-            b2World_SetPreSolveCallback(id, PreSolveCallbackThunk<TContext>, (nint)contextBuffer);
-        }
-        finally
-        {
-            GCHandle.FromIntPtr(contextBuffer[0]).Free();
-            GCHandle.FromIntPtr(contextBuffer[1]).Free();
-        }
+        throw new NotSupportedException("Use SetPreSolveCallbacks. Box2D 3.2 separates writable pre-solve manifolds from continuous-collision filtering.");
     }
 
     /// <summary>
-    /// Register the pre-solve callback. This is optional.
+    /// Register the pre-solve callback.
     /// </summary>
+    /// <remarks>
+    /// <para>This is optional.</para>
+    /// <para>The pre-solve callback function The context</para>
+    /// <para>Use <see cref="SetPreSolveCallbacks(PreSolveManifoldCallback, PreContinuousCollisionCallback)"/>. Box2D 3.2 separates writable pre-solve manifolds from continuous-collision filtering.</para>
+    /// </remarks>
     /// <param name="callback">The pre-solve callback function</param>
     /// <param name="context">The context</param>
-    public unsafe void SetPreSolveCallback<TContext>(PreSolveRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
+    /// <exception cref="NotSupportedException">The original native operation is unavailable.</exception>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
+    [Obsolete("Use SetPreSolveCallbacks. Box2D 3.2 separates writable pre-solve manifolds from continuous-collision filtering.", true)]
+    public void SetPreSolveCallback<TContext>(PreSolveRefCallback<TContext> callback, ref TContext context) where TContext : unmanaged
     {
-        fixed (TContext* contextPtr = &context)
-        {
-            nint* contextBuffer = stackalloc nint[2];
-            contextBuffer[0] = (nint)contextPtr;
-            contextBuffer[1] = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
-            try
-            {
-                b2World_SetPreSolveCallback(id, PreSolveCallbackRefThunk<TContext>, (nint)contextBuffer);
-            }
-            finally
-            {
-                GCHandle.FromIntPtr(contextBuffer[1]).Free();
-            }
-        }
+        throw new NotSupportedException("Use SetPreSolveCallbacks. Box2D 3.2 separates writable pre-solve manifolds from continuous-collision filtering.");
     }
 
     private static unsafe bool PreSolveCallbackThunk(Shape shapeA, Shape shapeB, nint manifold, nint context)
@@ -529,36 +563,40 @@ public sealed partial class World
     }
 
     /// <summary>
-    /// Register the pre-solve callback. This is optional.
+    /// Register the pre-solve callback.
     /// </summary>
+    /// <remarks>
+    /// <para>This is optional.</para>
+    /// </remarks>
     /// <param name="callback">The pre-solve callback function</param>
+    [Obsolete("Use SetPreSolveCallbacks. Box2D 3.2 separates writable pre-solve manifolds from continuous-collision filtering.", true)]
     public void SetPreSolveCallback(PreSolveCallback callback)
     {
-        nint context = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
-        try
-        {
-            b2World_SetPreSolveCallback(id, PreSolveCallbackThunk, context);
-        }
-        finally
-        {
-            GCHandle.FromIntPtr(context).Free();
-        }
+        throw new NotSupportedException("Use SetPreSolveCallbacks. Box2D 3.2 separates writable pre-solve manifolds from continuous-collision filtering.");
     }
 
     /// <summary>
-    /// Register the pre-solve callback. This is optional.
+    /// Register the pre-solve callback.
     /// </summary>
+    /// <remarks>
+    /// <para>This is optional.</para>
+    /// </remarks>
     /// <param name="callback">The pre-solve callback function</param>
     /// <param name="context">The context</param>
+    [Obsolete("Use SetPreSolveCallbacks. Box2D 3.2 separates writable pre-solve manifolds from continuous-collision filtering.", true)]
     public void SetPreSolveCallback(PreSolveNintCallback callback, nint context)
     {
-        b2World_SetPreSolveCallback(id, callback, context);
+        throw new NotSupportedException("Use SetPreSolveCallbacks. Box2D 3.2 separates writable pre-solve manifolds from continuous-collision filtering.");
     }
 
     /// <summary>
-    /// The gravity vector
+    /// Get the gravity vector
     /// </summary>
-    public unsafe Vec2 Gravity
+    /// <remarks>
+    /// <para>Set the gravity vector for the entire world. Box2D has no concept of an up direction and this is left as a decision for the application. Usually in m/s^2.</para>
+    /// <para>See: <see cref="WorldDef"/></para>
+    /// </remarks>
+    public Vec2 Gravity
     {
         get => Valid ? b2World_GetGravity(id) : throw new InvalidOperationException("World is not valid");
         set
@@ -572,38 +610,50 @@ public sealed partial class World
     /// <summary>
     /// Apply a radial explosion
     /// </summary>
+    /// <remarks>
+    /// <para>Explosions are modeled as a force, not as a collision event</para>
+    /// </remarks>
     /// <param name="explosionDef">The explosion definition</param>
-    /// <remarks>Explosions are modeled as a force, not as a collision event</remarks>
-    public unsafe void Explode(in ExplosionDef explosionDef) => b2World_Explode(id, explosionDef);
+    public void Explode(in ExplosionDef explosionDef) => b2World_Explode(id, explosionDef);
 
     /// <summary>
     /// Adjust contact tuning parameters
     /// </summary>
+    /// <remarks>
+    /// <para>Note: Advanced feature</para>
+    /// </remarks>
     /// <param name="hertz">The contact stiffness (cycles per second)</param>
     /// <param name="dampingRatio">The contact bounciness with 1 being critical damping (non-dimensional)</param>
     /// <param name="pushSpeed">The maximum contact constraint push out speed (meters per second)</param>
-    /// <remarks><i>Note: Advanced feature</i></remarks>
-    public unsafe void SetContactTuning(float hertz, float dampingRatio, float pushSpeed) =>
+    public void SetContactTuning(float hertz, float dampingRatio, float pushSpeed) =>
         b2World_SetContactTuning(id, hertz, dampingRatio, pushSpeed);
 
     /// <summary>
-    /// The maximum linear speed.
+    /// Get the maximum linear speed.
     /// </summary>
-    public unsafe float MaximumLinearSpeed
+    /// <remarks>
+    /// <para>Usually in m/s.</para>
+    /// <para>Use <see cref="MaxLinearSpeed"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use MaxLinearSpeed instead.", false)]
+    public float MaximumLinearSpeed
     {
-        get => Valid ? b2World_GetMaximumLinearSpeed(id) : throw new InvalidOperationException("World is not valid");
+        get => Valid ? b2World_GetMaxLinearSpeed(id) : throw new InvalidOperationException("World is not valid");
         set
         {
             if (!Valid)
                 throw new InvalidOperationException("World is not valid");
-            b2World_SetMaximumLinearSpeed(id, value);
+            b2World_SetMaxLinearSpeed(id, value);
         }
     }
 
     /// <summary>
-    /// Enable/disable constraint warm starting. Advanced feature for testing. Disabling warm starting greatly reduces stability and provides no performance gain.
+    /// Is constraint warm starting enabled?
     /// </summary>
-    public unsafe bool WarmStartingEnabled
+    /// <remarks>
+    /// <para>Enable/disable constraint warm starting. Advanced feature for testing. Disabling warm starting greatly reduces stability and provides no performance gain.</para>
+    /// </remarks>
+    public bool WarmStartingEnabled
     {
         get => Valid ? b2World_IsWarmStartingEnabled(id) != 0 : throw new InvalidOperationException("World is not valid");
         set
@@ -617,25 +667,29 @@ public sealed partial class World
     /// <summary>
     /// Get the number of awake bodies.
     /// </summary>
-    /// <returns>The number of awake bodies</returns>
-    public unsafe int AwakeBodyCount => Valid ? b2World_GetAwakeBodyCount(id) : throw new InvalidOperationException("World is not valid");
+    public int AwakeBodyCount => Valid ? b2World_GetAwakeBodyCount(id) : throw new InvalidOperationException("World is not valid");
 
     /// <summary>
-    /// Get the current world performance profile
+    /// Get this world's current performance profile.
     /// </summary>
-    /// <returns>The world performance profile</returns>
-    public unsafe Profile Profile => Valid ? b2World_GetProfile(id) : throw new InvalidOperationException("World is not valid");
+    public Profile Profile => Valid ? b2World_GetProfile(id) : throw new InvalidOperationException("World is not valid");
 
     /// <summary>
-    /// Get world counters and sizes
+    /// Get simulation counts, allocation usage, broad-phase heights, and constraint-graph color counts for this
+    /// world.
     /// </summary>
-    /// <returns>The world counters and sizes</returns>
-    public unsafe Counters Counters => b2World_GetCounters(id);
+    /// <remarks>
+    /// <para>The returned value is a snapshot; spans exposed by it must not outlive that counters value.</para>
+    /// </remarks>
+    public Counters Counters => ReadCounters(id);
 
     /// <summary>
-    /// The user data object for this world.
+    /// Application-defined managed data associated with this world.
     /// </summary>
-    public unsafe object? UserData
+    /// <remarks>
+    /// <para>The binding stores a managed handle in native user data. Assign null to clear it. Do not replace that native pointer outside the binding or treat it as an ordinary unmanaged context.</para>
+    /// </remarks>
+    public object? UserData
     {
         get => Valid ? GetObjectAtPointer(b2World_GetUserData, id) : throw new InvalidOperationException("World is not valid");
         set
@@ -647,31 +701,69 @@ public sealed partial class World
     }
 
     /// <summary>
-    /// Sets the friction callback.
+    /// Register a legacy friction mixing callback.
     /// </summary>
-    /// <param name="callback">The friction callback</param>
-    /// <remarks>Passing NULL resets to default</remarks>
-    public unsafe void SetFrictionCallback(FrictionCallback callback) => b2World_SetFrictionCallback(id, callback);
+    /// <remarks>
+    /// <para>The adapter passes only the low signed 32 bits of each native 64-bit material identifier. Prefer the corresponding mixing callback registration for the full identifiers.</para>
+    /// <para>The callback is retained by the world, must be thread-safe, and must not modify the world or application state.</para>
+    /// </remarks>
+    /// <param name="callback">Legacy callback returning the mixed coefficient.</param>
+    [Obsolete("Use SetFrictionMixingCallback with 64-bit material identifiers.", false)]
+    public void SetFrictionCallback(FrictionCallback callback) => SetFrictionMixingCallback((a, ia, b, ib) => callback(a, unchecked((int)ia), b, unchecked((int)ib)));
 
     /// <summary>
-    /// Sets the restitution callback.
+    /// Set the friction callback.
     /// </summary>
-    /// <param name="callback">The restitution callback</param>
-    /// <remarks>Passing NULL resets to default</remarks>
-    public unsafe void SetRestitutionCallback(RestitutionCallback callback) => b2World_SetRestitutionCallback(id, callback);
+    /// <remarks>
+    /// <para>Passing NULL resets to default.</para>
+    /// </remarks>
+    /// <param name="callback">Callback invoked for each query result.</param>
+    public void SetFrictionMixingCallback(FrictionMixingCallback callback)
+    {
+        frictionMixingRoot = callback;
+        b2World_SetFrictionCallback(id, callback);
+    }
 
     /// <summary>
-    /// Dumps memory stats to box2d_memory.txt
+    /// Register a legacy restitution mixing callback.
     /// </summary>
-    /// <remarks>Memory stats are dumped to box2d_memory.txt</remarks>
-    public unsafe void DumpMemoryStats() => b2World_DumpMemoryStats(id);
+    /// <remarks>
+    /// <para>The adapter passes only the low signed 32 bits of each native 64-bit material identifier. Prefer the corresponding mixing callback registration for the full identifiers.</para>
+    /// <para>The callback is retained by the world, must be thread-safe, and must not modify the world or application state.</para>
+    /// </remarks>
+    /// <param name="callback">Legacy callback returning the mixed coefficient.</param>
+    [Obsolete("Use SetRestitutionMixingCallback with 64-bit material identifiers.", false)]
+    public void SetRestitutionCallback(RestitutionCallback callback) => SetRestitutionMixingCallback((a, ia, b, ib) => callback(a, unchecked((int)ia), b, unchecked((int)ib)));
 
     /// <summary>
-    /// Creates a rigid body given a definition.
+    /// Set the restitution callback.
     /// </summary>
+    /// <remarks>
+    /// <para>Passing NULL resets to default.</para>
+    /// </remarks>
+    /// <param name="callback">Callback invoked for each query result.</param>
+    public void SetRestitutionMixingCallback(RestitutionMixingCallback callback)
+    {
+        restitutionMixingRoot = callback;
+        b2World_SetRestitutionCallback(id, callback);
+    }
+
+    /// <summary>
+    /// Dump memory stats to box2d_memory.txt
+    /// </summary>
+    public void DumpMemoryStats() => b2World_DumpMemoryStats(id);
+
+    /// <summary>
+    /// Create a rigid body given a definition.
+    /// </summary>
+    /// <remarks>
+    /// <para>No reference to the definition is retained.</para>
+    /// <example><code>Body body = CreateBody(new BodyDef());</code></example>
+    /// <para>Warning: This function is locked during callbacks.</para>
+    /// </remarks>
     /// <param name="def">The body definition</param>
     /// <returns>The body</returns>
-    public unsafe Body CreateBody(BodyDef def)
+    public Body CreateBody(BodyDef def)
     {
         Body body = b2CreateBody(id, def._internal);
         if (!body.Valid)
@@ -681,61 +773,86 @@ public sealed partial class World
     }
 
     /// <summary>
-    /// Creates a distance joint
+    /// Create a distance joint between the two bodies in the definition.
     /// </summary>
-    /// <param name="def">The distance joint definition</param>
-    /// <returns>The distance joint</returns>
-    public unsafe DistanceJoint CreateJoint(DistanceJointDef def) => new(b2CreateDistanceJoint(id, def._internal));
+    /// <remarks>
+    /// <para>The definition is copied by Box2D during creation. Configure the bodies and local joint frames before calling this method.</para>
+    /// </remarks>
+    /// <param name="def">Joint definition initialized with the appropriate Box2D defaults.</param>
+    /// <returns>The created joint.</returns>
+    public DistanceJoint CreateJoint(DistanceJointDef def) => new(b2CreateDistanceJoint(id, def._internal));
 
     /// <summary>
-    /// Creates a motor joint
+    /// Create a motor joint controlling relative velocity and/or transform.
     /// </summary>
-    /// <param name="def">The motor joint definition</param>
-    /// <returns>The motor joint</returns>
-    public unsafe MotorJoint CreateJoint(MotorJointDef def) => new(b2CreateMotorJoint(id, def._internal));
+    /// <remarks>
+    /// <para>Zero velocity can model top-down friction.</para>
+    /// <para>The definition is copied by Box2D during creation. Configure the bodies and local joint frames before calling this method.</para>
+    /// </remarks>
+    /// <param name="def">Joint definition initialized with the appropriate Box2D defaults.</param>
+    /// <returns>The created joint.</returns>
+    public MotorJoint CreateJoint(MotorJointDef def) => new(b2CreateMotorJoint(id, def.Native));
 
     /// <summary>
-    /// Creates a mouse joint
+    /// Creates a mouse joint The mouse joint definition The mouse joint
     /// </summary>
+    /// <remarks>
+    /// <para>Mouse joints were removed. Use <see cref="CreateJoint(MotorJointDef)"/>(<see cref="MotorJointDef.Create"/>()) with linear spring settings.</para>
+    /// </remarks>
     /// <param name="def">The mouse joint definition</param>
-    /// <returns>The mouse joint</returns>
-    public unsafe MouseJoint CreateJoint(MouseJointDef def) => new(b2CreateMouseJoint(id, def._internal));
+    [Obsolete("Mouse joints were removed. Use CreateJoint(MotorJointDef.Create()) with linear spring settings.", true)]
+    public MouseJoint CreateJoint(MouseJointDef def) => new(b2CreateMouseJoint(id, def._internal));
 
     /// <summary>
-    /// Creates a filter joint. See <see cref="FilterJointDef"/> for details.
+    /// Create a filter joint that disables collision between two bodies and keeps them in the same simulation
+    /// island.
     /// </summary>
-    /// <param name="def">The filter joint definition</param>
-    /// <returns>The filter joint</returns>
-    /// <remarks>The filter joint is used to disable collision between two bodies. As a side effect of being a joint, it also keeps the two bodies in the same simulation island.</remarks>
-    public unsafe Joint CreateJoint(FilterJointDef def) => new(b2CreateFilterJoint(id, def._internal));
+    /// <remarks>
+    /// <para>The definition is copied by Box2D during creation. Configure the bodies and local joint frames before calling this method.</para>
+    /// </remarks>
+    /// <param name="def">Joint definition initialized with the appropriate Box2D defaults.</param>
+    /// <returns>The created joint.</returns>
+    public Joint CreateJoint(FilterJointDef def) => new(b2CreateFilterJoint(id, def._internal));
 
     /// <summary>
-    /// Creates a prismatic (slider) joint
+    /// Create a prismatic joint between the two bodies in the definition.
     /// </summary>
-    /// <param name="def">The prismatic joint definition</param>
-    /// <returns>The prismatic joint</returns>
-    public unsafe PrismaticJoint CreateJoint(PrismaticJointDef def) => new(b2CreatePrismaticJoint(id, def._internal));
+    /// <remarks>
+    /// <para>The definition is copied by Box2D during creation. Configure the bodies and local joint frames before calling this method.</para>
+    /// </remarks>
+    /// <param name="def">Joint definition initialized with the appropriate Box2D defaults.</param>
+    /// <returns>The created joint.</returns>
+    public PrismaticJoint CreateJoint(PrismaticJointDef def) => new(b2CreatePrismaticJoint(id, def.Native));
 
     /// <summary>
-    /// Creates a revolute joint
+    /// Create a revolute joint between the two bodies in the definition.
     /// </summary>
-    /// <param name="def">The <see cref="RevoluteJointDef"/></param>
-    /// <returns>The revolute joint</returns>
-    public unsafe RevoluteJoint CreateJoint(RevoluteJointDef def) => new(b2CreateRevoluteJoint(id, def._internal));
+    /// <remarks>
+    /// <para>The definition is copied by Box2D during creation. Configure the bodies and local joint frames before calling this method.</para>
+    /// </remarks>
+    /// <param name="def">Joint definition initialized with the appropriate Box2D defaults.</param>
+    /// <returns>The created joint.</returns>
+    public RevoluteJoint CreateJoint(RevoluteJointDef def) => new(b2CreateRevoluteJoint(id, def.Native));
 
     /// <summary>
-    /// Creates a weld joint
+    /// Create a weld joint between the two bodies in the definition.
     /// </summary>
-    /// <param name="def">The <see cref="WeldJointDef"/></param>
-    /// <returns>The weld joint</returns>
-    public unsafe WeldJoint CreateJoint(WeldJointDef def) => new(b2CreateWeldJoint(id, def._internal));
+    /// <remarks>
+    /// <para>The definition is copied by Box2D during creation. Configure the bodies and local joint frames before calling this method.</para>
+    /// </remarks>
+    /// <param name="def">Joint definition initialized with the appropriate Box2D defaults.</param>
+    /// <returns>The created joint.</returns>
+    public WeldJoint CreateJoint(WeldJointDef def) => new(b2CreateWeldJoint(id, def.Native));
 
     /// <summary>
-    /// Creates a wheel joint
+    /// Create a wheel joint between the two bodies in the definition.
     /// </summary>
-    /// <param name="def">The wheel joint definition</param>
-    /// <returns>The wheel joint</returns>
-    public unsafe WheelJoint CreateJoint(WheelJointDef def) => new(b2CreateWheelJoint(id, def._internal));
+    /// <remarks>
+    /// <para>The definition is copied by Box2D during creation. Configure the bodies and local joint frames before calling this method.</para>
+    /// </remarks>
+    /// <param name="def">Joint definition initialized with the appropriate Box2D defaults.</param>
+    /// <returns>The created joint.</returns>
+    public WheelJoint CreateJoint(WheelJointDef def) => new(b2CreateWheelJoint(id, def.Native));
 
     /// <summary>
     /// Returns a string representation of this world
@@ -746,4 +863,176 @@ public sealed partial class World
     /// Gets the bodies in this world
     /// </summary>
     public IEnumerable<Body> Bodies => Valid ? bodies.Items : throw new InvalidOperationException("World is not valid");
+    /// <summary>
+    /// Get the number of iterations used by the restitution solver.
+    /// </summary>
+    /// <remarks>
+    /// <para>See: B2_MAX_RESTITUTION_ITERATIONS</para>
+    /// </remarks>
+    public int RestitutionIterations { get => b2World_GetRestitutionIterations(id); set => b2World_SetRestitutionIterations(id, value); }
+    /// <summary>
+    /// Whether the restitution solver propagates restitution through the full contact graph.
+    /// </summary>
+    /// <remarks>
+    /// <para>This experimental option is expensive.</para>
+    /// </remarks>
+    public bool RestitutionPropagationEnabled { get => b2World_IsRestitutionPropagationEnabled(id) != 0; set => b2World_EnableRestitutionPropagation(id, value ? (byte)1 : (byte)0); }
+    /// <summary>
+    /// Get the contact point recycling distance.
+    /// </summary>
+    /// <remarks>
+    /// <para>Usually in meters.</para>
+    /// <para>Setting this to zero disables contact point recycling.</para>
+    /// </remarks>
+    public float ContactRecycleDistance { get => b2World_GetContactRecycleDistance(id); set => b2World_SetContactRecycleDistance(id, value); }
+    /// <summary>
+    /// Get the worker count.
+    /// </summary>
+    /// <remarks>
+    /// <para>Must be in the range [1, B2_MAX_WORKERS]</para>
+    /// </remarks>
+    public int WorkerCount { get => b2World_GetWorkerCount(id); set => b2World_SetWorkerCount(id, value); }
+    /// <summary>
+    /// Get this world's bounds based on the union of all shape bounds.
+    /// </summary>
+    public AABB Bounds => b2World_GetBounds(id);
+    /// <summary>
+    /// Peak storage capacities observed by this world.
+    /// </summary>
+    /// <remarks>
+    /// <para>Use these counts to initialize <see cref="WorldDef.Capacity"/> for a similar simulation and reduce runtime allocations and copies. They are capacity hints, not hard simulation limits.</para>
+    /// </remarks>
+    public Capacity MaxCapacity => b2World_GetMaxCapacity(id);
+    /// <summary>
+    /// Compute a hash of the simulation state.
+    /// </summary>
+    /// <remarks>
+    /// <para>Use this to detect desyncs, for example in rollback resimulation.</para>
+    /// </remarks>
+    public ulong StateHash => b2World_GetStateHash(id);
+    private PreContinuousCallback? continuousRoot;
+    /// <summary>
+    /// Register independent discrete pre-solve and continuous-collision callbacks.
+    /// </summary>
+    /// <remarks>
+    /// <para>Callbacks must be thread-safe, may run on worker threads, and must not modify the world. They run only for awake dynamic bodies with pre-solve events enabled, and are not called for sensors.</para>
+    /// <para>The managed binding retains the delegates while registered. A manifold reference or pointer must not escape its callback. The continuous callback defaults to null.</para>
+    /// </remarks>
+    /// <param name="preSolve">Optional discrete pre-solve callback, or null to unregister it. The manifold pointer is valid only during the callback; its impulses are not reliable. Set the point count to zero to disable collision.</param>
+    /// <param name="preContinuous">Optional continuous-collision callback. Return false to reject the time-of-impact event. Only point and normal are supplied because a manifold may not exist or may be stale.</param>
+    /// <param name="context">Application-owned native context passed to both callbacks; defaults to zero.</param>
+    public void SetPreSolveCallbacks(PreSolveCallback32? preSolve, PreContinuousCallback? preContinuous = null, nint context = 0)
+    {
+        preSolveRoot = preSolve; continuousRoot = preContinuous;
+        b2World_SetPreSolveCallback(id, preSolve, preContinuous, context);
+    }
+    /// <summary>
+    /// Create a joint that drives a dynamic character mover using independent x- and y-velocity commands
+    /// without controlling rotation.
+    /// </summary>
+    /// <remarks>
+    /// <para>The definition is copied by Box2D during creation. Configure the bodies and local joint frames before calling this method.</para>
+    /// </remarks>
+    /// <param name="definition">Joint definition initialized with the appropriate Box2D defaults.</param>
+    /// <returns>The created joint.</returns>
+    public MoverJoint CreateJoint(MoverJointDef definition) => new(b2CreateMoverJoint(id, definition._internal));
+    /// <summary>
+    /// Create a spring-like pogo joint that controls support along a contact normal.
+    /// </summary>
+    /// <remarks>
+    /// <para>The definition is copied by Box2D during creation. Configure the bodies and local joint frames before calling this method.</para>
+    /// </remarks>
+    /// <param name="definition">Joint definition initialized with the appropriate Box2D defaults.</param>
+    /// <returns>The created joint.</returns>
+    public PogoJoint CreateJoint(PogoJointDef definition) => new(b2CreatePogoJoint(id, definition._internal));
+    private CustomFilterNintCallback? customFilterRoot;
+    /// <summary>
+    /// Register an optional custom filter for candidate contacts between opted-in shapes.
+    /// </summary>
+    /// <remarks>
+    /// <para>Only pairs where at least one shape enabled custom filtering invoke this callback. Enable <see cref="ShapeDef.EnableCustomFiltering"/> before creating the shapes.</para>
+    /// <para>The callback must be thread-safe and must not modify the world or application state. It may run for awake dynamic bodies and sensors.</para>
+    /// <para>The managed binding retains the callback while registered.</para>
+    /// </remarks>
+    /// <param name="callback">Filter invoked when a candidate contact pair is considered. Return false to disable collision.</param>
+    public void SetCustomFilter(CustomFilterCallback callback)
+    {
+        customFilterRoot = (a, b, _) => callback(a, b);
+        b2World_SetCustomFilterCallback(id, customFilterRoot, 0);
+    }
+    /// <summary>
+    /// Register an optional custom filter for candidate contacts between opted-in shapes.
+    /// </summary>
+    /// <remarks>
+    /// <para>Only pairs where at least one shape enabled custom filtering invoke this callback. Enable <see cref="ShapeDef.EnableCustomFiltering"/> before creating the shapes.</para>
+    /// <para>The callback must be thread-safe and must not modify the world or application state. It may run for awake dynamic bodies and sensors.</para>
+    /// <para>The managed binding retains the callback while registered.</para>
+    /// <para>The managed context is retained by the registered callback.</para>
+    /// </remarks>
+    /// <param name="callback">Filter invoked when a candidate contact pair is considered. Return false to disable collision.</param>
+    /// <param name="context">Application context supplied on every callback invocation.</param>
+    /// <typeparam name="TContext">Type of application context supplied to the callback.</typeparam>
+    public void SetCustomFilter<TContext>(CustomFilterCallback<TContext> callback, TContext context) where TContext : class
+    {
+        customFilterRoot = (a, b, _) => callback(a, b, context);
+        b2World_SetCustomFilterCallback(id, customFilterRoot, 0);
+    }
+    /// <summary>
+    /// Register an optional custom filter for candidate contacts between opted-in shapes.
+    /// </summary>
+    /// <remarks>
+    /// <para>Only pairs where at least one shape enabled custom filtering invoke this callback. Enable <see cref="ShapeDef.EnableCustomFiltering"/> before creating the shapes.</para>
+    /// <para>The callback must be thread-safe and must not modify the world or application state. It may run for awake dynamic bodies and sensors.</para>
+    /// <para>The managed binding retains the callback while registered.</para>
+    /// <para>The native context is application-owned and must remain valid until the callback is replaced or the world is destroyed.</para>
+    /// </remarks>
+    /// <param name="callback">Filter invoked when a candidate contact pair is considered. Return false to disable collision.</param>
+    /// <param name="context">Application context supplied on every callback invocation.</param>
+    public void SetCustomFilter(CustomFilterNintCallback callback, nint context)
+    {
+        customFilterRoot = callback;
+        b2World_SetCustomFilterCallback(id, callback, context);
+    }
+    /// <summary>
+    /// Register independent discrete pre-solve and continuous-collision callbacks.
+    /// </summary>
+    /// <remarks>
+    /// <para>Callbacks must be thread-safe, may run on worker threads, and must not modify the world. They run only for awake dynamic bodies with pre-solve events enabled, and are not called for sensors.</para>
+    /// <para>The managed binding retains the delegates while registered. A manifold reference or pointer must not escape its callback. The continuous callback defaults to null.</para>
+    /// </remarks>
+    /// <param name="preSolve">Discrete-contact callback invoked after a manifold update and before constraint solving. Set <see cref="Manifold.PointCount"/> to zero to disable the contact. Supplied impulses are not reliable.</param>
+    /// <param name="preContinuous">Optional continuous-collision callback. Return false to reject the time-of-impact event. Only point and normal are supplied because a manifold may not exist or may be stale.</param>
+    public unsafe void SetPreSolveCallbacks(PreSolveManifoldCallback preSolve, PreContinuousCollisionCallback? preContinuous = null)
+    {
+        preSolveRoot = (a, b, manifold, _) =>
+        {
+            preSolve(a, b, ref *(Manifold*)manifold);
+        };
+        continuousRoot = preContinuous == null ? null : (a, b, point, normal, _) => preContinuous(a, b, point, normal);
+        b2World_SetPreSolveCallback(id, preSolveRoot, continuousRoot, 0);
+    }
+    /// <summary>
+    /// The maximum linear speed.
+    /// </summary>
+    /// <remarks>
+    /// <para>Usually in m/s.</para>
+    /// </remarks>
+    public float MaxLinearSpeed
+    {
+        get => Valid ? b2World_GetMaxLinearSpeed(id) : throw new InvalidOperationException("World is not valid");
+        set
+        {
+            if (!Valid)
+                throw new InvalidOperationException("World is not valid");
+            b2World_SetMaxLinearSpeed(id, value);
+        }
+    }
+    /// <summary>
+    /// Get this world's joint events for the current time step.
+    /// </summary>
+    /// <remarks>
+    /// <para>The event data is transient.</para>
+    /// <para>Do not store a reference to this data.</para>
+    /// </remarks>
+    public JointEvents JointEvents => b2World_GetJointEvents(id);
 }

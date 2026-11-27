@@ -1,7 +1,7 @@
 namespace Box2D;
 
 /// <summary>
-/// Shape type
+/// <see cref="Shape"/> type
 /// </summary>
 public enum ShapeType
 {

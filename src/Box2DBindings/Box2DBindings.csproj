@@ -3,7 +3,7 @@
     <PropertyGroup>
         <PackageId>HughPH.Box2D</PackageId>
         <Authors>HughPH BlueSky:@hph.pw</Authors>
-        <Description>C# bindings for Box2D 3.1</Description>
+        <Description>C# bindings for Box2D 3.2.0 (single precision)</Description>
         <PackageTags>Box2D Physics GameDev Bindings Dotnet Csharp Fsharp VisualBasic</PackageTags>
         <RepositoryUrl>https://github.com/HughPH/Box2D-dotnet-bindings</RepositoryUrl>
         <RepositoryType>git</RepositoryType>

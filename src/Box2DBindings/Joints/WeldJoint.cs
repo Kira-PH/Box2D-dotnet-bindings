@@ -1,6 +1,4 @@
 using JetBrains.Annotations;
-using System;
-using System.Runtime.InteropServices;
 
 namespace Box2D;
 
@@ -17,36 +15,42 @@ public sealed partial class WeldJoint : Joint
     { }
 
     /// <summary>
-    /// The weld joint linear stiffness in Hertz.
+    /// Get this weld joint's linear stiffness in Hertz
     /// </summary>
-    public unsafe float LinearHertz
+    /// <remarks>
+    /// <para>0 is rigid.</para>
+    /// </remarks>
+    public float LinearHertz
     {
         get => b2WeldJoint_GetLinearHertz(id);
         set => b2WeldJoint_SetLinearHertz(id, value);
     }
 
     /// <summary>
-    /// The weld joint linear damping ratio.
+    /// This weld joint's linear damping ratio (non-dimensional)
     /// </summary>
-    public unsafe float LinearDampingRatio
+    public float LinearDampingRatio
     {
         get => b2WeldJoint_GetLinearDampingRatio(id);
         set => b2WeldJoint_SetLinearDampingRatio(id, value);
     }
 
     /// <summary>
-    /// The weld joint angular stiffness in Hertz.
+    /// Get this weld joint's angular stiffness in Hertz
     /// </summary>
-    public unsafe float AngularHertz
+    /// <remarks>
+    /// <para>0 is rigid.</para>
+    /// </remarks>
+    public float AngularHertz
     {
         get => b2WeldJoint_GetAngularHertz(id);
         set => b2WeldJoint_SetAngularHertz(id, value);
     }
 
     /// <summary>
-    /// The weld joint angular damping ratio.
+    /// Get this weld joint's angular damping ratio, non-dimensional
     /// </summary>
-    public unsafe float AngularDampingRatio
+    public float AngularDampingRatio
     {
         get => b2WeldJoint_GetAngularDampingRatio(id);
         set => b2WeldJoint_SetAngularDampingRatio(id, value);

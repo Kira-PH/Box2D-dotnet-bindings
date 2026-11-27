@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-
 namespace Box2D;
 
 partial class RevoluteJoint
@@ -7,7 +6,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2RevoluteJoint_EnableSpring(JointId jointId, byte enableSpring) => b2RevoluteJoint_EnableSpringFunction.Pointer(jointId, enableSpring);
 
-    private static unsafe class b2RevoluteJoint_EnableSpringFunction
+    private static class b2RevoluteJoint_EnableSpringFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2RevoluteJoint_EnableSpring");
@@ -20,7 +19,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe byte b2RevoluteJoint_IsSpringEnabled(JointId jointId) => b2RevoluteJoint_IsSpringEnabledFunction.Pointer(jointId);
 
-    private static unsafe class b2RevoluteJoint_IsSpringEnabledFunction
+    private static class b2RevoluteJoint_IsSpringEnabledFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2RevoluteJoint_IsSpringEnabled");
@@ -33,7 +32,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2RevoluteJoint_SetSpringHertz(JointId jointId, float hertz) => b2RevoluteJoint_SetSpringHertzFunction.Pointer(jointId, hertz);
 
-    private static unsafe class b2RevoluteJoint_SetSpringHertzFunction
+    private static class b2RevoluteJoint_SetSpringHertzFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2RevoluteJoint_SetSpringHertz");
@@ -46,7 +45,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2RevoluteJoint_GetSpringHertz(JointId jointId) => b2RevoluteJoint_GetSpringHertzFunction.Pointer(jointId);
 
-    private static unsafe class b2RevoluteJoint_GetSpringHertzFunction
+    private static class b2RevoluteJoint_GetSpringHertzFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2RevoluteJoint_GetSpringHertz");
@@ -59,7 +58,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2RevoluteJoint_SetSpringDampingRatio(JointId jointId, float dampingRatio) => b2RevoluteJoint_SetSpringDampingRatioFunction.Pointer(jointId, dampingRatio);
 
-    private static unsafe class b2RevoluteJoint_SetSpringDampingRatioFunction
+    private static class b2RevoluteJoint_SetSpringDampingRatioFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2RevoluteJoint_SetSpringDampingRatio");
@@ -72,7 +71,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2RevoluteJoint_GetSpringDampingRatio(JointId jointId) => b2RevoluteJoint_GetSpringDampingRatioFunction.Pointer(jointId);
 
-    private static unsafe class b2RevoluteJoint_GetSpringDampingRatioFunction
+    private static class b2RevoluteJoint_GetSpringDampingRatioFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2RevoluteJoint_GetSpringDampingRatio");
@@ -83,22 +82,22 @@ partial class RevoluteJoint
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe float b2RevoluteJoint_GetAngle(JointId jointId) => b2RevoluteJoint_GetAngleFunction.Pointer(jointId);
+    private static unsafe float b2RevoluteJoint_GetCurrentAngle(JointId jointId) => b2RevoluteJoint_GetCurrentAngleFunction.Pointer(jointId);
 
-    private static unsafe class b2RevoluteJoint_GetAngleFunction
+    private static class b2RevoluteJoint_GetCurrentAngleFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2RevoluteJoint_GetAngle");
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2RevoluteJoint_GetCurrentAngle");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2RevoluteJoint_GetAngle", ExactSpelling = true)]
-    private static extern float b2RevoluteJoint_GetAngle(JointId jointId);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2RevoluteJoint_GetCurrentAngle", ExactSpelling = true)]
+    private static extern float b2RevoluteJoint_GetCurrentAngle(JointId jointId);
 #endif
 
 #if NET5_0_OR_GREATER
     private static unsafe void b2RevoluteJoint_EnableLimit(JointId jointId, byte enableLimit) => b2RevoluteJoint_EnableLimitFunction.Pointer(jointId, enableLimit);
 
-    private static unsafe class b2RevoluteJoint_EnableLimitFunction
+    private static class b2RevoluteJoint_EnableLimitFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2RevoluteJoint_EnableLimit");
@@ -111,7 +110,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe byte b2RevoluteJoint_IsLimitEnabled(JointId jointId) => b2RevoluteJoint_IsLimitEnabledFunction.Pointer(jointId);
 
-    private static unsafe class b2RevoluteJoint_IsLimitEnabledFunction
+    private static class b2RevoluteJoint_IsLimitEnabledFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2RevoluteJoint_IsLimitEnabled");
@@ -124,7 +123,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2RevoluteJoint_SetLimits(JointId jointId, float lower, float upper) => b2RevoluteJoint_SetLimitsFunction.Pointer(jointId, lower, upper);
 
-    private static unsafe class b2RevoluteJoint_SetLimitsFunction
+    private static class b2RevoluteJoint_SetLimitsFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, float, void>)NativeInterop.GetExport("b2RevoluteJoint_SetLimits");
@@ -137,7 +136,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2RevoluteJoint_GetLowerLimit(JointId jointId) => b2RevoluteJoint_GetLowerLimitFunction.Pointer(jointId);
 
-    private static unsafe class b2RevoluteJoint_GetLowerLimitFunction
+    private static class b2RevoluteJoint_GetLowerLimitFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2RevoluteJoint_GetLowerLimit");
@@ -150,7 +149,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2RevoluteJoint_GetUpperLimit(JointId jointId) => b2RevoluteJoint_GetUpperLimitFunction.Pointer(jointId);
 
-    private static unsafe class b2RevoluteJoint_GetUpperLimitFunction
+    private static class b2RevoluteJoint_GetUpperLimitFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2RevoluteJoint_GetUpperLimit");
@@ -163,7 +162,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2RevoluteJoint_EnableMotor(JointId jointId, byte enableMotor) => b2RevoluteJoint_EnableMotorFunction.Pointer(jointId, enableMotor);
 
-    private static unsafe class b2RevoluteJoint_EnableMotorFunction
+    private static class b2RevoluteJoint_EnableMotorFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2RevoluteJoint_EnableMotor");
@@ -176,7 +175,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe byte b2RevoluteJoint_IsMotorEnabled(JointId jointId) => b2RevoluteJoint_IsMotorEnabledFunction.Pointer(jointId);
 
-    private static unsafe class b2RevoluteJoint_IsMotorEnabledFunction
+    private static class b2RevoluteJoint_IsMotorEnabledFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2RevoluteJoint_IsMotorEnabled");
@@ -187,48 +186,48 @@ partial class RevoluteJoint
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe void b2RevoluteJoint_SetMotorSpeed(JointId jointId, float motorSpeed) => b2RevoluteJoint_SetMotorSpeedFunction.Pointer(jointId, motorSpeed);
+    private static unsafe void b2RevoluteJoint_SetTargetMotorSpeed(JointId jointId, float motorSpeed) => b2RevoluteJoint_SetTargetMotorSpeedFunction.Pointer(jointId, motorSpeed);
 
-    private static unsafe class b2RevoluteJoint_SetMotorSpeedFunction
+    private static class b2RevoluteJoint_SetTargetMotorSpeedFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2RevoluteJoint_SetMotorSpeed");
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2RevoluteJoint_SetTargetMotorSpeed");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2RevoluteJoint_SetMotorSpeed", ExactSpelling = true)]
-    private static extern void b2RevoluteJoint_SetMotorSpeed(JointId jointId, float motorSpeed);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2RevoluteJoint_SetTargetMotorSpeed", ExactSpelling = true)]
+    private static extern void b2RevoluteJoint_SetTargetMotorSpeed(JointId jointId, float motorSpeed);
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe float b2RevoluteJoint_GetMotorSpeed(JointId jointId) => b2RevoluteJoint_GetMotorSpeedFunction.Pointer(jointId);
+    private static unsafe float b2RevoluteJoint_GetTargetMotorSpeed(JointId jointId) => b2RevoluteJoint_GetTargetMotorSpeedFunction.Pointer(jointId);
 
-    private static unsafe class b2RevoluteJoint_GetMotorSpeedFunction
+    private static class b2RevoluteJoint_GetTargetMotorSpeedFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2RevoluteJoint_GetMotorSpeed");
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2RevoluteJoint_GetTargetMotorSpeed");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2RevoluteJoint_GetMotorSpeed", ExactSpelling = true)]
-    private static extern float b2RevoluteJoint_GetMotorSpeed(JointId jointId);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2RevoluteJoint_GetTargetMotorSpeed", ExactSpelling = true)]
+    private static extern float b2RevoluteJoint_GetTargetMotorSpeed(JointId jointId);
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe float b2RevoluteJoint_GetMotorTorque(JointId jointId) => b2RevoluteJoint_GetMotorTorqueFunction.Pointer(jointId);
+    private static unsafe float b2RevoluteJoint_GetCurrentMotorTorque(JointId jointId) => b2RevoluteJoint_GetCurrentMotorTorqueFunction.Pointer(jointId);
 
-    private static unsafe class b2RevoluteJoint_GetMotorTorqueFunction
+    private static class b2RevoluteJoint_GetCurrentMotorTorqueFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2RevoluteJoint_GetMotorTorque");
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2RevoluteJoint_GetCurrentMotorTorque");
     }
 #else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2RevoluteJoint_GetMotorTorque", ExactSpelling = true)]
-    private static extern float b2RevoluteJoint_GetMotorTorque(JointId jointId);
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2RevoluteJoint_GetCurrentMotorTorque", ExactSpelling = true)]
+    private static extern float b2RevoluteJoint_GetCurrentMotorTorque(JointId jointId);
 #endif
 
 #if NET5_0_OR_GREATER
     private static unsafe void b2RevoluteJoint_SetMaxMotorTorque(JointId jointId, float torque) => b2RevoluteJoint_SetMaxMotorTorqueFunction.Pointer(jointId, torque);
 
-    private static unsafe class b2RevoluteJoint_SetMaxMotorTorqueFunction
+    private static class b2RevoluteJoint_SetMaxMotorTorqueFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2RevoluteJoint_SetMaxMotorTorque");
@@ -241,7 +240,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2RevoluteJoint_GetMaxMotorTorque(JointId jointId) => b2RevoluteJoint_GetMaxMotorTorqueFunction.Pointer(jointId);
 
-    private static unsafe class b2RevoluteJoint_GetMaxMotorTorqueFunction
+    private static class b2RevoluteJoint_GetMaxMotorTorqueFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2RevoluteJoint_GetMaxMotorTorque");
@@ -254,7 +253,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe void b2RevoluteJoint_SetTargetAngle(JointId jointId, float angle) => b2RevoluteJoint_SetTargetAngleFunction.Pointer(jointId, angle);
 
-    private static unsafe class b2RevoluteJoint_SetTargetAngleFunction
+    private static class b2RevoluteJoint_SetTargetAngleFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2RevoluteJoint_SetTargetAngle");
@@ -267,7 +266,7 @@ partial class RevoluteJoint
 #if NET5_0_OR_GREATER
     private static unsafe float b2RevoluteJoint_GetTargetAngle(JointId jointId) => b2RevoluteJoint_GetTargetAngleFunction.Pointer(jointId);
 
-    private static unsafe class b2RevoluteJoint_GetTargetAngleFunction
+    private static class b2RevoluteJoint_GetTargetAngleFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2RevoluteJoint_GetTargetAngle");

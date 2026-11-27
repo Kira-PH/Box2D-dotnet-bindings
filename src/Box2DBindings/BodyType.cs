@@ -2,8 +2,11 @@ namespace Box2D;
 
 /// <summary>
 /// The body simulation type.
-/// Each body is one of these three types. The type determines how the body behaves in the simulation.
 /// </summary>
+/// <remarks>
+/// <para>Each body is one of these three types.</para>
+/// <para>The type determines how the body behaves in the simulation.</para>
+/// </remarks>
 public enum BodyType
 {
     /// <summary>

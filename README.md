@@ -33,7 +33,9 @@ Box2D.NET is a copy-paste code port of Box2D even down to the Tracy integration.
 ### Box2D-dotnet-bindings (this project/package)
 By contrast, this is a hand-crafted API that is designed to be more idiomatic to dotnet coders. These bindings also have full XmlDoc comments and fully defined delegates, and overloads that take generic type arguments and consume and deliver Spans of data instead of pointers. Heap allocation is consciously kept to a minimum. The world can be browsed in the debugger.
 
-"Better" is probably subjective: this library is designed to bring quality of life improvements. *This API is complete up to 3.1.1 and will be upgraded as new versions of Box2D are released.*
+"Better" is probably subjective: this library is designed to bring quality of life improvements. This version targets Box2D **3.2.0**, using the default single-precision native build. Existing APIs are retained with migration warnings or errors where native behavior was removed. Recording/replay and double-precision large-world APIs are not exposed yet.
+
+See [the 3.2 migration guide](docs/box2d-3.2-migration.md) for API replacements, compatibility limits, and local build instructions.
 
 ### This library includes:
 Full XML documentation
@@ -65,10 +67,10 @@ If you want to contribute:
 
 1. Clone this repo, then either build it or add a DLL reference, or copy it into your solution and add a project reference, or configure it as a submodule.
 - (If this is too cryptic, you should probably just use the NuGet package - which *should* include the native libraries - if this doesn't work, please raise an Issue)
-2. Clone Erin Catto's incredible Box2D project from https://github.com/erincatto/box2d and check out the matching `v3.1.1` tag. Native definition layouts must match these bindings.
+2. Clone Erin Catto's incredible Box2D project from https://github.com/erincatto/box2d and check out the matching `v3.2.0` tag. Native definition layouts must match these bindings.
 3. Build Box2D shared library:
 - CD into the box2d repo
-- Execute the commands in build.sh or build.bat, but for the first `cmake` command, add `-DBOX2D_SAMPLES=OFF -DBUILD_SHARED_LIBS=ON` before the `..`
+- Execute the commands in build.sh or build.bat, but for the first `cmake` command, add `-DBOX2D_SAMPLES=OFF -DBUILD_SHARED_LIBS=ON -DBOX2D_DOUBLE_PRECISION=OFF` before the `..`
 - (If this is too cryptic, this might not be the project for you.)
 4. You will find the shared object or DLL in ./build/src on Linux and .\build\bin\Debug on Windows
 5. Make sure that file gets into your output dir

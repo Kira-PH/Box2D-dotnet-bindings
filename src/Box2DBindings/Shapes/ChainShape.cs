@@ -44,6 +44,7 @@ struct ChainShapeId : IEquatable<ChainShapeId>, IComparable<ChainShapeId>
 public partial class ChainShape : IEquatable<ChainShape>, IComparable<ChainShape>
 {
     internal ChainShapeId id;
+    internal SurfaceMaterial? legacyLeadingMaterial;
     
     internal ChainShape(ChainShapeId id)
     {
@@ -53,10 +54,12 @@ public partial class ChainShape : IEquatable<ChainShape>, IComparable<ChainShape
     }
 
     /// <summary>
-    /// Destroys this chain shape
+    /// <see cref="Destroy"/> this chain shape
     /// </summary>
-    /// <remarks>This will remove the chain shape from the world and destroy all contacts associated with this shape</remarks>
-    public unsafe void Destroy()
+    /// <remarks>
+    /// <para>This will remove the chain shape from the world and destroy all contacts associated with this shape</para>
+    /// </remarks>
+    public void Destroy()
     {
         if (!Valid) return;
         b2DestroyChain(id);
@@ -64,15 +67,14 @@ public partial class ChainShape : IEquatable<ChainShape>, IComparable<ChainShape
     }
     
     /// <summary>
-    /// Gets the world that owns this chain shape
+    /// Get the world that owns this chain shape
     /// </summary>
-    /// <returns>The world that owns this chain shape</returns>
-    public unsafe World World => Valid ? World.GetWorld(b2Chain_GetWorld(id)) : throw new InvalidOperationException("Chain shape is not valid");
+    public World World => Valid ? World.GetWorld(b2Chain_GetWorld(id)) : throw new InvalidOperationException("Chain shape is not valid");
 
-    private Shape[]? segments = null;
+    private Shape[]? segments;
     
     /// <summary>
-    /// The chain segments
+    /// This chain's segments
     /// </summary>
     public unsafe ReadOnlySpan<Shape> Segments
     {
@@ -101,52 +103,78 @@ public partial class ChainShape : IEquatable<ChainShape>, IComparable<ChainShape
     }
     
     /// <summary>
-    /// The chain friction
+    /// Get the leading segment's friction coefficient or apply it to every chain segment.
     /// </summary>
-    public unsafe float Friction
+    /// <remarks>
+    /// <para>For legacy open chains, the getter preserves the leading ghost material used by the old definition. Setters preserve all other per-segment surface properties. Use <see cref="GetSurfaceMaterial"/> and <see cref="SetSurfaceMaterial"/> for individual segments.</para>
+    /// </remarks>
+    [Obsolete("Use GetSurfaceMaterial/SetSurfaceMaterial to access per-segment materials.", false)]
+    public float Friction
     {
-        get => !Valid ? throw new InvalidOperationException("The chain shape is not valid.") : b2Chain_GetFriction(id);
+        get => !Valid ? throw new InvalidOperationException("The chain shape is not valid.") : legacyLeadingMaterial.HasValue ? legacyLeadingMaterial.Value.Friction : b2Chain_GetFriction(id);
         set
         {
             if (!Valid)
                 throw new InvalidOperationException("The chain shape is not valid.");
             b2Chain_SetFriction(id, value);
+            if (legacyLeadingMaterial.HasValue)
+            {
+                var material = legacyLeadingMaterial.Value; material.Friction = value; legacyLeadingMaterial = material;
+            }
         }
     }
     
     /// <summary>
-    /// The chain restitution (bounciness)
+    /// Get the leading segment's restitution coefficient or apply it to every chain segment.
     /// </summary>
-    public unsafe float Restitution
+    /// <remarks>
+    /// <para>For legacy open chains, the getter preserves the leading ghost material used by the old definition. Setters preserve all other per-segment surface properties. Use <see cref="GetSurfaceMaterial"/> and <see cref="SetSurfaceMaterial"/> for individual segments.</para>
+    /// </remarks>
+    [Obsolete("Use GetSurfaceMaterial/SetSurfaceMaterial to access per-segment materials.", false)]
+    public float Restitution
     {
-        get => !Valid ? throw new InvalidOperationException("The chain shape is not valid.") : b2Chain_GetRestitution(id);
+        get => !Valid ? throw new InvalidOperationException("The chain shape is not valid.") : legacyLeadingMaterial.HasValue ? legacyLeadingMaterial.Value.Restitution : b2Chain_GetRestitution(id);
         set
         {
             if (!Valid)
                 throw new InvalidOperationException("The chain shape is not valid.");
             b2Chain_SetRestitution(id, value);
+            if (legacyLeadingMaterial.HasValue)
+            {
+                var material = legacyLeadingMaterial.Value; material.Restitution = value; legacyLeadingMaterial = material;
+            }
         }
     }
     
     /// <summary>
-    /// The chain material
+    /// Get the leading segment's legacy signed 32-bit material identifier or write it to all segments.
     /// </summary>
-    public unsafe int Material
+    /// <remarks>
+    /// <para>For legacy open chains, the getter preserves the leading ghost material from the old definition. Setters change only each material's low 32 bits, preserving the upper bits and other surface properties. Use per-segment surface material APIs for full 64-bit identifiers.</para>
+    /// </remarks>
+    [Obsolete("Use GetSurfaceMaterial/SetSurfaceMaterial to access per-segment materials.", false)]
+    public int Material
     {
-        get => !Valid ? throw new InvalidOperationException("The chain shape is not valid.") : b2Chain_GetMaterial(id);
+        get => !Valid ? throw new InvalidOperationException("The chain shape is not valid.") : legacyLeadingMaterial.HasValue ? unchecked((int)legacyLeadingMaterial.Value.UserMaterial) : b2Chain_GetMaterial(id);
         set
         {
             if (!Valid)
                 throw new InvalidOperationException("The chain shape is not valid.");
             b2Chain_SetMaterial(id, value);
+            if (legacyLeadingMaterial.HasValue)
+            {
+                var material = legacyLeadingMaterial.Value; material.UserMaterial = unchecked((uint)value); legacyLeadingMaterial = material;
+            }
         }
     }
     
     /// <summary>
-    /// Checks if the chain shape is valid
+    /// Chain identifier validation.
     /// </summary>
-    /// <returns>True if the chain shape is valid, false otherwise</returns>
-    public unsafe bool Valid => b2Chain_IsValid(id) != 0;
+    /// <remarks>
+    /// <para>Provides validation for up to 64K allocations.</para>
+    /// </remarks>
+    public bool Valid => b2Chain_IsValid(id) != 0;
 
     /// <summary>Checks equality between two <see cref="ChainShape"/> values.</summary>
     public bool Equals(ChainShape other) =>
@@ -185,5 +213,25 @@ public partial class ChainShape : IEquatable<ChainShape>, IComparable<ChainShape
         if (!chainShapes.TryGetValue(id, out ChainShape? chainShape))
             chainShapes[id] = chainShape = new ChainShape(id);
         return chainShape;
+    }
+    /// <summary>
+    /// Get this chain's material by segment index.
+    /// </summary>
+    /// <param name="segmentIndex">The segment index.</param>
+    public SurfaceMaterial GetSurfaceMaterial(int segmentIndex) => b2Chain_GetSurfaceMaterial(id, segmentIndex);
+    /// <summary>
+    /// Set this chain's material by segment index.
+    /// </summary>
+    /// <param name="segmentIndex">The segment index.</param>
+    /// <param name="material">The material.</param>
+    public void SetSurfaceMaterial(int segmentIndex, in SurfaceMaterial material) => b2Chain_SetSurfaceMaterial(id, material, segmentIndex);
+    /// <summary>
+    /// Set this chain's material on all segments.
+    /// </summary>
+    /// <param name="material">The material.</param>
+    public void SetAllSurfaceMaterials(in SurfaceMaterial material)
+    {
+        b2Chain_SetAllSurfaceMaterials(id, material);
+        if (legacyLeadingMaterial.HasValue) legacyLeadingMaterial = material;
     }
 }

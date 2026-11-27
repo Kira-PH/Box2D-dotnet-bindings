@@ -1,84 +1,121 @@
+using System.Runtime.InteropServices;
+
 namespace Box2D.Delegates.Unsafe;
 
 /// <summary>
-/// Draw a circle.
+/// Draw a circle at its world-space center.
 /// </summary>
-/// <param name="center">The circle center</param>
-/// <param name="radius">The radius</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public delegate void DrawCircleDelegate(Vec2 center, float radius, HexColor color, nint context);
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="center">World-space center of the circle.</param>
+/// <param name="radius">Shape radius, usually in meters.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+public delegate void DrawCircleDelegate(Pos2 center, float radius, HexColor color, nint context);
     
 /// <summary>
-/// Draw a point.
+/// Draw a point at a world-space position.
 /// </summary>
-/// <param name="p">The point</param>
-/// <param name="size">The size</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public delegate void DrawPointDelegate(Vec2 p, float size, HexColor color, nint context);
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="p">World-space endpoint or position at which to draw.</param>
+/// <param name="size">Display size of the point.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+public delegate void DrawPointDelegate(Pos2 p, float size, HexColor color, nint context);
 
 /// <summary>
-/// Draw a closed polygon provided in CCW order.
+/// Draw a closed, counter-clockwise polygon in world coordinates.
 /// </summary>
-/// <param name="vertices">The vertices</param>
-/// <param name="vertexCount">The vertex count</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public unsafe delegate void DrawPolygonDelegate(Vec2* vertices, int vertexCount, HexColor color, nint context);
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="vertices">Counter-clockwise vertices; world-space for <see cref="DebugDrawUnsafeBase.DrawPolygon"/>, local-space for <see cref="DebugDrawUnsafeBase.DrawSolidPolygon"/>.</param>
+/// <param name="vertexCount">Number of vertices in the supplied buffer.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+public delegate void DrawPolygonDelegate(Pos2* vertices, int vertexCount, HexColor color, nint context);
 
 /// <summary>
-/// Draw a line segment.
+/// Draw a line segment between world-space endpoints.
 /// </summary>
-/// <param name="p1">The first point</param>
-/// <param name="p2">The second point</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public delegate void DrawSegmentDelegate(Vec2 p1, Vec2 p2, HexColor color, nint context);
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="p1">World-space endpoint or position at which to draw.</param>
+/// <param name="p2">World-space endpoint or position at which to draw.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+public delegate void DrawSegmentDelegate(Pos2 p1, Pos2 p2, HexColor color, nint context);
 
 /// <summary>
-/// Draw a solid capsule.
+/// Draw a solid capsule between two world-space endpoint centers.
 /// </summary>
-/// <param name="p1">The first point</param>
-/// <param name="p2">The second point</param>
-/// <param name="radius">The radius</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public delegate void DrawSolidCapsuleDelegate(Vec2 p1, Vec2 p2, float radius, HexColor color, nint context);
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="p1">World-space endpoint or position at which to draw.</param>
+/// <param name="p2">World-space endpoint or position at which to draw.</param>
+/// <param name="radius">Shape radius, usually in meters.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+public delegate void DrawSolidCapsuleDelegate(Pos2 p1, Pos2 p2, float radius, HexColor color, nint context);
 
 /// <summary>
-/// Draw a solid circle.
+/// Draw a solid circle using its world transform.
 /// </summary>
-/// <param name="transform">The transform</param>
-/// <param name="radius">The radius</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="transform"><see cref="World"/> transform for the local geometry.</param>
+/// <param name="radius">Shape radius, usually in meters.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 public delegate void DrawSolidCircleDelegate(Transform transform, float radius, HexColor color, nint context);
 
 /// <summary>
-/// Draw a solid closed polygon provided in CCW order.
+/// Draw a solid polygon using the supplied world transform and local vertices.
 /// </summary>
-/// <param name="transform">The transform</param>
-/// <param name="vertices">The vertices</param>
-/// <param name="vertexCount">The vertex count</param>
-/// <param name="radius">The radius</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public unsafe delegate void DrawSolidPolygonDelegate(Transform transform, Vec2* vertices, int vertexCount, float radius, HexColor color, nint context);
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="transform"><see cref="World"/> transform for the local geometry.</param>
+/// <param name="vertices">Counter-clockwise vertices; world-space for <see cref="DebugDrawUnsafeBase.DrawPolygon"/>, local-space for <see cref="DebugDrawUnsafeBase.DrawSolidPolygon"/>.</param>
+/// <param name="vertexCount">Number of vertices in the supplied buffer.</param>
+/// <param name="radius">Shape radius, usually in meters.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+public delegate void DrawSolidPolygonDelegate(Transform transform, Vec2* vertices, int vertexCount, float radius, HexColor color, nint context);
  
 /// <summary>
-/// Draw a string in world space
+/// Draw a string at a world-space position.
 /// </summary>
-/// <param name="p">The point</param>
-/// <param name="s">The string</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public delegate void DrawStringDelegate(Vec2 p, nint s, HexColor color, nint context);
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="p">World-space endpoint or position at which to draw.</param>
+/// <param name="s">String to draw. Native pointer overloads use a UTF-8 null-terminated string.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+public delegate void DrawStringDelegate(Pos2 p, nint s, HexColor color, nint context);
 
 /// <summary>
-/// Draw a transform.
+/// Draw a world transform using the implementation's chosen axis length.
 /// </summary>
-/// <param name="transform">The transform</param>
-/// <param name="context">The context</param>
-/// <remarks>Choose your own length scale</remarks>
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="transform"><see cref="World"/> transform for the local geometry.</param>
+/// <param name="context">Application drawing context.</param>
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 public delegate void DrawTransformDelegate(Transform transform, nint context);

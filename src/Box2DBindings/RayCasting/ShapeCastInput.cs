@@ -4,10 +4,14 @@ using System.Runtime.InteropServices;
 namespace Box2D;
 
 /// <summary>
-/// Low level shape cast input in generic form. This allows casting an arbitrary point
-/// cloud wrap with a radius. For example, a circle is a single point with a non-zero radius.
-/// A capsule is two points with a non-zero radius. A box is four points with a zero radius.
+/// Low level shape cast input in generic form.
 /// </summary>
+/// <remarks>
+/// <para>This allows casting an arbitrary point cloud wrap with a radius.</para>
+/// <para>For example, a circle is a single point with a non-zero radius.</para>
+/// <para>A capsule is two points with a non-zero radius.</para>
+/// <para>A box is four points with a zero radius.</para>
+/// </remarks>
 [StructLayout(LayoutKind.Sequential)]
 [PublicAPI]
 public struct ShapeCastInput
@@ -30,8 +34,11 @@ public struct ShapeCastInput
     private byte canEncroach;
     
     /// <summary>
-    /// Allow shape cast to encroach when initially touching. This only works if the radius is greater than zero.
+    /// Allow shape cast to encroach when initially touching.
     /// </summary>
+    /// <remarks>
+    /// <para>This only works if the radius is greater than zero.</para>
+    /// </remarks>
     public bool CanEncroach
     {
         get => canEncroach != 0;
@@ -39,7 +46,7 @@ public struct ShapeCastInput
     }
     
     /// <summary>
-    /// Constructs a new ShapeCastInput object with the given parameters.
+    /// Constructs a new <see cref="ShapeCastInput"/> object with the given parameters.
     /// </summary>
     /// <param name="proxy">A generic shape</param>
     /// <param name="translation">The translation of the shape cast</param>
@@ -54,7 +61,7 @@ public struct ShapeCastInput
     }
     
     /// <summary>
-    /// Constructs a new ShapeCastInput object with default values.
+    /// Constructs a new <see cref="ShapeCastInput"/> object with default values.
     /// </summary>
     public ShapeCastInput()
     {

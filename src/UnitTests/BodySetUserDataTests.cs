@@ -1,7 +1,9 @@
 using Box2D;
+using System.Numerics;
 
 namespace UnitTests;
 
+[Collection("Sequential")]
 public class BodySetUserDataTests
 {
     [Fact]
@@ -20,7 +22,7 @@ public class BodySetUserDataTests
         BodyDef bodyDef = new BodyDef
         {
             Type = BodyType.Dynamic,
-            Position = new System.Numerics.Vector2(0f, 0f)
+            Position = new Vector2(0f, 0f)
         };
         
         Body body = world.CreateBody(bodyDef);
@@ -50,7 +52,7 @@ public class BodySetUserDataTests
         BodyDef bodyDef = new BodyDef
             {
                 Type = BodyType.Dynamic,
-                Position = new System.Numerics.Vector2(0f, 0f)
+                Position = new Vector2(0f, 0f)
             };
         
         Body body = world.CreateBody(bodyDef);

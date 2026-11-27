@@ -1,6 +1,5 @@
 using JetBrains.Annotations;
 using System;
-using System.Runtime.InteropServices;
 
 namespace Box2D.Character_Movement;
 
@@ -42,9 +41,11 @@ public partial class Mover
     }
     
     /// <summary>
-    /// Clips the velocity against the given collision planes. Planes with zero push or clipVelocity
-    /// set to false are skipped.
+    /// Clips the velocity against the given collision planes.
     /// </summary>
+    /// <remarks>
+    /// <para>Planes with zero push or <see cref="CollisionPlane.ClipVelocity"/> set to false are skipped.</para>
+    /// </remarks>
     /// <param name="vector">The vector to clip</param>
     /// <param name="planes">The collision planes</param>
     /// <returns>The clipped vector</returns>
@@ -58,9 +59,11 @@ public partial class Mover
     }
     
     /// <summary>
-    /// Clips the velocity against the given collision planes. Planes with zero push or clipVelocity
-    /// set to false are skipped.
+    /// Clips the velocity against the given collision planes.
     /// </summary>
+    /// <remarks>
+    /// <para>Planes with zero push or <see cref="CollisionPlane.ClipVelocity"/> set to false are skipped.</para>
+    /// </remarks>
     /// <param name="vector">The vector to clip</param>
     /// <param name="planes">The collision planes</param>
     /// <param name="planeCount">The number of planes to use</param>

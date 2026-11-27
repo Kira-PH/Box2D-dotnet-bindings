@@ -1,5 +1,4 @@
 using Box2D;
-using System.Linq;
 
 namespace UnitTests;
 

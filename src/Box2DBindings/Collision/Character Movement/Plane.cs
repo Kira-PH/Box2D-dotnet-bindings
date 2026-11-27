@@ -22,16 +22,17 @@ public partial struct Plane
     public float Offset;
     
     /// <summary>
-    /// Checks if the plane is valid.
+    /// Is this a valid plane?
     /// </summary>
-    /// <returns>True if the plane is valid, false otherwise.</returns>
     /// <remarks>
-    /// A plane is valid if its normal is a unit vector and it is not NaN or infinity.<br/>
+    /// <para><see cref="Normal"/> is a unit vector.</para>
+    /// <para>Not NaN or infinity.</para>
+    /// <para>/// A plane is valid if its normal is a unit vector and it is not NaN or infinity.<br/> ///</para>
     /// </remarks>
-    public unsafe bool Valid => b2IsValidPlane(this) != 0;
+    public bool Valid => b2IsValidPlane(this) != 0;
     
     /// <summary>
-    /// Constructs a new Plane object with the given parameters.
+    /// Constructs a new <see cref="Plane"/> object with the given parameters.
     /// </summary>
     /// <param name="normal">The normal vector of the plane.</param>
     /// <param name="offset">The offset of the plane.</param>
@@ -49,7 +50,7 @@ public partial struct Plane
     }
     
     /// <summary>
-    /// Constructs a new Plane object with default values.
+    /// Constructs a new <see cref="Plane"/> object with default values.
     /// </summary>
     public Plane()
     {

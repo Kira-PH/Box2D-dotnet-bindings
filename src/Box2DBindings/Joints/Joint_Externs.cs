@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System;
 
 namespace Box2D;
 
@@ -7,7 +8,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe void b2DestroyJoint(JointId jointId) => b2DestroyJointFunction.Pointer(jointId);
 
-    private static unsafe class b2DestroyJointFunction
+    private static class b2DestroyJointFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, void>)NativeInterop.GetExport("b2DestroyJoint");
@@ -20,7 +21,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe byte b2Joint_IsValid(JointId jointId) => b2Joint_IsValidFunction.Pointer(jointId);
 
-    private static unsafe class b2Joint_IsValidFunction
+    private static class b2Joint_IsValidFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2Joint_IsValid");
@@ -31,22 +32,22 @@ partial class Joint
 #endif
 
 #if NET5_0_OR_GREATER
-    private static unsafe JointType b2Joint_GetType(JointId jointId) => b2Joint_GetTypeFunction.Pointer(jointId);
+    private static unsafe int b2Joint_GetType(JointId joint) => b2Joint_GetTypeFunction.Pointer(joint);
 
-    private static unsafe class b2Joint_GetTypeFunction
+    private static class b2Joint_GetTypeFunction
     {
-        internal static readonly delegate* unmanaged[Cdecl]<JointId, JointType> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, JointType>)NativeInterop.GetExport("b2Joint_GetType");
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, int> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, int>)NativeInterop.GetExport("b2Joint_GetType");
     }
 #else
     [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_GetType", ExactSpelling = true)]
-    private static extern JointType b2Joint_GetType(JointId jointId);
+    private static extern int b2Joint_GetType(JointId joint);
 #endif
 
 #if NET5_0_OR_GREATER
     private static unsafe Body b2Joint_GetBodyA(JointId jointId) => b2Joint_GetBodyAFunction.Pointer(jointId);
 
-    private static unsafe class b2Joint_GetBodyAFunction
+    private static class b2Joint_GetBodyAFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, Body> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, Body>)NativeInterop.GetExport("b2Joint_GetBodyA");
@@ -59,7 +60,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe Body b2Joint_GetBodyB(JointId jointId) => b2Joint_GetBodyBFunction.Pointer(jointId);
 
-    private static unsafe class b2Joint_GetBodyBFunction
+    private static class b2Joint_GetBodyBFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, Body> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, Body>)NativeInterop.GetExport("b2Joint_GetBodyB");
@@ -72,7 +73,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe WorldId b2Joint_GetWorld(JointId jointId) => b2Joint_GetWorldFunction.Pointer(jointId);
 
-    private static unsafe class b2Joint_GetWorldFunction
+    private static class b2Joint_GetWorldFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, WorldId> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, WorldId>)NativeInterop.GetExport("b2Joint_GetWorld");
@@ -82,36 +83,14 @@ partial class Joint
     private static extern WorldId b2Joint_GetWorld(JointId jointId);
 #endif
 
-#if NET5_0_OR_GREATER
-    private static unsafe Vec2 b2Joint_GetLocalAnchorA(JointId jointId) => b2Joint_GetLocalAnchorAFunction.Pointer(jointId);
+    private static Vec2 b2Joint_GetLocalAnchorA(JointId joint) => b2Joint_GetLocalFrameA(joint).Position;
 
-    private static unsafe class b2Joint_GetLocalAnchorAFunction
-    {
-        internal static readonly delegate* unmanaged[Cdecl]<JointId, Vec2> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, Vec2>)NativeInterop.GetExport("b2Joint_GetLocalAnchorA");
-    }
-#else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_GetLocalAnchorA", ExactSpelling = true)]
-    private static extern Vec2 b2Joint_GetLocalAnchorA(JointId jointId);
-#endif
-
-#if NET5_0_OR_GREATER
-    private static unsafe Vec2 b2Joint_GetLocalAnchorB(JointId jointId) => b2Joint_GetLocalAnchorBFunction.Pointer(jointId);
-
-    private static unsafe class b2Joint_GetLocalAnchorBFunction
-    {
-        internal static readonly delegate* unmanaged[Cdecl]<JointId, Vec2> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, Vec2>)NativeInterop.GetExport("b2Joint_GetLocalAnchorB");
-    }
-#else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_GetLocalAnchorB", ExactSpelling = true)]
-    private static extern Vec2 b2Joint_GetLocalAnchorB(JointId jointId);
-#endif
+    private static Vec2 b2Joint_GetLocalAnchorB(JointId joint) => b2Joint_GetLocalFrameB(joint).Position;
 
 #if NET5_0_OR_GREATER
     private static unsafe void b2Joint_SetCollideConnected(JointId jointId, byte shouldCollide) => b2Joint_SetCollideConnectedFunction.Pointer(jointId, shouldCollide);
 
-    private static unsafe class b2Joint_SetCollideConnectedFunction
+    private static class b2Joint_SetCollideConnectedFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte, void>)NativeInterop.GetExport("b2Joint_SetCollideConnected");
@@ -124,7 +103,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe byte b2Joint_GetCollideConnected(JointId jointId) => b2Joint_GetCollideConnectedFunction.Pointer(jointId);
 
-    private static unsafe class b2Joint_GetCollideConnectedFunction
+    private static class b2Joint_GetCollideConnectedFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, byte> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, byte>)NativeInterop.GetExport("b2Joint_GetCollideConnected");
@@ -137,7 +116,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe void b2Joint_SetUserData(JointId jointId, nint userData) => b2Joint_SetUserDataFunction.Pointer(jointId, userData);
 
-    private static unsafe class b2Joint_SetUserDataFunction
+    private static class b2Joint_SetUserDataFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, nint, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, nint, void>)NativeInterop.GetExport("b2Joint_SetUserData");
@@ -150,7 +129,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe nint b2Joint_GetUserData(JointId jointId) => b2Joint_GetUserDataFunction.Pointer(jointId);
 
-    private static unsafe class b2Joint_GetUserDataFunction
+    private static class b2Joint_GetUserDataFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, nint> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, nint>)NativeInterop.GetExport("b2Joint_GetUserData");
@@ -163,7 +142,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe void b2Joint_WakeBodies(JointId jointId) => b2Joint_WakeBodiesFunction.Pointer(jointId);
 
-    private static unsafe class b2Joint_WakeBodiesFunction
+    private static class b2Joint_WakeBodiesFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, void>)NativeInterop.GetExport("b2Joint_WakeBodies");
@@ -176,7 +155,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe Vec2 b2Joint_GetConstraintForce(JointId jointId) => b2Joint_GetConstraintForceFunction.Pointer(jointId);
 
-    private static unsafe class b2Joint_GetConstraintForceFunction
+    private static class b2Joint_GetConstraintForceFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, Vec2> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, Vec2>)NativeInterop.GetExport("b2Joint_GetConstraintForce");
@@ -189,7 +168,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe float b2Joint_GetConstraintTorque(JointId jointId) => b2Joint_GetConstraintTorqueFunction.Pointer(jointId);
 
-    private static unsafe class b2Joint_GetConstraintTorqueFunction
+    private static class b2Joint_GetConstraintTorqueFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2Joint_GetConstraintTorque");
@@ -199,88 +178,41 @@ partial class Joint
     private static extern float b2Joint_GetConstraintTorque(JointId jointId);
 #endif
 
-#if NET5_0_OR_GREATER
-    private static unsafe void b2Joint_SetLocalAnchorA(JointId jointId, Vec2 localAnchor) => b2Joint_SetLocalAnchorAFunction.Pointer(jointId, localAnchor);
-
-    private static unsafe class b2Joint_SetLocalAnchorAFunction
+    private static void b2Joint_SetLocalAnchorA(JointId joint, Vec2 anchor)
     {
-        internal static readonly delegate* unmanaged[Cdecl]<JointId, Vec2, void> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, Vec2, void>)NativeInterop.GetExport("b2Joint_SetLocalAnchorA");
+        var frame = b2Joint_GetLocalFrameA(joint); frame.Position = anchor;
+        b2Joint_SetLocalFrameA(joint, frame);
     }
-#else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_SetLocalAnchorA", ExactSpelling = true)]
-    private static extern void b2Joint_SetLocalAnchorA(JointId jointId, Vec2 localAnchor);
-#endif
 
-#if NET5_0_OR_GREATER
-    private static unsafe void b2Joint_SetLocalAnchorB(JointId jointId, Vec2 localAnchor) => b2Joint_SetLocalAnchorBFunction.Pointer(jointId, localAnchor);
-
-    private static unsafe class b2Joint_SetLocalAnchorBFunction
+    private static void b2Joint_SetLocalAnchorB(JointId joint, Vec2 anchor)
     {
-        internal static readonly delegate* unmanaged[Cdecl]<JointId, Vec2, void> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, Vec2, void>)NativeInterop.GetExport("b2Joint_SetLocalAnchorB");
+        var frame = b2Joint_GetLocalFrameB(joint); frame.Position = anchor;
+        b2Joint_SetLocalFrameB(joint, frame);
     }
-#else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_SetLocalAnchorB", ExactSpelling = true)]
-    private static extern void b2Joint_SetLocalAnchorB(JointId jointId, Vec2 localAnchor);
-#endif
 
-#if NET5_0_OR_GREATER
-    private static unsafe float b2Joint_GetReferenceAngle(JointId jointId) => b2Joint_GetReferenceAngleFunction.Pointer(jointId);
+    private static float b2Joint_GetReferenceAngle(JointId joint) => b2Joint_GetLocalFrameA(joint).Rotation.GetAngle() - b2Joint_GetLocalFrameB(joint).Rotation.GetAngle();
 
-    private static unsafe class b2Joint_GetReferenceAngleFunction
+    private static void b2Joint_SetReferenceAngle(JointId joint, float angle)
     {
-        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2Joint_GetReferenceAngle");
+        var frame = b2Joint_GetLocalFrameB(joint);
+        frame.Rotation = new Rotation(b2Joint_GetLocalFrameA(joint).Rotation.GetAngle() - angle);
+        b2Joint_SetLocalFrameB(joint, frame);
     }
-#else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_GetReferenceAngle", ExactSpelling = true)]
-    private static extern float b2Joint_GetReferenceAngle(JointId jointId);
-#endif
 
-#if NET5_0_OR_GREATER
-    private static unsafe void b2Joint_SetReferenceAngle(JointId jointId, float angleInRadians) => b2Joint_SetReferenceAngleFunction.Pointer(jointId, angleInRadians);
-
-    private static unsafe class b2Joint_SetReferenceAngleFunction
+    private static void b2Joint_SetLocalAxisA(JointId joint, Vec2 axis)
     {
-        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2Joint_SetReferenceAngle");
+        var a = b2Joint_GetLocalFrameA(joint); var b = b2Joint_GetLocalFrameB(joint);
+        float delta = MathF.Atan2(axis.Y, axis.X) - a.Rotation.GetAngle();
+        a.Rotation = new Rotation(a.Rotation.GetAngle() + delta); b.Rotation = new Rotation(b.Rotation.GetAngle() + delta);
+        b2Joint_SetLocalFrameA(joint, a); b2Joint_SetLocalFrameB(joint, b);
     }
-#else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_SetReferenceAngle", ExactSpelling = true)]
-    private static extern void b2Joint_SetReferenceAngle(JointId jointId, float angleInRadians);
-#endif
 
-#if NET5_0_OR_GREATER
-    private static unsafe void b2Joint_SetLocalAxisA(JointId jointId, Vec2 localAxis) => b2Joint_SetLocalAxisAFunction.Pointer(jointId, localAxis);
-
-    private static unsafe class b2Joint_SetLocalAxisAFunction
-    {
-        internal static readonly delegate* unmanaged[Cdecl]<JointId, Vec2, void> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, Vec2, void>)NativeInterop.GetExport("b2Joint_SetLocalAxisA");
-    }
-#else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_SetLocalAxisA", ExactSpelling = true)]
-    private static extern void b2Joint_SetLocalAxisA(JointId jointId, Vec2 localAxis);
-#endif
-
-#if NET5_0_OR_GREATER
-    private static unsafe Vec2 b2Joint_GetLocalAxisA(JointId jointId) => b2Joint_GetLocalAxisAFunction.Pointer(jointId);
-
-    private static unsafe class b2Joint_GetLocalAxisAFunction
-    {
-        internal static readonly delegate* unmanaged[Cdecl]<JointId, Vec2> Pointer =
-            (delegate* unmanaged[Cdecl]<JointId, Vec2>)NativeInterop.GetExport("b2Joint_GetLocalAxisA");
-    }
-#else
-    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_GetLocalAxisA", ExactSpelling = true)]
-    private static extern Vec2 b2Joint_GetLocalAxisA(JointId jointId);
-#endif
+    private static Vec2 b2Joint_GetLocalAxisA(JointId joint) => Rotate(b2Joint_GetLocalFrameA(joint).Rotation, Vec2.UnitX);
 
 #if NET5_0_OR_GREATER
     private static unsafe float b2Joint_GetLinearSeparation(JointId jointId) => b2Joint_GetLinearSeparationFunction.Pointer(jointId);
 
-    private static unsafe class b2Joint_GetLinearSeparationFunction
+    private static class b2Joint_GetLinearSeparationFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2Joint_GetLinearSeparation");
@@ -293,7 +225,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe float b2Joint_GetAngularSeparation(JointId jointId) => b2Joint_GetAngularSeparationFunction.Pointer(jointId);
 
-    private static unsafe class b2Joint_GetAngularSeparationFunction
+    private static class b2Joint_GetAngularSeparationFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2Joint_GetAngularSeparation");
@@ -306,7 +238,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe void b2Joint_SetConstraintTuning(JointId jointId, float linearTuning, float angularTuning) => b2Joint_SetConstraintTuningFunction.Pointer(jointId, linearTuning, angularTuning);
 
-    private static unsafe class b2Joint_SetConstraintTuningFunction
+    private static class b2Joint_SetConstraintTuningFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, float, float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, float, float, void>)NativeInterop.GetExport("b2Joint_SetConstraintTuning");
@@ -319,7 +251,7 @@ partial class Joint
 #if NET5_0_OR_GREATER
     private static unsafe void b2Joint_GetConstraintTuning(JointId jointId, out float linearTuning, out float angularTuning) => b2Joint_GetConstraintTuningFunction.Pointer(jointId, out linearTuning, out angularTuning);
 
-    private static unsafe class b2Joint_GetConstraintTuningFunction
+    private static class b2Joint_GetConstraintTuningFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<JointId, out float, out float, void> Pointer =
             (delegate* unmanaged[Cdecl]<JointId, out float, out float, void>)NativeInterop.GetExport("b2Joint_GetConstraintTuning");
@@ -328,4 +260,115 @@ partial class Joint
     [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_GetConstraintTuning", ExactSpelling = true)]
     private static extern void b2Joint_GetConstraintTuning(JointId jointId, out float linearTuning, out float angularTuning);
 #endif
+
+#if NET5_0_OR_GREATER
+    internal static unsafe Transform b2Joint_GetLocalFrameA(JointId joint) => b2Joint_GetLocalFrameAFunction.Pointer(joint);
+
+    private static class b2Joint_GetLocalFrameAFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, Transform> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, Transform>)NativeInterop.GetExport("b2Joint_GetLocalFrameA");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_GetLocalFrameA", ExactSpelling = true)]
+    internal static extern Transform b2Joint_GetLocalFrameA(JointId joint);
+#endif
+
+#if NET5_0_OR_GREATER
+    internal static unsafe void b2Joint_SetLocalFrameA(JointId joint, Transform frame) => b2Joint_SetLocalFrameAFunction.Pointer(joint, frame);
+
+    private static class b2Joint_SetLocalFrameAFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, Transform, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, Transform, void>)NativeInterop.GetExport("b2Joint_SetLocalFrameA");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_SetLocalFrameA", ExactSpelling = true)]
+    internal static extern void b2Joint_SetLocalFrameA(JointId joint, Transform frame);
+#endif
+
+#if NET5_0_OR_GREATER
+    internal static unsafe Transform b2Joint_GetLocalFrameB(JointId joint) => b2Joint_GetLocalFrameBFunction.Pointer(joint);
+
+    private static class b2Joint_GetLocalFrameBFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, Transform> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, Transform>)NativeInterop.GetExport("b2Joint_GetLocalFrameB");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_GetLocalFrameB", ExactSpelling = true)]
+    internal static extern Transform b2Joint_GetLocalFrameB(JointId joint);
+#endif
+
+#if NET5_0_OR_GREATER
+    internal static unsafe void b2Joint_SetLocalFrameB(JointId joint, Transform frame) => b2Joint_SetLocalFrameBFunction.Pointer(joint, frame);
+
+    private static class b2Joint_SetLocalFrameBFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, Transform, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, Transform, void>)NativeInterop.GetExport("b2Joint_SetLocalFrameB");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_SetLocalFrameB", ExactSpelling = true)]
+    internal static extern void b2Joint_SetLocalFrameB(JointId joint, Transform frame);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Joint_GetForceThreshold(JointId joint) => b2Joint_GetForceThresholdFunction.Pointer(joint);
+
+    private static class b2Joint_GetForceThresholdFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2Joint_GetForceThreshold");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_GetForceThreshold", ExactSpelling = true)]
+    private static extern float b2Joint_GetForceThreshold(JointId joint);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Joint_SetForceThreshold(JointId joint, float value) => b2Joint_SetForceThresholdFunction.Pointer(joint, value);
+
+    private static class b2Joint_SetForceThresholdFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2Joint_SetForceThreshold");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_SetForceThreshold", ExactSpelling = true)]
+    private static extern void b2Joint_SetForceThreshold(JointId joint, float value);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe float b2Joint_GetTorqueThreshold(JointId joint) => b2Joint_GetTorqueThresholdFunction.Pointer(joint);
+
+    private static class b2Joint_GetTorqueThresholdFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float>)NativeInterop.GetExport("b2Joint_GetTorqueThreshold");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_GetTorqueThreshold", ExactSpelling = true)]
+    private static extern float b2Joint_GetTorqueThreshold(JointId joint);
+#endif
+
+#if NET5_0_OR_GREATER
+    private static unsafe void b2Joint_SetTorqueThreshold(JointId joint, float value) => b2Joint_SetTorqueThresholdFunction.Pointer(joint, value);
+
+    private static class b2Joint_SetTorqueThresholdFunction
+    {
+        internal static readonly delegate* unmanaged[Cdecl]<JointId, float, void> Pointer =
+            (delegate* unmanaged[Cdecl]<JointId, float, void>)NativeInterop.GetExport("b2Joint_SetTorqueThreshold");
+    }
+#else
+    [DllImport(libraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "b2Joint_SetTorqueThreshold", ExactSpelling = true)]
+    private static extern void b2Joint_SetTorqueThreshold(JointId joint, float value);
+#endif
+    private static JointType GetManagedJointType(JointId joint) => b2Joint_GetType(joint) switch
+    {
+        0 => JointType.Distance, 1 => JointType.Filter, 2 => JointType.Motor,
+        3 => JointType.Mover, 4 => JointType.Pogo, 5 => JointType.Prismatic,
+        6 => JointType.Revolute, 7 => JointType.Weld, 8 => JointType.Wheel,
+        _ => throw new NotSupportedException("Unknown native joint type.")
+    };
 }

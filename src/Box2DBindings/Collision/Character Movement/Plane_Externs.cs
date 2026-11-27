@@ -1,6 +1,4 @@
-using System;
 using System.Runtime.InteropServices;
-
 namespace Box2D.Character_Movement;
 
 partial struct Plane
@@ -8,7 +6,7 @@ partial struct Plane
 #if NET5_0_OR_GREATER
     private static unsafe byte b2IsValidPlane(Plane a) => b2IsValidPlaneFunction.Pointer(a);
 
-    private static unsafe class b2IsValidPlaneFunction
+    private static class b2IsValidPlaneFunction
     {
         internal static readonly delegate* unmanaged[Cdecl]<Plane, byte> Pointer =
             (delegate* unmanaged[Cdecl]<Plane, byte>)NativeInterop.GetExport("b2IsValidPlane");

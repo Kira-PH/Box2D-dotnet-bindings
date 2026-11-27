@@ -3,31 +3,50 @@ using JetBrains.Annotations;
 namespace Box2D;
 
 /// <summary>
-/// The filter joint is used to disable collision between two bodies. As a side effect of being a joint, it also keeps the two bodies in the same simulation island.
+/// The filter joint is used to disable collision between two bodies.
 /// </summary>
+/// <remarks>
+/// <para>As a side effect of being a joint, it also keeps the two bodies in the same simulation island.</para>
+/// </remarks>
 [PublicAPI]
 public sealed class FilterJointDef
 {
+    /// <summary>
+    /// Base joint definition
+    /// </summary>
+    public ref JointDef Base => ref _internal.Base;
+    /// <summary>
+    /// The first local joint frame
+    /// </summary>
+    public ref Transform LocalFrameA => ref _internal.Base.LocalFrameA;
+    /// <summary>
+    /// The second local joint frame
+    /// </summary>
+    public ref Transform LocalFrameB => ref _internal.Base.LocalFrameB;
+
     //! \internal
     internal FilterJointDefInternal _internal = new();
 
     /// <summary>
-    /// The first attached body.
+    /// The first attached body
     /// </summary>
-    public ref Body BodyA => ref _internal.BodyA;
+    public ref Body BodyA => ref _internal.Base.BodyA;
 
     /// <summary>
-    /// The second attached body.
+    /// The second attached body
     /// </summary>
-    public ref Body BodyB => ref _internal.BodyB;
+    public ref Body BodyB => ref _internal.Base.BodyB;
 
     /// <summary>
-    /// User data
+    /// Application-defined managed data associated with this joint.
     /// </summary>
+    /// <remarks>
+    /// <para>The binding stores a managed handle in native user data. Assign null to clear it. Do not replace that native pointer outside the binding or treat it as an ordinary unmanaged context.</para>
+    /// </remarks>
     public object? UserData
     {
-        get => GetObjectAtPointer(_internal.UserData);
-        set => SetObjectAtPointer(ref _internal.UserData, value);
+        get => GetObjectAtPointer(_internal.Base.UserData);
+        set => SetObjectAtPointer(ref _internal.Base.UserData, value);
     }
     
     /// <summary>

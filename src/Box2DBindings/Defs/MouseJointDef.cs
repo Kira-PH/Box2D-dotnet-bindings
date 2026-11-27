@@ -1,4 +1,5 @@
 using JetBrains.Annotations;
+using System;
 
 namespace Box2D;
 
@@ -9,14 +10,18 @@ namespace Box2D;
 /// applying huge forces. This also applies rotation constraint heuristic to improve control.
 /// </summary>
 [PublicAPI]
+[Obsolete("Mouse joints were removed in Box2D 3.2. Use MotorJointDef.Create() with linear spring settings and local frames.", true)]
 public sealed class MouseJointDef
 {
     //! \internal
     internal MouseJointDefInternal _internal = new();
     
     /// <summary>
-    /// The first attached body. This is assumed to be static.
+    /// The first attached body.
     /// </summary>
+    /// <remarks>
+    /// <para>This is assumed to be static.</para>
+    /// </remarks>
     public ref Body BodyA => ref _internal.BodyA;
 
     /// <summary>
@@ -54,8 +59,11 @@ public sealed class MouseJointDef
     }
 
     /// <summary>
-    /// User data
+    /// Application-defined managed data associated with this joint.
     /// </summary>
+    /// <remarks>
+    /// <para>The binding stores a managed handle in native user data. Assign null to clear it. Do not replace that native pointer outside the binding or treat it as an ordinary unmanaged context.</para>
+    /// </remarks>
     public object? UserData
     {
         get => GetObjectAtPointer(_internal.UserData);

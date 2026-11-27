@@ -3,82 +3,117 @@ using System;
 namespace Box2D.Delegates.Generic;
 
 /// <summary>
-/// Draw a circle.
+/// Draw a circle at its world-space center.
 /// </summary>
-/// <param name="center">The circle center</param>
-/// <param name="radius">The radius</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public delegate void DrawCircleDelegate<in TContext>(Vec2 center, float radius, HexColor color, TContext context) where TContext : class;
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="center">World-space center of the circle.</param>
+/// <param name="radius">Shape radius, usually in meters.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+/// <typeparam name="TContext">Type of application drawing context.</typeparam>
+public delegate void DrawCircleDelegate<in TContext>(Pos2 center, float radius, HexColor color, TContext context) where TContext : class;
 
 /// <summary>
-/// Draw a point.
+/// Draw a point at a world-space position.
 /// </summary>
-/// <param name="p">The point</param>
-/// <param name="size">The size</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public delegate void DrawPointDelegate<in TContext>(Vec2 p, float size, HexColor color, TContext context) where TContext : class;
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="p">World-space endpoint or position at which to draw.</param>
+/// <param name="size">Display size of the point.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+/// <typeparam name="TContext">Type of application drawing context.</typeparam>
+public delegate void DrawPointDelegate<in TContext>(Pos2 p, float size, HexColor color, TContext context) where TContext : class;
 
 /// <summary>
-/// Draw a closed polygon provided in CCW order.
+/// Draw a closed, counter-clockwise polygon in world coordinates.
 /// </summary>
-/// <param name="vertices">The vertices</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public delegate void DrawPolygonDelegate<in TContext>(ReadOnlySpan<Vec2> vertices, HexColor color, TContext context) where TContext : class;
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="vertices">Counter-clockwise vertices; world-space for <see cref="DebugDrawGenericBase{TContext}.DrawPolygon"/>, local-space for <see cref="DebugDrawGenericBase{TContext}.DrawSolidPolygon"/>.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+/// <typeparam name="TContext">Type of application drawing context.</typeparam>
+public delegate void DrawPolygonDelegate<in TContext>(ReadOnlySpan<Pos2> vertices, HexColor color, TContext context) where TContext : class;
 
 /// <summary>
-/// Draw a line segment.
+/// Draw a line segment between world-space endpoints.
 /// </summary>
-/// <param name="p1">The first point</param>
-/// <param name="p2">The second point</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public delegate void DrawSegmentDelegate<in TContext>(Vec2 p1, Vec2 p2, HexColor color, TContext context) where TContext : class;
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="p1">World-space endpoint or position at which to draw.</param>
+/// <param name="p2">World-space endpoint or position at which to draw.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+/// <typeparam name="TContext">Type of application drawing context.</typeparam>
+public delegate void DrawSegmentDelegate<in TContext>(Pos2 p1, Pos2 p2, HexColor color, TContext context) where TContext : class;
 
 /// <summary>
-/// Draw a solid capsule.
+/// Draw a solid capsule between two world-space endpoint centers.
 /// </summary>
-/// <param name="p1">The first point</param>
-/// <param name="p2">The second point</param>
-/// <param name="radius">The radius</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public delegate void DrawSolidCapsuleDelegate<in TContext>(Vec2 p1, Vec2 p2, float radius, HexColor color, TContext context) where TContext : class;
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="p1">World-space endpoint or position at which to draw.</param>
+/// <param name="p2">World-space endpoint or position at which to draw.</param>
+/// <param name="radius">Shape radius, usually in meters.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+/// <typeparam name="TContext">Type of application drawing context.</typeparam>
+public delegate void DrawSolidCapsuleDelegate<in TContext>(Pos2 p1, Pos2 p2, float radius, HexColor color, TContext context) where TContext : class;
 
 /// <summary>
-/// Draw a solid circle.
+/// Draw a solid circle using its world transform.
 /// </summary>
-/// <param name="transform">The transform</param>
-/// <param name="radius">The radius</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="transform"><see cref="World"/> transform for the local geometry.</param>
+/// <param name="radius">Shape radius, usually in meters.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+/// <typeparam name="TContext">Type of application drawing context.</typeparam>
 public delegate void DrawSolidCircleDelegate<in TContext>(Transform transform, float radius, HexColor color, TContext context) where TContext : class;
 
 /// <summary>
-/// Draw a solid closed polygon provided in CCW order.
+/// Draw a solid polygon using the supplied world transform and local vertices.
 /// </summary>
-/// <param name="transform">The transform</param>
-/// <param name="vertices">The vertices</param>
-/// <param name="radius">The radius</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="transform"><see cref="World"/> transform for the local geometry.</param>
+/// <param name="vertices">Counter-clockwise vertices; world-space for <see cref="DebugDrawGenericBase{TContext}.DrawPolygon"/>, local-space for <see cref="DebugDrawGenericBase{TContext}.DrawSolidPolygon"/>.</param>
+/// <param name="radius">Shape radius, usually in meters.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+/// <typeparam name="TContext">Type of application drawing context.</typeparam>
 public delegate void DrawSolidPolygonDelegate<in TContext>(Transform transform, ReadOnlySpan<Vec2> vertices, float radius, HexColor color, TContext context) where TContext : class;
  
 /// <summary>
-/// Draw a string in world space
+/// Draw a string at a world-space position.
 /// </summary>
-/// <param name="point">The point</param>
-/// <param name="text">The string</param>
-/// <param name="color">The color</param>
-/// <param name="context">The context</param>
-public delegate void DrawStringDelegate<in TContext>(Vec2 point, string? text, HexColor color, TContext context) where TContext : class;
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="point">World-space endpoint or position at which to draw.</param>
+/// <param name="text">String to draw; nint overloads point to a UTF-8 null-terminated string.</param>
+/// <param name="color">Drawing color.</param>
+/// <param name="context">Application drawing context.</param>
+/// <typeparam name="TContext">Type of application drawing context.</typeparam>
+public delegate void DrawStringDelegate<in TContext>(Pos2 point, string? text, HexColor color, TContext context) where TContext : class;
 
 /// <summary>
-/// Draw a transform.
+/// Draw a world transform using the implementation's chosen axis length.
 /// </summary>
-/// <param name="transform">The transform</param>
-/// <param name="context">The context</param>
-/// <remarks>Choose your own length scale</remarks>
+/// <remarks>
+/// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+/// </remarks>
+/// <param name="transform"><see cref="World"/> transform for the local geometry.</param>
+/// <param name="context">Application drawing context.</param>
+/// <typeparam name="TContext">Type of application drawing context.</typeparam>
 public delegate void DrawTransformDelegate<in TContext>(Transform transform, TContext context) where TContext : class;

@@ -1,5 +1,5 @@
 using JetBrains.Annotations;
-using System.Runtime.InteropServices;
+using System;
 
 namespace Box2D;
 
@@ -17,28 +17,33 @@ public sealed partial class PrismaticJoint : Joint
 
 
     /// <summary>
-    /// Gets or sets the prismatic joint spring enabled state
+    /// Is this prismatic joint's spring enabled or not?
     /// </summary>
-    /// <returns>True if the prismatic joint spring is enabled</returns>
-    public unsafe bool SpringEnabled
+    /// <remarks>
+    /// <para>Enable/disable the joint spring.</para>
+    /// </remarks>
+    public bool SpringEnabled
     {
         get => b2PrismaticJoint_IsSpringEnabled(id) != 0;
         set => b2PrismaticJoint_EnableSpring(id, value ? (byte)1 : (byte)0);
     }
 
     /// <summary>
-    /// The spring frequency in Hertz on this prismatic joint
+    /// This prismatic joint's stiffness in Hertz
     /// </summary>
-    public unsafe float SpringHertz
+    /// <remarks>
+    /// <para>This should usually be less than a quarter of the simulation rate. For example, if the simulation runs at 60Hz then the joint stiffness should be 15Hz or less.</para>
+    /// </remarks>
+    public float SpringHertz
     {
         get => b2PrismaticJoint_GetSpringHertz(id);
         set => b2PrismaticJoint_SetSpringHertz(id, value);
     }
 
     /// <summary>
-    /// The spring damping ratio on this prismatic joint
+    /// Get the prismatic spring damping ratio (non-dimensional)
     /// </summary>
-    public unsafe float SpringDampingRatio
+    public float SpringDampingRatio
     {
         get => b2PrismaticJoint_GetSpringDampingRatio(id);
         set => b2PrismaticJoint_SetSpringDampingRatio(id, value);
@@ -46,79 +51,125 @@ public sealed partial class PrismaticJoint : Joint
     
     
     /// <summary>
-    /// The prismatic joint spring target translation
+    /// This prismatic joint's spring target translation, usually in meters
     /// </summary>
-    public unsafe float TargetTranslation
+    public float TargetTranslation
     {
         get => b2PrismaticJoint_GetTargetTranslation(id);
         set => b2PrismaticJoint_SetTargetTranslation(id, value);
     }
 
     /// <summary>
-    /// The limit enabled state of this prismatic joint
+    /// Is this prismatic joint's limit enabled?
     /// </summary>
-    public unsafe bool LimitEnabled
+    /// <remarks>
+    /// <para>Enable/disable a prismatic joint limit</para>
+    /// </remarks>
+    public bool LimitEnabled
     {
         get => b2PrismaticJoint_IsLimitEnabled(id) != 0;
         set => b2PrismaticJoint_EnableLimit(id, value ? (byte)1 : (byte)0);
     }
 
     /// <summary>
-    /// Sets the prismatic joint limits
+    /// Set this prismatic joint's limits
     /// </summary>
     /// <param name="lower">The lower prismatic joint limit</param>
     /// <param name="upper">The upper prismatic joint limit</param>
-    public unsafe void SetLimits(float lower, float upper) => b2PrismaticJoint_SetLimits(id, lower, upper);
+    public void SetLimits(float lower, float upper) => b2PrismaticJoint_SetLimits(id, lower, upper);
     
     /// <summary>
-    /// The lower joint limit of this prismatic joint
+    /// Get this prismatic joint's lower limit
     /// </summary>
-    public unsafe float LowerLimit => b2PrismaticJoint_GetLowerLimit(id);
+    public float LowerLimit => b2PrismaticJoint_GetLowerLimit(id);
     
     /// <summary>
-    /// The upper joint limit of this prismatic joint
+    /// Get this prismatic joint's upper limit
     /// </summary>
-    public unsafe float UpperLimit => b2PrismaticJoint_GetUpperLimit(id);
+    public float UpperLimit => b2PrismaticJoint_GetUpperLimit(id);
 
     /// <summary>
-    /// The prismatic joint motor enabled state
+    /// Is this prismatic joint's motor enabled?
     /// </summary>
-    public unsafe bool MotorEnabled
+    /// <remarks>
+    /// <para>Enable/disable a prismatic joint motor</para>
+    /// </remarks>
+    public bool MotorEnabled
     {
         get => b2PrismaticJoint_IsMotorEnabled(id) != 0;
         set => b2PrismaticJoint_EnableMotor(id, value ? (byte)1 : (byte)0);
     }
 
     /// <summary>
-    /// The prismatic joint motor speed
+    /// Get this prismatic joint's motor speed, usually in meters per second
     /// </summary>
-    public unsafe float MotorSpeed
+    /// <remarks>
+    /// <para>Use <see cref="TargetMotorSpeed"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use TargetMotorSpeed instead.", false)]
+    public float MotorSpeed
     {
-        get => b2PrismaticJoint_GetMotorSpeed(id);
-        set => b2PrismaticJoint_SetMotorSpeed(id, value);
+        get => b2PrismaticJoint_GetTargetMotorSpeed(id);
+        set => b2PrismaticJoint_SetTargetMotorSpeed(id, value);
     }
 
     /// <summary>
-    /// The prismatic joint maximum motor force
+    /// This prismatic joint's maximum motor force, usually in newtons
     /// </summary>
-    public unsafe float MaxMotorForce
+    public float MaxMotorForce
     {
         get => b2PrismaticJoint_GetMaxMotorForce(id);
         set => b2PrismaticJoint_SetMaxMotorForce(id, value);
     }
     
     /// <summary>
-    /// The prismatic joint current motor force
+    /// Get this prismatic joint's current motor force, usually in newtons
     /// </summary>
-    public unsafe float MotorForce => b2PrismaticJoint_GetMotorForce(id);
+    /// <remarks>
+    /// <para>Use <see cref="CurrentMotorForce"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use CurrentMotorForce instead.", false)]
+    public float MotorForce => b2PrismaticJoint_GetCurrentMotorForce(id);
 
     /// <summary>
-    /// The current joint translation
+    /// Get this joint's current translation, usually in meters.
     /// </summary>
-    public unsafe float Translation =>  b2PrismaticJoint_GetTranslation(id);
+    /// <remarks>
+    /// <para>Use <see cref="CurrentTranslation"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use CurrentTranslation instead.", false)]
+    public float Translation =>  b2PrismaticJoint_GetCurrentTranslation(id);
 
     /// <summary>
-    /// The current joint translation speed
+    /// Get this joint's current translation velocity, usually in meters per second.
     /// </summary>
-    public unsafe float Speed => b2PrismaticJoint_GetSpeed(id);
+    /// <remarks>
+    /// <para>Use <see cref="CurrentSpeed"/> instead.</para>
+    /// </remarks>
+    [Obsolete("Use CurrentSpeed instead.", false)]
+    public float Speed => b2PrismaticJoint_GetCurrentSpeed(id);
+
+    /// <summary>
+    /// Get this joint's current translation, usually in meters.
+    /// </summary>
+    public float CurrentTranslation =>  b2PrismaticJoint_GetCurrentTranslation(id);
+
+    /// <summary>
+    /// Get this joint's current translation velocity, usually in meters per second.
+    /// </summary>
+    public float CurrentSpeed => b2PrismaticJoint_GetCurrentSpeed(id);
+
+    /// <summary>
+    /// This prismatic joint's motor speed, usually in meters per second
+    /// </summary>
+    public float TargetMotorSpeed
+    {
+        get => b2PrismaticJoint_GetTargetMotorSpeed(id);
+        set => b2PrismaticJoint_SetTargetMotorSpeed(id, value);
+    }
+
+    /// <summary>
+    /// Get this prismatic joint's current motor force, usually in newtons
+    /// </summary>
+    public float CurrentMotorForce => b2PrismaticJoint_GetCurrentMotorForce(id);
 }

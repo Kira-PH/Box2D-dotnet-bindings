@@ -56,7 +56,7 @@ public class CreationTests
 
         Assert.Equal(gravity, worldDef.Gravity);
         Assert.Equal(gravity, world.Gravity);
-        world.Step(1.0f / 60.0f, 4);
+        world.Step();
         Assert.True(body.LinearVelocity.Y < 0, $"Expected gravity to move body downward; velocity was {body.LinearVelocity}");
     }
 
@@ -70,7 +70,7 @@ public class CreationTests
 
         Assert.Equal(gravity, worldDef.Gravity);
         Assert.Equal(gravity, world.Gravity);
-        world.Step(1.0f / 60.0f, 4);
+        world.Step();
         Assert.True(body.LinearVelocity.Y < 0, $"Expected gravity to move body downward; velocity was {body.LinearVelocity}");
     }
 
@@ -111,14 +111,9 @@ public class CreationTests
         Assert.Equal(defaultDistanceJointDef.Length, distanceJointDef.Length);
         Assert.Equal(defaultDistanceJointDef.MaxLength, distanceJointDef.MaxLength);
 
-        MouseJointDef defaultMouseJointDef = new();
-        MouseJointDef mouseJointDef = new(bodyA, bodyB, default);
-        Assert.Equal(defaultMouseJointDef.Hertz, mouseJointDef.Hertz);
-        Assert.Equal(defaultMouseJointDef.DampingRatio, mouseJointDef.DampingRatio);
-        Assert.Equal(defaultMouseJointDef.MaxForce, mouseJointDef.MaxForce);
-
-        MotorJointDef defaultMotorJointDef = new();
-        MotorJointDef motorJointDef = new(bodyA, bodyB, default, 0.0f);
+        MotorJointDef defaultMotorJointDef = MotorJointDef.Create();
+        MotorJointDef motorJointDef = MotorJointDef.Create();
+        motorJointDef.BodyA = bodyA; motorJointDef.BodyB = bodyB;
         Assert.Equal(defaultMotorJointDef.MaxForce, motorJointDef.MaxForce);
         Assert.Equal(defaultMotorJointDef.MaxTorque, motorJointDef.MaxTorque);
 
@@ -144,14 +139,12 @@ public class CreationTests
         Assert.Equal(0.0f, distanceJointDef.Length);
         Assert.Equal(0.0f, distanceJointDef.MaxLength);
 
-        MouseJointDef mouseJointDef = new(bodyA, bodyB, default, hertz: 0.0f, dampingRatio: 0.0f, maxForce: 0.0f);
-        Assert.Equal(0.0f, mouseJointDef.Hertz);
-        Assert.Equal(0.0f, mouseJointDef.DampingRatio);
-        Assert.Equal(0.0f, mouseJointDef.MaxForce);
-
-        MotorJointDef motorJointDef = new(bodyA, bodyB, default, 0.0f, maxForce: 0.0f, maxTorque: 0.0f);
-        Assert.Equal(0.0f, motorJointDef.MaxForce);
-        Assert.Equal(0.0f, motorJointDef.MaxTorque);
+        MotorJointDef motorJointDef = MotorJointDef.Create();
+        motorJointDef.BodyA = bodyA; motorJointDef.BodyB = bodyB;
+        motorJointDef.MaxSpringForce = 0;
+        motorJointDef.MaxSpringTorque = 0;
+        Assert.Equal(0, motorJointDef.MaxSpringForce);
+        Assert.Equal(0, motorJointDef.MaxSpringTorque);
 
         WheelJointDef wheelJointDef = new(bodyA, bodyB, default, default, default, enableSpring: false, hertz: 0.0f, dampingRatio: 0.0f);
         Assert.False(wheelJointDef.EnableSpring);
@@ -220,7 +213,7 @@ public class CreationTests
             new(-5f, -10)
         };
 
-        ChainDef chainDef = new ChainDef()
+        ChainDef chainDef = new ChainDef
             {
                 Points = vertices,
                 IsLoop = true
@@ -291,7 +284,7 @@ public class CreationTests
             return 0;
         });
         
-        WorldDef worldDf = new WorldDef(){EnableParallelEvents = true};
+        WorldDef worldDf = new WorldDef {EnableParallelEvents = true};
         World world = World.CreateWorld(worldDf);
 
         world.BodyMove += OnWorldBodyMove;
@@ -326,7 +319,7 @@ public class CreationTests
         bodyB.Transform = transform;
         bodyB.CreateShape(shapeDef, circle);
         
-        world.Step(0.1f,4);
+        world.Step(0.1f);
     }
     
     private void OnWorldBodyMove(in BodyMoveEvent args)

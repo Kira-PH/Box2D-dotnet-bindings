@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace Box2D;
 
 /// <summary>
-/// Input parameters for ShapeCast
+/// Input parameters for <see cref="Core.ShapeCast(in ShapeCastPairInput)"/>
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 [PublicAPI]
@@ -52,7 +52,7 @@ public struct ShapeCastPairInput
     }
     
     /// <summary>
-    /// Constructs a new ShapeCastPairInput object with the given parameters.
+    /// Constructs a new <see cref="ShapeCastPairInput"/> object with the given parameters.
     /// </summary>
     /// <param name="proxyA">The proxy for shape A</param>
     /// <param name="proxyB">The proxy for shape B</param>
@@ -73,7 +73,7 @@ public struct ShapeCastPairInput
     }
     
     /// <summary>
-    /// Constructs a new ShapeCastPairInput object with default values.
+    /// Constructs a new <see cref="ShapeCastPairInput"/> object with default values.
     /// </summary>
     public ShapeCastPairInput()
     {

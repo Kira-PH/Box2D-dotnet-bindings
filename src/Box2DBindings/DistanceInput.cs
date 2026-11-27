@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace Box2D;
 
 /// <summary>
-/// Input for ShapeDistance
+/// Input for <see cref="Core.ShapeDistance(in DistanceInput, ref SimplexCache, System.ReadOnlySpan{Simplex})"/>
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 public struct DistanceInput
@@ -40,7 +40,7 @@ public struct DistanceInput
     }
     
     /// <summary>
-    /// Constructs a new DistanceInput object with the given parameters.
+    /// Constructs a new <see cref="DistanceInput"/> object with the given parameters.
     /// </summary>
     /// <param name="proxyA">The proxy for shape A</param>
     /// <param name="proxyB">The proxy for shape B</param>
@@ -57,7 +57,7 @@ public struct DistanceInput
     }
     
     /// <summary>
-    /// Constructs a new DistanceInput object with default values.
+    /// Constructs a new <see cref="DistanceInput"/> object with default values.
     /// </summary>
     public DistanceInput()
     {

@@ -8,10 +8,11 @@ public partial class World
     public delegate void BodyMoveEventHandler(in BodyMoveEvent @event);
 
     /// <summary>
-    /// The body move event handler. This is called when a body moves.
+    /// The body move event handler.
     /// </summary>
-    /// <remarks>If this is set, the World will raise events for all valid BodyMoveEvents.<br/>
-    /// <i>Note: This is not called for all bodies, only for those that are valid. The number of events may be different to those found in the world's BodyEvents.</i>
+    /// <remarks>
+    /// <para>This is called when a body moves.</para>
+    /// <para>If this is set, the <see cref="World"/> will raise events for all valid BodyMoveEvents.<br/> <i>Note: This is not called for all bodies, only for those that are valid. The number of events may be different to those found in the world's <see cref="Box2D.BodyEvents"/>.</i></para>
     /// </remarks>
     public BodyMoveEventHandler? BodyMove;
 
@@ -31,10 +32,11 @@ public partial class World
     public delegate void SensorBeginTouchEventHandler(in SensorBeginTouchEvent @event);
 
     /// <summary>
-    /// The sensor begin touch event handler. This is called when a sensor begins touching another shape.
+    /// The sensor begin touch event handler.
     /// </summary>
-    /// <remarks>If this is set, the World will raise events for all SensorBeginTouchEvents.<br/>
-    /// <i>Note: This is not called for all sensor shapes, only for those that are valid. The number of events may be different to those found in the world's SensorEvents.</i>
+    /// <remarks>
+    /// <para>This is called when a sensor begins touching another shape.</para>
+    /// <para>If this is set, the <see cref="World"/> will raise events for all SensorBeginTouchEvents.<br/> <i>Note: This is not called for all sensor shapes, only for those that are valid. The number of events may be different to those found in the world's <see cref="Box2D.SensorEvents"/>.</i></para>
     /// </remarks>
     public SensorBeginTouchEventHandler? SensorBeginTouch;
 
@@ -54,10 +56,11 @@ public partial class World
     public delegate void SensorEndTouchEventHandler(in SensorEndTouchEvent @event);
 
     /// <summary>
-    /// The sensor end touch event handler. This is called when a sensor ends touching another shape.
+    /// The sensor end touch event handler.
     /// </summary>
-    /// <remarks>If this is set, the World will raise events for all SensorEndTouchEvents.<br/>
-    /// <i>Note: This is not called for all sensor shapes, only for those that are valid. The number of events may be different to those found in the world's SensorEvents.</i>
+    /// <remarks>
+    /// <para>This is called when a sensor ends touching another shape.</para>
+    /// <para>If this is set, the <see cref="World"/> will raise events for all SensorEndTouchEvents.<br/> <i>Note: This is not called for all sensor shapes, only for those that are valid. The number of events may be different to those found in the world's <see cref="Box2D.SensorEvents"/>.</i></para>
     /// </remarks>
     public SensorEndTouchEventHandler? SensorEndTouch;
 
@@ -77,10 +80,11 @@ public partial class World
     public delegate void ContactBeginTouchEventHandler(in ContactBeginTouchEvent @event);
 
     /// <summary>
-    /// The contact begin touch event handler. This is called when a contact begins touching another shape.
+    /// The contact begin touch event handler.
     /// </summary>
-    /// <remarks>If this is set, the World will raise events for all ContactBeginTouchEvents.<br/>
-    /// <i>Note: This is not called for all contact shapes, only for those that are valid. The number of events may be different to those found in the world's ContactEvents.</i>
+    /// <remarks>
+    /// <para>This is called when a contact begins touching another shape.</para>
+    /// <para>If this is set, the <see cref="World"/> will raise events for all ContactBeginTouchEvents.<br/> <i>Note: This is not called for all contact shapes, only for those that are valid. The number of events may be different to those found in the world's <see cref="Box2D.ContactEvents"/>.</i></para>
     /// </remarks>
     public ContactBeginTouchEventHandler? ContactBeginTouch;
 
@@ -100,10 +104,11 @@ public partial class World
     public delegate void ContactEndTouchEventHandler(in ContactEndTouchEvent @event);
 
     /// <summary>
-    /// The contact end touch event handler. This is called when a contact ends touching another shape.
+    /// The contact end touch event handler.
     /// </summary>
-    /// <remarks>If this is set, the World will raise events for all ContactEndTouchEvents.<br/>
-    /// <i>Note: This is not called for all contact shapes, only for those that are valid. The number of events may be different to those found in the world's ContactEvents.</i>
+    /// <remarks>
+    /// <para>This is called when a contact ends touching another shape.</para>
+    /// <para>If this is set, the <see cref="World"/> will raise events for all ContactEndTouchEvents.<br/> <i>Note: This is not called for all contact shapes, only for those that are valid. The number of events may be different to those found in the world's <see cref="Box2D.ContactEvents"/>.</i></para>
     /// </remarks>
     public ContactEndTouchEventHandler? ContactEndTouch;
     
@@ -123,10 +128,11 @@ public partial class World
     public delegate void ContactHitEventHandler(in ContactHitEvent @event);
     
     /// <summary>
-    /// The contact hit event handler. This is called when a contact hits another shape.
+    /// The contact hit event handler.
     /// </summary>
-    /// <remarks>If this is set, the World will raise events for all ContactHitEvents.<br/>
-    /// <i>Note: This is not called for all contact shapes, only for those that are valid. The number of events may be different to those found in the world's ContactEvents.</i>
+    /// <remarks>
+    /// <para>This is called when a contact hits another shape.</para>
+    /// <para>If this is set, the <see cref="World"/> will raise events for all ContactHitEvents.<br/> <i>Note: This is not called for all contact shapes, only for those that are valid. The number of events may be different to those found in the world's <see cref="Box2D.ContactEvents"/>.</i></para>
     /// </remarks>
     public ContactHitEventHandler? ContactHit;
     

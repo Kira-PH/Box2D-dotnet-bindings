@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 namespace Box2D;
 
 /// <summary>
-/// Body events are buffered in the Box2D world and are available
+/// <see cref="Body"/> events are buffered in the Box2D world and are available
 /// as event arrays after the time step is complete.
 /// <i>Note: this data becomes invalid if bodies are destroyed</i>
 /// </summary>

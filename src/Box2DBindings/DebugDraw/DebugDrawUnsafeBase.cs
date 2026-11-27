@@ -11,7 +11,7 @@ public abstract class DebugDrawUnsafeBase : DebugDraw
     private bool initialized;
 
     /// <summary>
-    /// Constructor for DebugDrawUnsafeBase.
+    /// Constructor for <see cref="DebugDrawUnsafeBase"/>.
     /// </summary>
     protected DebugDrawUnsafeBase()
     { 
@@ -55,39 +55,103 @@ public abstract class DebugDrawUnsafeBase : DebugDraw
     }
 
     /// <summary>
-    /// Callback function to draw a closed polygon provided in CCW order.
+    /// Draw a closed, counter-clockwise polygon in world coordinates.
     /// </summary>
-    protected abstract unsafe void DrawPolygon(Vec2* vertices, int vertexCount, HexColor color, nint context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="vertices">Counter-clockwise vertices; world-space for <see cref="DrawPolygon"/>, local-space for <see cref="DrawSolidPolygon"/>.</param>
+    /// <param name="vertexCount">Number of vertices in the supplied buffer.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawPolygon(Pos2* vertices, int vertexCount, HexColor color, nint context);
     /// <summary>
-    /// Callback function to draw a solid closed polygon provided in CCW order.
+    /// Draw a solid polygon using the supplied world transform and local vertices.
     /// </summary>
-    protected abstract unsafe void DrawSolidPolygon(Transform transform, Vec2* vertices, int vertexCount, float radius, HexColor color, nint context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="transform"><see cref="World"/> transform for the local geometry.</param>
+    /// <param name="vertices">Counter-clockwise vertices; world-space for <see cref="DrawPolygon"/>, local-space for <see cref="DrawSolidPolygon"/>.</param>
+    /// <param name="vertexCount">Number of vertices in the supplied buffer.</param>
+    /// <param name="radius">Shape radius, usually in meters.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawSolidPolygon(Transform transform, Vec2* vertices, int vertexCount, float radius, HexColor color, nint context);
     /// <summary>
-    /// Callback function to draw a circle.
+    /// Draw a circle at its world-space center.
     /// </summary>
-    protected abstract void DrawCircle(Vec2 center, float radius, HexColor color, nint context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="center">World-space center of the circle.</param>
+    /// <param name="radius">Shape radius, usually in meters.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawCircle(Pos2 center, float radius, HexColor color, nint context);
     /// <summary>
-    /// Callback function to draw a solid circle.
+    /// Draw a solid circle using its world transform.
     /// </summary>
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="transform"><see cref="World"/> transform for the local geometry.</param>
+    /// <param name="radius">Shape radius, usually in meters.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
     protected abstract void DrawSolidCircle(Transform transform, float radius, HexColor color, nint context);
     /// <summary>
-    /// Callback function to draw a solid capsule.
+    /// Draw a solid capsule between two world-space endpoint centers.
     /// </summary>
-    protected abstract void DrawSolidCapsule(Vec2 center1, Vec2 center2, float radius, HexColor color, nint context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="center1">World-space endpoint or position at which to draw.</param>
+    /// <param name="center2">World-space endpoint or position at which to draw.</param>
+    /// <param name="radius">Shape radius, usually in meters.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawSolidCapsule(Pos2 center1, Pos2 center2, float radius, HexColor color, nint context);
     /// <summary>
-    /// Callback function to draw a line segment.
+    /// Draw a line segment between world-space endpoints.
     /// </summary>
-    protected abstract void DrawSegment(Vec2 point1, Vec2 point2, HexColor color, nint context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="point1">World-space endpoint or position at which to draw.</param>
+    /// <param name="point2">World-space endpoint or position at which to draw.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawSegment(Pos2 point1, Pos2 point2, HexColor color, nint context);
     /// <summary>
-    /// Callback function to draw a transform. Choose your own length scale.
+    /// Draw a world transform using the implementation's chosen axis length.
     /// </summary>
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="transform"><see cref="World"/> transform for the local geometry.</param>
+    /// <param name="context">Application drawing context.</param>
     protected abstract void DrawTransform(Transform transform, nint context);
     /// <summary>
-    /// Callback function to draw a point.
+    /// Draw a point at a world-space position.
     /// </summary>
-    protected abstract void DrawPoint(Vec2 ppsition, float size, HexColor color, nint context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="ppsition">World-space endpoint or position at which to draw.</param>
+    /// <param name="size">Display size of the point.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawPoint(Pos2 ppsition, float size, HexColor color, nint context);
     /// <summary>
-    /// Callback function to draw a string in world space
+    /// Draw a string at a world-space position.
     /// </summary>
-    protected abstract void DrawString(Vec2 position, nint text, HexColor color, nint context);
+    /// <remarks>
+    /// <para>Native vertex/string pointers and spans are valid only during the callback and must not be retained.</para>
+    /// </remarks>
+    /// <param name="position">World-space endpoint or position at which to draw.</param>
+    /// <param name="text">String to draw; nint overloads point to a UTF-8 null-terminated string.</param>
+    /// <param name="color">Drawing color.</param>
+    /// <param name="context">Application drawing context.</param>
+    protected abstract void DrawString(Pos2 position, nint text, HexColor color, nint context);
 }

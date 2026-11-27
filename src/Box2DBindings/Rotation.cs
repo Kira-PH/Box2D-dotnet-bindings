@@ -5,18 +5,18 @@ using System.Runtime.InteropServices;
 namespace Box2D;
 
 /// <summary>
-/// Rotation expressed as a cosine and sine.
+/// <see cref="Rotation"/> expressed as a cosine and sine.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 [PublicAPI]
 public partial struct Rotation : IEquatable<Rotation>
 {
     /// <summary>
-    /// Cosine component of the rotation.
+    /// Cosine component of this rotation.
     /// </summary>
     public float Cos;
     /// <summary>
-    /// Sine component of the rotation.
+    /// Sine component of this rotation.
     /// </summary>
     public float Sin;
     
@@ -27,10 +27,14 @@ public partial struct Rotation : IEquatable<Rotation>
             { Cos = 1, Sin = 0 };
 
     /// <summary>
-    /// Checks if this rotation is valid.
+    /// Is this a valid rotation?
     /// </summary>
-    /// <remarks>Not NaN or infinity and normalized.</remarks>
-    public unsafe bool Valid => b2IsValidRotation(this) != 0;
+    /// <remarks>
+    /// <para>Not NaN or infinity.</para>
+    /// <para>Is normalized.</para>
+    /// <para>Not NaN or infinity and normalized.</para>
+    /// </remarks>
+    public bool Valid => b2IsValidRot(this) != 0;
 
     /// <summary>
     /// Constructs a rotation from cosine and sine values.
@@ -51,27 +55,27 @@ public partial struct Rotation : IEquatable<Rotation>
     }
      
     /// <summary>
-    /// Implicitly converts a tuple of (cos, sin) to a Rotation.
+    /// Implicitly converts a tuple of (cos, sin) to a <see cref="Rotation"/>.
     /// </summary>
     public static implicit operator Rotation((float Cos, float Sin) tuple) => new() { Cos = tuple.Cos, Sin = tuple.Sin };
     
     /// <summary>
-    /// Implicitly converts a Rotation to a tuple of (cos, sin).
+    /// Implicitly converts a <see cref="Rotation"/> to a tuple of (cos, sin).
     /// </summary>
     public static implicit operator (float, float)(Rotation rotation) => (rotation.Cos, rotation.Sin);
     
     /// <summary>
-    /// Implicitly converts a float (angle in radians) to a Rotation.
+    /// Implicitly converts a float (angle in radians) to a <see cref="Rotation"/>.
     /// </summary>
     public static implicit operator Rotation(float radians) => new(radians);
 
     /// <summary>
-    /// Implicitly converts a Rotation to a float (angle in radians).
+    /// Implicitly converts a <see cref="Rotation"/> to a float (angle in radians).
     /// </summary>
     public static implicit operator float(Rotation rotation) => MathF.Atan2(rotation.Sin, rotation.Cos);
     
     /// <summary>
-    /// Returns a string representation of the rotation.
+    /// Returns a string representation of this rotation.
     /// </summary>
     public override string ToString()
     {
@@ -79,7 +83,7 @@ public partial struct Rotation : IEquatable<Rotation>
     }
     
     /// <summary>
-    /// Returns the angle of the rotation in radians.
+    /// Returns the angle of this rotation in radians.
     /// </summary>
     public float GetAngle() =>
         MathF.Atan2(Sin, Cos);
